@@ -85,7 +85,7 @@ O acesso público ao host não implica acesso anônimo aos dados de pacientes. A
 - **SQI G1** verifica integridade básica; não certifica periodicidade, morfologia, coerência RED/IR ou exatidão de BPM/SpO₂.
 - A integração Unity → API possui evidência funcional registrada, mas a consolidação do fluxo PITACO 3.0 em sua branch principal deve ser conferida separadamente ([PR Unity #14](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/pull/14)).
 - O responsável confirmou o funcionamento da demonstração ponta a ponta. Ao citar uma captura, identifique a montagem e as versões usadas naquela execução.
-- Os registros de bancada e de gravação na nuvem estão reunidos no [módulo de observabilidade](docs/OBSERVABILIDADE.md). A análise estática e de segurança tem acompanhamento próprio na [matriz IoT](docs/CONFORMIDADE_IOT.md).
+- O [módulo de observabilidade](docs/OBSERVABILIDADE.md) mostra como seguir uma amostra da serial do PITACO até o MongoDB pelos logs e pelo JSON da etapa. A análise estática e de segurança tem acompanhamento próprio na [matriz IoT](docs/CONFORMIDADE_IOT.md).
 
 Leia as [limitações](docs/LIMITACOES.md) e a [matriz IoT](docs/CONFORMIDADE_IOT.md) antes de interpretar os resultados.
 

@@ -60,7 +60,7 @@ As referências são um **índice**, não um atestado de estado atual do merge. 
 ## 5. Acompanhamento das evidências
 
 - [ ] Saída de análise estática e segurança por componente com versão da ferramenta e pipeline.
-- [x] Monitoramento da aplicação e da telemetria do PITACO. O módulo reúne os registros dos Marcos 03 e 04 e explica como localizar uma etapa na Unity e na API. [Observabilidade](OBSERVABILIDADE.md)
+- [x] Monitoramento da aplicação e da telemetria do PITACO. Os registros dos Marcos 03 e 04 estão na seção 2. O guia mostra quais campos procurar em cada camada. [Observabilidade](OBSERVABILIDADE.md)
 - [ ] Identificação da montagem e das versões de firmware e Unity nos registros da demonstração ponta a ponta concluída.
 - [ ] Capturas anonimizadas da demonstração web hospedada.
 - [ ] Verificação formal de acesso público ao código do firmware essencial.
