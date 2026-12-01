@@ -2,13 +2,22 @@
 
 [Portal do sistema](../../README.md) · [Índice técnico](../README.md)
 
-Esta pasta guarda a proposta acadêmica anterior à centralização do sistema.
+Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro preliminar de auditoria, sem alterar retroativamente a especificação original.
 
-- [RFC original preservada — v1.5](RFC_v1.5_original.md).
-- [RFC v1.6 — candidata de revisão do estado implementado (não aprovada)](RFC_v1.6_revisao_implementacao.md).
+- [RFC original preservada — v1.5](RFC_v1.5_original.md): linha de base histórica, de 28/06/2026, preservada integralmente.
+- [RFC v1.6 — candidata integral em revisão](RFC_v1.6_revisao_implementacao.md): cópia integral da v1.5 com ajustes pontuais por capítulo. Mantém o título, a temática e a estrutura acadêmica.
+- [Auditoria preliminar da implementação](AUDITORIA_RFC_v1.5_v1.6.md): registro separado de 01/12/2026, utilizado como subsídio para comparar proposta e código; não substitui a RFC.
 
-**Importante:** o título, o identificador da versão e o estado de implementação no documento original refletem o período em que foi escrito. O texto foi preservado **sem revisão editorial ou atualização de promessas** nesta etapa. Trechos que descrevem Unity, API ou dashboard como ainda não demonstrados precisam ser confrontados com os registros posteriores dos Marcos 03 e 04; trechos que propõem alertas clínicos, políticas de segurança ou novos modelos de dados não comprovam que foram implementados.
+## Estado da revisão v1.6
 
-A candidata v1.6 foi criada em **branch separada**, para confrontar requisitos, código, evidências e limites antes de qualquer aprovação. O arquivo histórico **permanece imutável**. A documentação consolidada da main continua sendo a referência operacional até revisão e merge.
+| Parte | Situação |
+|---|---|
+| Identificação e estado auditado | Versão/data atualizadas; estado histórico preservado e contextualizado |
+| Capítulo 1 — Visão do Produto e Impacto | Revisado; contexto, demanda, benchmark, objetivos específicos e KPIs reconciliados com os registros de implementação |
+| Capítulos 2 a 10 | Texto original integral preservado; revisão pendente |
+
+A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. As seções ainda não revisadas podem conter especificações divergentes do código atual.
+
+A documentação consolidada da main continua sendo a referência operacional até a conclusão da revisão e aprovação do PR.
 
 [Contribuições](../CONTRIBUICOES.md) · [Evidências](../EVIDENCIAS.md) · [Limitações](../LIMITACOES.md)
