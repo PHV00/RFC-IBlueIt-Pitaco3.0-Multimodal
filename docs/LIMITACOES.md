@@ -20,7 +20,7 @@
 | API/segurança | Escopo por GameToken não equivale a permissão granular por paciente | Não afirmar isolamento completo entre usuários/pacientes |
 | Leitura da nuvem | Séries completas podem custar tempo; frontend decima para desenho | Não anunciar desempenho escalável sem medições controladas |
 | Publicidade do código | Firmware canônico aparecia privado em 23/11/2026 | Avaliação externa pode não conseguir auditar o componente |
-| Observabilidade | Existem logs locais/cloud, porém correlação, retenção e consulta centralizada ainda precisam de evidências | Demonstrar rastreio por sessão antes de declarar requisito plenamente atendido |
+| Observabilidade | O Marco 03 documenta sinal e fila da Unity em 22/11. O Marco 04 documenta uma gravação em 23/11. | Cada relatório descreve a sua execução. A consulta ao histórico da Azure depende da configuração e do acesso ao ambiente. [Guia de observabilidade](OBSERVABILIDADE.md) |
 
 ## 2. Segurança e pesquisa
 
@@ -39,10 +39,9 @@
 4. Resolver acesso público apropriado ao código necessário para auditoria IoT.
 
 **P1 — Engenharia e qualidade**
-1. Finalizar/anexar evidência integrada reproduzível PITACO → Unity → Azure → dashboard.
+1. Vincular as capturas disponíveis às versões usadas na demonstração concluída do PITACO até o dashboard.
 2. Implantar análise estática/segurança e associar aos pipelines.
-3. Consolidar observabilidade e correlação dos logs.
-4. Reconciliar a RFC com o código e atualizar matriz de requisitos.
+3. Reconciliar a RFC com o código e atualizar matriz de requisitos.
 
 **P2 — Pesquisa**
 1. Evoluir G2–G4 e verificar condições de pulsatilidade, morfologia e coerência.

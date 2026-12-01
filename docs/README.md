@@ -10,7 +10,7 @@
 
 | Perfil / objetivo | Ordem sugerida |
 | --- | --- |
-| Avaliador IoT | [Portal](../README.md) → [Arquitetura](ARQUITETURA.md) → [Conformidade](CONFORMIDADE_IOT.md) → [Evidências](EVIDENCIAS.md) |
+| Avaliador IoT | [Portal](../README.md) → [Arquitetura](ARQUITETURA.md) → [Conformidade](CONFORMIDADE_IOT.md) → [Observabilidade](OBSERVABILIDADE.md) → [Evidências](EVIDENCIAS.md) |
 | Desenvolvedor de integração | [Arquitetura](ARQUITETURA.md) → [Contratos](INTEGRACOES.md) → [Execução](EXECUCAO.md) → repositório especializado |
 | Avaliador de contribuição/autoria | [Contribuições](CONTRIBUICOES.md) → [Evidências](EVIDENCIAS.md) → PRs/commits originais |
 | Pesquisador SQI | [Projeto SQI](../sqi-test-before-implementatiosn/spo2-wrist-sensor/ReadME.md) → [Status G1](../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/IMPLEMENTATION_STATUS.md) → [Gates futuros](../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/sqi/PENDING_GATES_G2_G4.md) |
@@ -23,6 +23,7 @@
 - [CONTRIBUICOES.md](CONTRIBUICOES.md) — herança do LARVA, melhorias, autoria e maturidade.
 - [EXECUCAO.md](EXECUCAO.md) — como obter a demonstração e reproduzir verificações existentes.
 - [EVIDENCIAS.md](EVIDENCIAS.md) — rastreabilidade para Actions, marcos e testes.
+- [OBSERVABILIDADE.md](OBSERVABILIDADE.md) — registros de bancada e consulta pelo Console da Unity, monitor PPG com CSV ou histórico da Azure Functions.
 - [LIMITACOES.md](LIMITACOES.md) — riscos técnicos, incertezas e limites clínicos.
 - [CONFORMIDADE_IOT.md](CONFORMIDADE_IOT.md) — requisito → solução → evidência → pendência.
 - [RFC preservada](rfc/RFC_v1.5_original.md) — proposta antiga completa, intencionalmente não reescrita.

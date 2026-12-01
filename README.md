@@ -2,7 +2,7 @@
 
 **Portfólio de Engenharia de Software · Linha IoT · Católica SC**
 
-> **Estado desta documentação: 23/11/2026.** Este é o portal técnico das melhorias no ecossistema I Blue It. As medições de SpO₂ descritas são **DEMO/experimentais, sem calibração clínica**. O sistema não é apresentado como oxímetro médico nem como mecanismo validado de decisão clínica.
+> **Inventário de 23/11/2026, com revisão de observabilidade em 30/11/2026.** Este é o portal técnico das melhorias no ecossistema I Blue It. As medições de SpO₂ descritas são **DEMO/experimentais, sem calibração clínica**. O sistema não é apresentado como oxímetro médico nem como mecanismo validado de decisão clínica.
 
 ## Navegação
 
@@ -14,6 +14,7 @@
 | [Contribuições e escopo](docs/CONTRIBUICOES.md) | O que já existia, o que foi melhorado, status |
 | [Execução e demonstração](docs/EXECUCAO.md) | Acesso público à aplicação e roteiro verificável |
 | [Evidências de engenharia](docs/EVIDENCIAS.md) | Testes, PRs, Actions e demonstrações |
+| [Observabilidade do PITACO e da aplicação](docs/OBSERVABILIDADE.md) | Como interpretar o sinal, a fila da Unity e a gravação na nuvem |
 | [Limitações e riscos](docs/LIMITACOES.md) | Restrições de hardware, SQI e segurança |
 | [Conformidade IoT](docs/CONFORMIDADE_IOT.md) | Requisitos do Playbook e lacunas |
 | [RFC original preservada](docs/rfc/RFC_v1.5_original.md) | Proposta acadêmica e histórico, não atualizados nesta etapa |
@@ -83,8 +84,8 @@ O acesso público ao host não implica acesso anônimo aos dados de pacientes. A
 - **SpO₂ DEMO** não é calibrada: não usar em diagnóstico, alarme, ajuste clínico de sessão ou promessa de segurança fisiológica.
 - **SQI G1** verifica integridade básica; não certifica periodicidade, morfologia, coerência RED/IR ou exatidão de BPM/SpO₂.
 - A integração Unity → API possui evidência funcional registrada, mas a consolidação do fluxo PITACO 3.0 em sua branch principal deve ser conferida separadamente ([PR Unity #14](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/pull/14)).
-- Identificação do hardware real, versão gravada, sincronização das evidências e ensaio físico ponta a ponta ainda exigem maior rastreabilidade.
-- A análise estática e de segurança e a comprovação consolidada de observabilidade serão adicionadas em etapas próprias; documentá-las **não significa** que já estejam aprovadas.
+- O responsável confirmou o funcionamento da demonstração ponta a ponta. Ao citar uma captura, identifique a montagem e as versões usadas naquela execução.
+- Os registros de bancada e de gravação na nuvem estão reunidos no [módulo de observabilidade](docs/OBSERVABILIDADE.md). A análise estática e de segurança tem acompanhamento próprio na [matriz IoT](docs/CONFORMIDADE_IOT.md).
 
 Leia as [limitações](docs/LIMITACOES.md) e a [matriz IoT](docs/CONFORMIDADE_IOT.md) antes de interpretar os resultados.
 
