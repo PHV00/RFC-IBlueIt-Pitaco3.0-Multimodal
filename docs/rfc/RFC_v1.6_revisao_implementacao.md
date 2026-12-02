@@ -1494,14 +1494,14 @@ O sistema biomédico I Blue It com a melhoria proposta é representado como uma 
 
 
 ```mermaid
-flowchart LR
+graph LR
     P["Paciente — pessoa"]
     T["Profissional da saúde — pessoa"]
-    S["I Blue It — sistema biomédico<br/>Exergame respiratório com extensão de oximetria PITACO 3.0"]
-    P -->|"Realiza exercício e fornece sinais"| S
-    S -->|"Feedback do jogo e estado técnico"| P
-    T -->|"Configura, supervisiona e consulta"| S
-    S -->|"Apresenta resultados e histórico"| T
+    S["I Blue It — sistema biomédico - Exergame respiratório com extensão de oximetria PITACO 3.0"]
+    P -->|Realiza exercício e fornece sinais| S
+    S -->|Feedback do jogo e estado técnico| P
+    T -->|Configura, supervisiona e consulta| S
+    S -->|Apresenta resultados e histórico| T
 ```
 
 O valor entregue é a disponibilização de dados respiratórios e ópticos para acompanhamento e pesquisa, não diagnóstico automatizado. A finalidade de apoio à segurança fisiológica permanece condicionada a validação.
@@ -1512,27 +1512,27 @@ Neste nível decompõe-se o sistema em unidades de execução e armazenamento. A
 
 
 ```mermaid
-flowchart TB
+graph TB
     P["Paciente"]
     T["Profissional da saúde"]
-    subgraph SYS["Sistema I Blue It"]
-        F["PITACO 3.0 — firmware<br/>ESP32-C3 / Arduino C/C++<br/>Pressão, PPG, contato e G1"]
-        U["I Blue It — aplicativo local / Unity C#<br/>Controle, estimadores, HUD, Mixer e DeepDDA"]
-        L[("Registro local de execução<br/>JSON — PR 14")]
-        A["API — Azure Functions / Node.js<br/>Endpoints HTTP, validação e acesso aos dados"]
-        D[("MongoDB Atlas<br/>Documentos fisiológicos e legados")]
-        W["Health InfoCharts — aplicação web<br/>React / MUI / Recharts"]
-        F -->|"USB serial direto / JSONL"| U
-        U -->|"JSON local — PR 14"| L
-        U -->|"HTTPS / JSON POST — novas séries na PR 14"| A
-        A -->|"Driver MongoDB via Mongoose"| D
-        W -->|"HTTPS / JSON GET"| A
+    subgraph group_SYS ["Sistema I Blue It"]
+        F["PITACO 3.0 — firmware - ESP32-C3 / Arduino C/C++ - Pressão, PPG, contato e G1"]
+        U["I Blue It — aplicativo local / Unity C-Sharp - Controle, estimadores, HUD, Mixer e DeepDDA"]
+        L[("Registro local de execução - JSON — PR 14")]
+        A["API — Azure Functions / Node.js - Endpoints HTTP, validação e acesso aos dados"]
+        D[("MongoDB Atlas - Documentos fisiológicos e legados")]
+        W["Health InfoCharts — aplicação web - React / MUI / Recharts"]
+        F -->|USB serial direto / JSONL| U
+        U -->|JSON local — PR 14| L
+        U -->|HTTPS / JSON POST — novas séries na PR 14| A
+        A -->|Driver MongoDB via Mongoose| D
+        W -->|HTTPS / JSON GET| A
     end
-    P -->|"Exercício e contato óptico"| F
-    U -->|"Feedback"| P
-    T -->|"Configuração e supervisão"| U
-    T -->|"Consulta em navegador"| W
-    F -.->|"USB ou BLE auxiliar"| X["Utilitário Python independente<br/>Bancada, monitoramento e diagnóstico"]
+    P -->|Exercício e contato óptico| F
+    U -->|Feedback| P
+    T -->|Configuração e supervisão| U
+    T -->|Consulta em navegador| W
+    F -. USB ou BLE auxiliar .-> X["Utilitário Python independente - Bancada, monitoramento e diagnóstico"]
 ```
 
 | Container | Responsabilidade | Tecnologia / limite |
@@ -1554,10 +1554,10 @@ O detalhamento original do sensor é preservado em finalidade e ampliado para re
 
 
 ```mermaid
-flowchart TB
+graph TB
     O["Sensor MAX3010x — I2C"]
     R["MPX5010DP — entrada analógica"]
-    subgraph F["Container firmware ESP32-C3"]
+    subgraph group_F ["Container firmware ESP32-C3"]
         M["Orquestrador — frimeware2.4.ino"]
         D["Driver SparkFun local — FIFO64"]
         P["Aquisição PPG — pitaco_ppg_sensor.ino"]
@@ -1585,8 +1585,8 @@ flowchart TB
     end
     O --> D
     R --> A
-    T -->|"USB JSONL"| U["Unity"]
-    T -.->|"USB ou BLE"| X["Diagnóstico auxiliar"]
+    T -->|USB JSONL| U["Unity"]
+    T -. USB ou BLE .-> X["Diagnóstico auxiliar"]
 ```
 
 | Componente | Responsabilidade / localização |
@@ -1609,9 +1609,9 @@ Fonte: [arquitetura do firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/
 
 
 ```mermaid
-flowchart TD
+graph TD
     F["PITACO — telemetria USB"]
-    subgraph U["Container I Blue It / Unity"]
+    subgraph group_U ["Container I Blue It / Unity"]
         M["PitacoConnectionManager"]
         S["SerialControllerPitaco24 — parser e filas"]
         C["PpgProcessingCoordinator — contato, G1, tempo e janela"]
@@ -1632,16 +1632,16 @@ flowchart TD
         C --> B
         B --> X
         G --> I
-        X -.->|"Integração indireta"| I
-        I -->|"Ações legadas"| G
-        X -.->|"Regras experimentais"| G
+        X -. Integração indireta .-> I
+        I -->|Ações legadas| G
+        X -. Regras experimentais .-> G
         S --> R
         C --> R
         G --> R
         R --> D
     end
     F --> S
-    D -->|"HTTPS / JSON"| A["API Azure"]
+    D -->|HTTPS / JSON| A["API Azure"]
     R --> L[("JSON local")]
 ```
 
@@ -1661,12 +1661,12 @@ O jogo não depende de um serviço Python para interpretar os sinais. O coordena
 
 
 ```mermaid
-flowchart TD
+graph TD
     U["Unity — POST"]
     W["Health InfoCharts — GET"]
-    subgraph A["Container Azure Functions"]
+    subgraph group_A ["Container Azure Functions"]
         S["SendPlataformOverview — escrita"]
-        Q["GetPacientPlataformOverview / GetFlowDataDevice<br/>GetPacientPlataformPhysiologySummary — leitura"]
+        Q["GetPacientPlataformOverview / GetFlowDataDevice - GetPacientPlataformPhysiologySummary — leitura"]
         V["Utilitários de autenticação / GameToken e validações"]
         C["Pitaco3Contract — contrato e identidade"]
         R["Pitaco3Read — filtros e resumos"]
@@ -1695,9 +1695,9 @@ Fonte: [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side
 
 
 ```mermaid
-flowchart TD
+graph TD
     T["Profissional da saúde"]
-    subgraph W["Container Health InfoCharts"]
+    subgraph group_W ["Container Health InfoCharts"]
         R["Página Resultados"]
         C["Página Comparativos"]
         P["Pitaco3ResultsPanel"]
@@ -1721,7 +1721,7 @@ flowchart TD
     end
     T --> R
     T --> C
-    A -->|"HTTPS / JSON"| API["Azure Functions"]
+    A -->|HTTPS / JSON| API["Azure Functions"]
 ```
 
 Os painéis PITACO 3.0 reutilizam os seletores existentes e as rotas de Plataforma. Os adaptadores constroem séries e comparativos a partir de dados reais, preservando nulos, filtros e metadados; a camada gráfica compartilhada trata responsividade, referências educativas e redução da densidade visual. Resultados e Comparativos são as telas afetadas; Informações gerais permanece legada. A figura não representa cada componente visual do site.
@@ -1801,38 +1801,38 @@ O banco é NoSQL MongoDB. A proposta original contemplava reorganização genér
 
 ```mermaid
 erDiagram
-    PACIENT ||--o{ PLAY_SESSION : "pacientId lógico"
-    PACIENT ||--o{ CALIBRATION_OVERVIEW : "pacientId lógico"
-    PACIENT ||--o{ GAME_PARAMETER : "pacientId lógico"
-    PACIENT ||--o{ PLATAFORM_OVERVIEW : "pacientId lógico"
-    PACIENT ||--o{ MINIGAME_OVERVIEW : "pacientId lógico"
-    PACIENT o|--o{ USER_ACCOUNT : "pacientId opcional"
-    PLATAFORM_OVERVIEW }o--o| FLOW_DATA_DEVICE : "flowDataDevicesId"
-    MINIGAME_OVERVIEW ||--o{ ROUND_EMBEDDED : "incorpora rodadas"
-    ROUND_EMBEDDED }o--o| FLOW_DATA_DEVICE : "flowDataDevicesId"
-    FLOW_DATA_DEVICE ||--o{ DEVICE_EMBEDDED : "incorpora dispositivos"
-    DEVICE_EMBEDDED ||--o{ FLOW_SAMPLE : "incorpora"
-    DEVICE_EMBEDDED ||--o{ BPM_SAMPLE : "incorpora"
-    DEVICE_EMBEDDED ||--o{ SPO2_SAMPLE : "incorpora"
-    DEVICE_EMBEDDED ||--o{ PPG_SAMPLE : "incorpora"
+    PACIENT ||--o{ PLAY_SESSION : pacientId_lógico
+    PACIENT ||--o{ CALIBRATION_OVERVIEW : pacientId_lógico
+    PACIENT ||--o{ GAME_PARAMETER : pacientId_lógico
+    PACIENT ||--o{ PLATAFORM_OVERVIEW : pacientId_lógico
+    PACIENT ||--o{ MINIGAME_OVERVIEW : pacientId_lógico
+    PACIENT o|--o{ USER_ACCOUNT : pacientId_opcional
+    PLATAFORM_OVERVIEW }o--o| FLOW_DATA_DEVICE : flowDataDevicesId
+    MINIGAME_OVERVIEW ||--o{ ROUND_EMBEDDED : incorpora_rodadas
+    ROUND_EMBEDDED }o--o| FLOW_DATA_DEVICE : flowDataDevicesId
+    FLOW_DATA_DEVICE ||--o{ DEVICE_EMBEDDED : incorpora_dispositivos
+    DEVICE_EMBEDDED ||--o{ FLOW_SAMPLE : incorpora
+    DEVICE_EMBEDDED ||--o{ BPM_SAMPLE : incorpora
+    DEVICE_EMBEDDED ||--o{ SPO2_SAMPLE : incorpora
+    DEVICE_EMBEDDED ||--o{ PPG_SAMPLE : incorpora
     PACIENT {
-        ObjectId id PK "campo _id no MongoDB"
-        string gameToken "campo _gameToken no MongoDB"
+        ObjectId id PK "campo _id"
+        string gameToken "campo _gameToken"
     }
     PLAY_SESSION {
         string pacientId
         number sessionNumber
     }
     PLATAFORM_OVERVIEW {
-        ObjectId id PK "campo _id no MongoDB"
+        ObjectId id PK "campo _id"
         string pacientId
-        string gameToken "campo _gameToken no MongoDB"
+        string gameToken "campo _gameToken"
         string clientRunId
         ObjectId flowDataDevicesId
     }
     FLOW_DATA_DEVICE {
-        ObjectId id PK "campo _id no MongoDB"
-        string gameToken "campo _gameToken no MongoDB"
+        ObjectId id PK "campo _id"
+        string gameToken "campo _gameToken"
     }
     DEVICE_EMBEDDED {
         string deviceName
@@ -1867,7 +1867,7 @@ As alterações não eliminam os requisitos pendentes. Os objetivos e os esquema
 
 
 ```mermaid
-flowchart TD
+graph TD
     P["pacients — perfil e capacidades"]
     U["useraccounts — conta e gameToken"]
     C["calibrationoverviews — calibração"]
@@ -1876,20 +1876,20 @@ flowchart TD
     O["plataformoverviews — execução, clientRunId, pacientId, flowDataDevicesId"]
     M["minigameoverviews — flowDataRounds"]
     F["flowdatadevices — documento com _gameToken"]
-    D["flowDataDevices[] — Pitaco 3.0 / schemaVersion 1"]
-    P -->|"pacientId lógico"| C
-    P -->|"pacientId lógico"| G
-    P -->|"pacientId lógico"| S
-    P -->|"pacientId lógico"| O
-    P -->|"pacientId lógico"| M
-    U -.->|"Escopo de conta / paciente opcional"| P
-    O -->|"ObjectId flowDataDevicesId"| F
-    M -->|"ObjectId por rodada"| F
+    D["flowDataDevices (array) — Pitaco 3.0 / schemaVersion 1"]
+    P -->|pacientId lógico| C
+    P -->|pacientId lógico| G
+    P -->|pacientId lógico| S
+    P -->|pacientId lógico| O
+    P -->|pacientId lógico| M
+    U -. Escopo de conta / paciente opcional .-> P
+    O -->|ObjectId flowDataDevicesId| F
+    M -->|ObjectId por rodada| F
     F --> D
-    D --> A["flowData[] — fluxo e timestamp"]
-    D --> B["bpmData[] — estimativas e qualidade"]
-    D --> E["spo2Data[] — DEMO e qualidade"]
-    D --> R["ppgRawData[] — RED / IR e metadados"]
+    D --> A["flowData (array) — fluxo e timestamp"]
+    D --> B["bpmData (array) — estimativas e qualidade"]
+    D --> E["spo2Data (array) — DEMO e qualidade"]
+    D --> R["ppgRawData (array) — RED / IR e metadados"]
 ```
 
 O recorte relevante contém oito modelos/coleções correspondentes aos schemas consultados, não um inventário exaustivo de toda a base Atlas. As denominações camelCase usadas neste RFC são nomes lógicos históricos; Mongoose utiliza nomes de coleção pluralizados em minúsculas por padrão, como `plataformoverviews` e `flowdatadevices`.
@@ -2966,7 +2966,7 @@ O cadastro, contas, parâmetros legados, calibração e demais registros existen
 
 
 ```mermaid
-flowchart TD
+graph TD
     F["PITACO — pressão, RED/IR, contato e G1"]
     U["Unity — processamento e HUD"]
     L[("JSON local / pendências — PR 14")]
@@ -2977,13 +2977,13 @@ flowchart TD
     T["Usuário autorizado"]
     X["Logs técnicos"]
     B["Backups / exportações quando existentes — política a verificar"]
-    F -->|"USB / JSONL"| U
-    U -->|"Registro local na PR 14"| L
-    U -->|"HTTPS / JSON — PR 14"| A
-    A -->|"Persistência"| D
-    Q -->|"Consulta por escopo"| D
-    Q -->|"HTTPS / JSON"| W
-    T -->|"Consulta"| W
+    F -->|USB / JSONL| U
+    U -->|Registro local na PR 14| L
+    U -->|HTTPS / JSON — PR 14| A
+    A -->|Persistência| D
+    Q -->|Consulta por escopo| D
+    Q -->|HTTPS / JSON| W
+    T -->|Consulta| W
     F -.-> X
     U -.-> X
     A -.-> X
@@ -3013,7 +3013,7 @@ A rotina legada de remoção do paciente contempla a exclusão de resultados, ma
 
 
 ```mermaid
-flowchart TD
+graph TD
     A["Titular ou representante solicita remoção ao responsável institucional"]
     B["Verificar identidade, legitimidade e autorização"]
     C["Avaliar finalidade, base legal e hipóteses de conservação"]
@@ -3023,9 +3023,14 @@ flowchart TD
     G{"Resultado verificado?"}
     H["Registrar resultado e comunicar ao titular"]
     I["Registrar falha, corrigir e verificar novamente"]
-    A --> B --> C --> D --> E --> F --> G
-    G -->|"Sim"| H
-    G -->|"Não"| I
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G -->|Sim| H
+    G -->|Não| I
     I --> D
 ```
 
@@ -3156,15 +3161,20 @@ A numeração M1–M11 pertence à proposta acadêmica. A numeração 0–4 abai
 ### Linha do tempo da consolidação
 
 ```mermaid
-flowchart TD
+graph TD
     M0["09/11/2026 — Marco 0: USB e telemetria Unity"]
     M1["13/11/2026 — Marco 1.5: PPG, G1 e HUD"]
     M23["22/11/2026 — Marcos 2 e 3: Mixer, firmware e processamento"]
-    M4["23/11/2026 — Marco 4: API, web e ensaio de persistência<br/>PR Unity 14 aberta em UTC"]
+    M4["23/11/2026 — Marco 4: API, web e ensaio de persistência - PR Unity 14 aberta em UTC"]
     P["30/11/2026 — Prazo oficial de Portfólio"]
     R["01/12/2026 — PR de revisão documental da RFC"]
     E["02/12/2026 — Registro do encerramento do desenvolvimento"]
-    M0 --> M1 --> M23 --> M4 --> P --> R --> E
+    M0 --> M1
+    M1 --> M23
+    M23 --> M4
+    M4 --> P
+    P --> R
+    R --> E
 ```
 
 A linha do tempo representa eventos documentados, não um novo cronograma. O registro de encerramento em 02/12 corresponde à informação prestada pelo responsável nesta revisão, não necessariamente à data do último commit funcional.
