@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (01/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). O capítulo 1 foi revisado à luz dos Marcos 03 e 04; os capítulos 2 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (01/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 e 2 foram revisados à luz dos Marcos 03 e 04; os capítulos 3 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -233,15 +233,19 @@ Este segmento define o que a melhoria deverá realizar para investigar novas for
 
 Sendo assim, a melhoria abrange duas frentes: adicionar a coleta qualificada de SpO2 ao PITACO e preparar os ajustes necessários para que o ecossistema possa consumir esse dado. O uso pela IA, os alertas e qualquer pausa/interrupção dependem antes de validade da medição, política aprovada, supervisão e testes. O objetivo é apoiar a adequação da sessão; não se assume que o protótipo já garanta segurança ou dificuldade clínica apropriada.
 
-O projeto tem como premissa que o software I Blue It já possui uma base funcional composta por jogo sério, dispositivos IoT para captura respiratória, armazenamento de dados, calibração por inteligência artificial e acompanhamento por profissional. Sendo assim, os requisitos estipulados abaixo descrevem as funcionalidades necessárias para a integração do novo módulo proposto, saturação sanguínea, ao sistema existente. 
+O projeto tem como premissa que o software I Blue It já possui uma base funcional composta por jogo sério, dispositivos IoT para captura respiratória, armazenamento de dados, calibração por inteligência artificial e acompanhamento por profissional. Sendo assim, os requisitos estipulados abaixo descrevem as funcionalidades necessárias para a integração do novo módulo proposto de oximetria ao sistema existente.
+
+Nesta revisão, o módulo de oximetria (módulo SpO₂ na proposta original) compreende a aquisição e qualificação inicial no firmware e o processamento, controle de elegibilidade e apresentação na Unity, com persistência e consulta pelos serviços existentes. As especificações são normativas; o estado de atendimento é registrado separadamente. A condição **implementado** indica código localizado e não certificação clínica; **experimental** indica comportamento demonstrativo ou restrito a testes; **parcial** indica atendimento incompleto; **pendente** indica comportamento original não demonstrado; **legado** indica comportamento anterior preservado, sem revalidação integral. A integração de gravação Unity permanece na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte de 01/12/2026.
 
 ---
 
 ## 2.1 Personas
+
+As personas são fictícias e representam necessidades dos usuários, não resultados de eficácia clínica observados nesta melhoria.
 ### Persona 1 — Ana Clara, paciente em reabilitação respiratória
 
 **Contexto:**  
-Ana Clara, uma criança de 12 anos, realiza sessões de fisioterapia respiratória por possuir problemas respiratórios. Ela apresentava dificuldade em manter a constância dos exercícios, considerando o tratamento repetitivo e cansativo. Durante as sessões, passou a utilizar o jogo I Blue It com acompanhamento de um fisioterapeuta, o que apresentou respectiva melhora ao quadro.
+Ana Clara, uma criança de 12 anos, realiza sessões de fisioterapia respiratória por possuir problemas respiratórios. Ela apresentava dificuldade em manter a constância dos exercícios, considerando o tratamento repetitivo e cansativo. Durante as sessões, passou a utilizar o jogo I Blue It com acompanhamento de um fisioterapeuta, com a expectativa de tornar os exercícios mais motivadores.
 
 **Objetivos:**  
 - Proporcionar os exercícios respiratórios de uma forma mais lúdica e motivadora.
@@ -281,7 +285,7 @@ Dr. Marcos atua em uma clínica voltada ao tratamento fisioterápico, na área r
 
 Considerando o estado atual em que o software se encontra, com suas inúmeras funcionalidades e aprimoramentos de cada versão, foram abstraídas as suas principais funções e características para a criação de dois fluxos, consistindo, em primazia, uma abstração geral sobre o modelo atual do sistema I Blue It, e posteriormente uma derivação para fins comparativos, contendo este as principais mudanças e impactos no fluxo que a melhoria se propõe a realizar.
 
-Para o atual estado do software, foram elencadas as seguintes funcionalidades:
+Para o estado de referência do software anterior à melhoria, foram elencadas as seguintes funcionalidades. Os UC01–UC12 descrevem a base legada, com complementações apenas nos casos afetados pela extensão; sua preservação não significa revalidação integral de todas as funções preexistentes.
 
 ### UC01 — Cadastrar/Selecionar Paciente
 
@@ -351,16 +355,16 @@ O sistema permite que o profissional da saúde personalize as fases para conter 
 **Objetivo:** Permitir supervisão por parte do profissional de saúde sobre a atividade terapêutica.
 
 **Descrição:**
-O sistema permite que o profissional de saúde acompanhe a realização da sessão terapêutica. Assim, possibilitando observar o andamento e desempenho da execução do paciente, permitindo a tomada de decisões durante ou breve após a sessão.
+O sistema permite que o profissional de saúde acompanhe a realização da sessão terapêutica. Assim, possibilitando observar o andamento e desempenho da execução do paciente, permitindo a tomada de decisões durante ou breve após a sessão. O HUD ampliado apresenta o estado da aquisição óptica e as estimativas de BPM e SpO₂ DEMO, atuais e médias móveis visuais de até 60 s. Leituras indisponíveis ou retidas visualmente não constituem novas medições clínicas.
 
 ---
 
-## UC09 — Ajustar Dificuldade Dinamicamente
+### UC09 — Ajustar Dificuldade Dinamicamente
 
 **Objetivo:** Adequar a dificuldade do jogo à capacidade e ao desempenho do paciente.
 
 **Descrição:**
-O sistema ajusta a dificuldade da atividade em tempo de execução do exercício terapêutico, adequando-se ao desempenho do paciente. Esse ajuste se caracteriza por envolver mudanças em parâmetros do jogo, tais como obstáculos, velocidade, alvos ou nível de desafio.
+O sistema ajusta a dificuldade da atividade em tempo de execução do exercício terapêutico, adequando-se ao desempenho do paciente. Esse ajuste se caracteriza por envolver mudanças em parâmetros do jogo, tais como obstáculos, velocidade, alvos ou nível de desafio. A extensão fornece uma integração experimental da oximetria ao Mixer e às regras/recompensas do DeepDDA, com controle de elegibilidade. O modelo ONNX mantém suas observações legadas; a SpO₂ DEMO não pode acionar regras assistenciais em builds comuns.
 
 ---
 
@@ -369,7 +373,7 @@ O sistema ajusta a dificuldade da atividade em tempo de execução do exercício
 **Objetivo:** Armazenar dados da sessão fisioterápica para avaliação futura.
 
 **Descrição:**
-O sistema registra os dados gerados durante a sessão, tais como calibração, desempenho e dados respiratórios capturados. Esses dados constituem o histórico do paciente, podendo ser consultados posteriormente pelo profissional da saúde.
+O sistema registra os dados gerados durante a sessão, tais como calibração, desempenho e dados respiratórios capturados. Esses dados constituem o histórico do paciente, podendo ser consultados posteriormente pelo profissional da saúde. A extensão registra também as séries de fluxo, BPM, SpO₂ DEMO e PPG RED/IR, associadas ao paciente e à execução da fase. O backend está consolidado e o envio Unity integra a PR #14; a recuperação integral após pausa e o histórico individual de decisões da IA não estão demonstrados.
 
 ---
 
@@ -378,7 +382,7 @@ O sistema registra os dados gerados durante a sessão, tais como calibração, d
 **Objetivo:** Disponibilizar informações obtidas anteriormente para acompanhamento do avanço clínico.
 
 **Descrição:**
-O sistema permite que o profissional da saúde consulte os dados e relatórios obtidos das sessões já realizadas. Essa funcionalidade auxilia o profissional na análise da evolução do paciente e tomada de decisões eventuais envolvendo o tratamento. 
+O sistema permite que o profissional da saúde consulte os dados e relatórios obtidos das sessões já realizadas. Essa funcionalidade auxilia o profissional na análise da evolução do paciente e tomada de decisões eventuais envolvendo o tratamento. Na extensão, as telas Resultados e Comparativos permitem consultar as séries por execução e filtros de fase/nível, com indicação da natureza demonstrativa da SpO₂. As estimativas não são diagnóstico nem medida clínica validada.
 
 ---
 
@@ -395,100 +399,137 @@ Logo abaixo consta o diagrama de tais casos de uso e suas respectivas correlaç�
 
 <img width="3404" height="4328" alt="image" src="https://github.com/user-attachments/assets/cef341ac-0b1d-4151-b5bc-1792789c4cc3" />
 
-Já para a versão melhorada foram acrescentados alguns casos, referentes ao novo módulo contendo o SpO2, como pode-se ver abaixo:
+Já para a versão melhorada foram acrescentados os casos referentes ao novo módulo de oximetria, mantendo os objetivos originais e distinguindo a implementação atual das funcionalidades ainda condicionadas à validação.
 
-### UC13 — Capturar Dados Respiratórios e SpO2 via PITACO Ampliado
+### UC13 — Capturar Dados Respiratórios e PPG via PITACO Ampliado
 
-**Objetivo:** Ampliar a coleta de dados fisiológicos do paciente, integrando no mesmo dispositivo PITACO captura de informações respiratórias e de saturação sanguínea.
+**Objetivo:** Ampliar a coleta de dados fisiológicos do paciente, integrando ao PITACO os sinais respiratórios e ópticos necessários à estimativa de oximetria.
 
 **Descrição:**
-O sistema permite capturar dados fisiológicos, por meio do PITACO ampliado, tanto os já utilizados dados respiratórios do paciente quanto os dados de saturação de oxigênio. Isso sendo feito por meio da adição do módulo SpO2 ao corpo do PITACO, com dispositivo passando a fornecer mais informações fisiológicas durante a sessão terapêutica.
+O PITACO ampliado adquire o sinal respiratório e os pares PPG RED/IR do sensor óptico, detecta contato e realiza a avaliação inicial G1 no firmware. Os dados e metadados são transmitidos diretamente à Unity por USB/serial JSONL. As estimativas de BPM e SpO₂ são produzidas na Unity; a SpO₂ atual é demonstrativa, não calibrada.
+
+**Atendimento:** Implementado em caráter experimental; a variante física e o binário usado em cada ensaio devem ser identificados.
 
 ---
 
-### UC14 — Validar, Filtrar e Transformar Sinais Brutos
+### UC14 — Qualificar e Processar Sinais Brutos
 
-**Objetivo:** Garantir que os dados de saturação sanguínea capturados pelo SpO2 sejam consistentes, confiáveis e adequados para análise.
+**Objetivo:** Avaliar a integridade e a elegibilidade dos dados ópticos e produzir estimativas para monitoramento e análise.
 
 **Descrição:**
-O sistema realiza a validação se os dados estão sendo capturados adequadamente e a transformação dos mesmos dados brutos obtidos pelo SpO2 para valores reais de saturação sanguínea, com a finalidade de fornecer tais dados processados para as outras partes interconectadas do sistema. Essa etapa permite validar se os dados estão sendo capturados de maneira adequada e que estejam sendo retornados também de maneira adequada para as demais partes.
+O firmware avalia contato e integridade inicial pelo SQI Gate 01, preservando os sinais brutos adquiridos. A Unity verifica contato, G1 vigente, continuidade e frescor temporal, processa as janelas PPG e publica estimativas de BPM e SpO₂ DEMO quando os respectivos critérios são satisfeitos. A reprovação suspende ou invalida estimativas; não implica reconstrução do sinal nem condição fisiológica crítica.
+
+**Atendimento:** Parcial: G1 e estimadores experimentais implementados; qualidade fisiológica integral e calibração clínica não demonstradas.
 
 ---
 
-### UC15 — Registrar Dados de saturação sanguínea 
+### UC15 — Registrar Dados de Oximetria
 
-**Objetivo:** Armazenar os dados do SpO2 obtidos durante a sessão para fornecê-los no acompanhamento clínico e análises posteriores.
+**Objetivo:** Armazenar as novas séries fisiológicas para consulta histórica e análise posterior, junto aos dados respiratórios existentes.
 
 **Descrição:**
-O sistema registra os dados de saturação sanguínea obtidos durante a sessão pelo módulo SpO2. Esses dados passam a compor, adjunto aos já existentes, o histórico do paciente, permitindo que o profissional da saúde, em consultas posteriores, tenha acesso a estas informações.
+A captura por execução da fase contempla fluxo respiratório, BPM, SpO₂ DEMO e PPG RED/IR, com timestamps, estados de qualidade e identificação da execução. A Unity prepara JSON local e envio HTTPS; a API valida o contrato e armazena as séries vinculadas ao resultado existente, com controle de reenvio. O histórico pode ser consultado no Health InfoCharts.
+
+**Atendimento:** Parcial na integração consolidada: backend e frontend em main; gravação Unity na PR #14. Marco 04 documenta uma execução persistida, não validação geral nem clínica.
 
 ---
 
 ### UC16 — Emitir Alerta de Segurança
 
-**Objetivo:** Alertar o profissional da saúde sobre possíveis riscos fisiológicos ocorridos em tempo de execução da sessão terapêutica.
+**Objetivo:** Alertar o profissional da saúde sobre possíveis riscos fisiológicos e distinguir indisponibilidade técnica da medição.
 
 **Descrição:**
-O sistema emite um alerta de segurança ao profissional da saúde quando identifica que os sinais fisiológicos do paciente indicam condições de risco ao mesmo, isso durante a sessão terapêutica. Esses alertas podem estar relacionados a sinais incompatíveis com a execução do exercício, como quedas inesperadas de saturação sanguínea, ou ainda a casos onde o dispositivo pode estar apresentando falhas na leitura.
+A implementação atual sinaliza estados de desconexão, contato inadequado, G1 inválido e indisponibilidade de estimativas por HUD e diagnósticos. A identificação de risco fisiológico e emissão de alertas clínicos por limite personalizado permanecem objetivos da proposta, condicionados à medição validada e política aprovada. Regras experimentais da Unity não autorizam alarmes assistenciais.
+
+**Atendimento:** Parcial: sinalização técnica e mecanismos experimentais; alertas clínicos validados não demonstrados.
 
 ---
 
 ### UC17 — Pausar/Interromper Sessão por Risco Fisiológico
 
-**Objetivo:** Proteger o paciente durante a sessão, interrompendo a atividade que demonstre situações de risco.
+**Objetivo:** Proteger o paciente durante a sessão, interrompendo a atividade quando houver situação de risco identificada por critérios clínicos aprovados.
 
 **Descrição:**
-O sistema interrompe sessões em que forem identificados padrões anômalos ou de alto risco fisiológico ao paciente. Essa funcionalidade atua como medida de precaução e segurança, permitindo a pausa momentânea ou suspensão caso os sinais indiquem uma condição inadequada durante o exercício.
+O profissional mantém autoridade sobre pausa e interrupção. A proposta prevê recomendações ou ações automáticas quando dados fisiológicos válidos e política aprovada indicarem risco; a retomada deve ser autorizada pelo terapeuta. A implementação desenvolvida dispõe de mecanismos experimentais de regras, recompensas e pausa no Mixer, mas a perda de contato ou reprovação G1 suspende a estimativa e não deve ser confundida com risco clínico confirmado. A SpO₂ DEMO não pode acionar decisões clínicas.
+
+**Atendimento:** Experimental e pendente de validação: não demonstrada a política clínica completa de pausa/interrupção/retomada com o novo sensor.
 
 ****
 
-Abaixo pode-se ver o fluxo com a melhoria proposta:
+Abaixo pode-se ver o diagrama histórico com a melhoria proposta na v1.5. Ele permanece como referência do planejamento, incluindo as funções clínicas condicionadas; não representa sozinho o comportamento operacional atual:
 
 <img width="3284" height="5128" alt="image" src="https://github.com/user-attachments/assets/9f41649e-9723-4fd5-8456-7e1de6a08285" />
+
+**Complemento — casos de uso afetados pela implementação atual:**
+
+```mermaid
+flowchart LR
+    P[Paciente] --> UC13[UC13 Capturar fluxo e PPG]
+    UC13 --> UC14[UC14 Qualificar e processar]
+    UC14 --> UC08[UC08 Acompanhar no HUD]
+    UC14 --> UC15[UC15 Registrar séries por execução]
+    UC15 --> UC10[UC10 Histórico]
+    UC10 --> UC11[UC11 Consultar Resultados e Comparativos]
+    T[Profissional da saúde] --> UC08
+    T --> UC11
+    T --> UC12[UC12 Interromper manualmente]
+    UC14 --> UC16[UC16 Sinalização técnica]
+    UC14 -.-> M[Bridge e Mixer experimental]
+    M -.-> UC09[UC09 Ajuste dinâmico legado]
+    UC16 -.-> UC17[UC17 Política clínica condicionada]
+    T -.-> UC17
+```
+
+As linhas tracejadas representam integração experimental ou comportamentos clínicos condicionados, não comprovação de intervenção clínica. O UC15 inclui envio Unity na PR #14. Os diagramas de fluxo e C4 serão reconciliados nos capítulos 3 e 5.
 
 ---
 
 ## 2.3 Requisitos Funcionais (RF)
 
   Em vista dos trabalhos já realizados e documentados das versões passadas do software I Blue It, esta proposta de melhoria não se atém aos requisitos funcionais da versão atual do software, e sim apenas aos pertinentes a sua melhoria, nisto consistindo na integração do módulo de monitoramento de SpO2 para apoiar a segurança fisiológica durante as sessões de reabilitação respiratória, os quais estão presentes logo abaixo.
-  Outro adendo necessário, para diferenciar o local onde a melhoria será aplicada do software já existente, foi nomeada a melhoria como módulo SpO2, sendo este o módulo responsável pela captação, validação, correção e cálculo de saturação sanguínea do paciente, já o sistema existente sendo referido como sistema I Blue It, assim mostrando quais partes terão de fazer quais tarefas e suas respectivas interações e responsabilidades.  
+  Para distinguir a melhoria do sistema preexistente, mantém-se a denominação módulo SpO₂ (módulo de oximetria), cuja responsabilidade abrange a aquisição e qualificação inicial de PPG no firmware e o processamento e estimativas na Unity. O SQI avalia a integridade do sinal; não corrige nem reconstrói a forma de onda. Os serviços de persistência e consulta integram o ecossistema I Blue It. Os identificadores originais são preservados; a coluna de atendimento não substitui a especificação nem elimina requisitos não concluídos.  
 
-| ID | Requisito Funcional |
-|----|---------------------|
-| RF01 | O sistema deve permitir que o sensor SpO2 seja conectado ao sistema, sem interromper ou comprometer funcionalidades existentes. |
-| RF02 | O sistema deve permitir que o sensor SpO2 envie dados durante a sessão a todos os módulos pertinentes do software I Blue It. |
-| RF03 | O sistema deve permitir que o software I Blue It receba dados do módulo SpO2 em tempo real. |
-| RF04 | O sistema deve permitir que o módulo SpO2 valide o contato do sensor ao paciente. |
-| RF05 | O sistema deve permitir que o módulo SpO2 valide a qualidade do sinal recebido. |
-| RF06 | O sistema deve permitir que o módulo SpO2 ignore leituras inválidas de saturação sanguínea. |
-| RF07 | O sistema deve permitir que o sistema monitore a saturação sanguínea do paciente durante a execução do jogo. |
-| RF08 | O sistema deve permitir que o terapeuta configure o limite mínimo de saturação sanguínea. |
-| RF09 | O sistema deve permitir que o módulo SpO2 compare a saturação sanguínea obtida com o limite definido pelo terapeuta. |
-| RF10 | O sistema deve permitir que o módulo SpO2 alerte o software I Blue It quando a saturação sanguínea estiver abaixo do limite definido. |
-| RF11 | O sistema deve permitir que o módulo SpO2 emita alerta quando o sensor estiver desconectado. |
-| RF12 | O sistema deve permitir que o módulo SpO2 emita alerta quando o sensor estiver mal posicionado, pausando a sessão. |
-| RF13 | O sistema deve permitir que o módulo SpO2 registre a série temporal de saturação sanguínea da sessão no software I Blue It. |
-| RF14 | O sistema deve permitir que o módulo SpO2 registre o menor valor de saturação sanguínea da sessão. |
-| RF15 | O sistema deve permitir que o módulo SpO2 registre eventos de queda de SpO2. |
-| RF16 | O sistema deve permitir que se registrem eventos de falha ou perda de sinal do módulo SpO2. |
-| RF17 | O sistema deve permitir que o módulo SpO2 recomende pausa ao terapeuta quando houver risco fisiológico ao paciente. |
-| RF18 | O sistema deve permitir que o módulo SpO2 pause automaticamente a sessão no software I Blue It caso a saturação sanguínea esteja em condição crítica. |
-| RF19 | O sistema deve permitir que o terapeuta autorize a retomada da sessão após normalização da SpO2. |
-| RF20 | O sistema deve permitir que o software I Blue It apresente o estado do monitoramento fisiológico na interface. |
-| RF21 | O sistema deve permitir que o terapeuta visualize os dados do módulo SpO2 durante e após a sessão. |
-| RF22 | O sistema deve permitir que o módulo SpO2 gere um resumo fisiológico da sessão para ser apresentado no software I Blue It. |
-| RF23 | O sistema deve permitir a associação dos dados obtidos pelo módulo SpO2 aos dados já obtidos pelo software I Blue It durante a sessão terapêutica. |
-| RF24 | O sistema deve permitir que o terapeuta consulte os registros fisiológicos de sessões anteriores. |
-| RF25 | O sistema deve permitir que os dados de SpO2 válidos sejam enviados ao módulo DeepDDA durante a execução da sessão. |
-| RF26 | O sistema deve permitir que, em caso de eventuais pausas, os dados fisiológicos até então captados não sejam perdidos e possam ser recuperados. |
-| RF27 | O módulo DeepDDA deve considerar dados de desempenho do jogo, dados respiratórios e dados de SpO2 para compor o estado observado do paciente. |
-| RF28 | O módulo DeepDDA deve decidir entre manter, aumentar ou reduzir a dificuldade do jogo com base no estado observado. |
-| RF29 | O módulo DeepDDA deve recomendar pausa ou interrupção quando os dados fisiológicos indicarem condição de risco. |
-| RF30 | O sistema deve registrar cada decisão tomada pelo DeepDDA, incluindo estado observado, ação escolhida, parâmetros alterados, recompensa calculada e horário da decisão. |
-| RF31 | O sistema deve aplicar no jogo as ações de ajuste de dificuldade decididas pelo DeepDDA. |
-| RF32 | O sistema deve permitir rastrear os parâmetros do jogo antes e depois de cada ajuste realizado pela IA. |
-| RF33 | O sistema deve calcular ou registrar a recompensa associada à decisão tomada pela IA. |
-| RF34 | O sistema deve armazenar o estado resultante após a aplicação da ação da IA. |
+| ID | Requisito Funcional | Atendimento na revisão v1.6 |
+|---|---|---|
+| RF01 | O sistema deve permitir que o sensor SpO2 seja conectado ao sistema, sem interromper ou comprometer funcionalidades existentes. | Parcial — integração presente; regressão integral não demonstrada. |
+| RF02 | O sistema deve permitir que o módulo de oximetria disponibilize os dados aos componentes pertinentes do I Blue It durante a sessão, respeitando os contratos, a origem, a qualidade e a elegibilidade de cada dado. | Parcial — Unity e caminho experimental Mixer; envio remoto na PR #14. |
+| RF03 | O sistema deve permitir que o software I Blue It receba dados do módulo SpO2 em tempo real. | Implementado — recepção USB/serial direta na Unity; latência global não comprovada. |
+| RF04 | O sistema deve permitir que o módulo de oximetria detecte o contato óptico do sensor com o paciente e informe sua perda ou recuperação. | Experimental — detector de contato implementado. |
+| RF05 | O sistema deve permitir que o módulo de oximetria avalie a qualidade dos sinais PPG mediante critérios de integridade, contato e validade temporal, distinguindo integridade inicial de qualidade fisiológica. | Parcial — Gate 01 implementado; avaliação fisiológica integral pendente. |
+| RF06 | O sistema deve permitir que o módulo de oximetria invalide ou suspenda estimativas obtidas de sinais inadequados, sem descartar automaticamente os dados brutos destinados à rastreabilidade. | Parcial — bloqueio e preservação RAW implementados; validação fisiológica pendente. |
+| RF07 | O sistema deve permitir que o módulo de oximetria acompanhe estimativas de saturação durante o jogo, identifique explicitamente as demonstrativas e condicione o uso clínico à calibração e validação. | Experimental — SpO₂ DEMO. |
+| RF08 | O sistema deve permitir que o terapeuta configure o limite mínimo de saturação sanguínea. | Pendente — configuração personalizada não demonstrada. |
+| RF09 | O sistema deve permitir que o módulo SpO2 compare a saturação sanguínea obtida com o limite definido pelo terapeuta. | Pendente — limiares de teste não equivalem a configuração individual. |
+| RF10 | O sistema deve permitir que o módulo SpO2 alerte o software I Blue It quando a saturação sanguínea estiver abaixo do limite definido. | Experimental — regras de teste; alerta clínico validado pendente. |
+| RF11 | O sistema deve permitir que o módulo de oximetria sinalize desconexão ou perda de telemetria, distinguindo-as da ausência de contato óptico. | Parcial — estados e diagnósticos técnicos; alerta clínico não demonstrado. |
+| RF12 | O sistema deve permitir sinalizar mau posicionamento, suspender estimativas inadequadas e orientar reposicionamento. A pausa da sessão por falha de medição permanece condicionada à política aprovada e à supervisão profissional. | Parcial — detecção e interface; política de pausa por mau posicionamento não demonstrada. |
+| RF13 | O sistema deve permitir que o módulo de oximetria registre séries temporais de SpO₂, BPM, PPG RED/IR e fluxo respiratório por execução da fase, preservando a natureza demonstrativa e os metadados pertinentes. | Parcial — backend implementado e integração de gravação Unity na PR #14. |
+| RF14 | O sistema deve permitir registrar ou consultar o menor valor de SpO₂ por sessão ou execução, identificando a natureza da medição e excluindo entradas inválidas do cálculo. | Parcial — resumo mínimo técnico por execução na API; mínimo clínico de sessão não demonstrado. |
+| RF15 | O sistema deve permitir que o módulo SpO2 registre eventos de queda de SpO2. | Pendente — eventos clínicos persistentes de queda não demonstrados. |
+| RF16 | O sistema deve permitir registrar eventos de falha ou perda de sinal do módulo de oximetria, com estados, motivos e referências temporais para diagnóstico e rastreabilidade. | Parcial — logs e metadados técnicos; histórico completo de eventos não demonstrado. |
+| RF17 | O sistema deve permitir que o módulo SpO2 recomende pausa ao terapeuta quando houver risco fisiológico ao paciente. | Experimental — mecanismos de teste; recomendação clínica validada pendente. |
+| RF18 | O sistema deve permitir que o módulo SpO2 pause automaticamente a sessão no software I Blue It caso a saturação sanguínea esteja em condição crítica. | Experimental — mecanismos de pausa/regras de teste; uso clínico com novo sensor não demonstrado. |
+| RF19 | O sistema deve permitir que o terapeuta autorize a retomada da sessão após normalização da SpO2. | Pendente — retomada clínica específica não demonstrada. |
+| RF20 | O sistema deve permitir que o software I Blue It apresente o estado do monitoramento, as estimativas atuais de BPM e SpO₂ DEMO e o histórico móvel visual de até 60 segundos, distinguindo dados atuais, indisponíveis e retidos. | Implementado em caráter experimental — HUD. |
+| RF21 | O sistema deve permitir que o terapeuta visualize os dados do módulo de oximetria durante a sessão no jogo e após sua execução no Health InfoCharts. | Parcial — HUD e web presentes; integração Unity de envio em branch. |
+| RF22 | O sistema deve permitir gerar um resumo das séries fisiológicas por execução ou sessão para consulta, identificando valores demonstrativos, indisponibilidade e limitações. | Implementado — resumo técnico por execução na API; resumo clínico integral não demonstrado. |
+| RF23 | O sistema deve permitir associar as novas séries aos dados existentes do paciente e da execução da fase, preservando o vínculo ao resultado registrado pelo I Blue It. | Parcial — vínculo no backend e PR Unity #14; vínculo clínico ampliado não concluído. |
+| RF24 | O sistema deve permitir que o terapeuta consulte registros fisiológicos anteriores e selecione as séries disponíveis por execução. | Implementado — APIs e frontend; depende de dados enviados e autorização. |
+| RF25 | O sistema deve permitir que dados de oximetria elegíveis sejam disponibilizados ao fluxo de ajuste dinâmico DeepDDA por meio do Bridge e Mixer, condicionando uso clínico da SpO₂ à validação e à política aprovada. | Experimental — caminho indireto; SpO₂ DEMO inelegível para uso assistencial. |
+| RF26 | O sistema deve permitir que, em caso de eventuais pausas, os dados fisiológicos até então captados não sejam perdidos e possam ser recuperados. | Parcial — persistência local na PR #14; recuperação específica após pausas não demonstrada. |
+| RF27 | O módulo DeepDDA deve considerar dados de desempenho do jogo, dados respiratórios e dados de SpO2 para compor o estado observado do paciente. | Pendente — modelo ONNX mantém 16 observações legadas. |
+| RF28 | O módulo DeepDDA deve decidir entre manter, aumentar ou reduzir a dificuldade do jogo com base no estado observado. | Legado — decisões existentes; novo parâmetro não validado. |
+| RF29 | O módulo DeepDDA deve recomendar pausa ou interrupção quando os dados fisiológicos indicarem condição de risco. | Pendente — recomendação por risco com novo sensor validado não demonstrada. |
+| RF30 | O sistema deve registrar cada decisão tomada pelo DeepDDA, incluindo estado observado, ação escolhida, parâmetros alterados, recompensa calculada e horário da decisão. | Parcial — instrumentação; persistência individual integral não demonstrada. |
+| RF31 | O sistema deve aplicar no jogo as ações de ajuste de dificuldade decididas pelo DeepDDA. | Legado — aplicação das ações existentes; extensão clínica não demonstrada. |
+| RF32 | O sistema deve permitir rastrear os parâmetros do jogo antes e depois de cada ajuste realizado pela IA. | Pendente — snapshots persistentes não localizados. |
+| RF33 | O sistema deve calcular ou registrar a recompensa associada à decisão tomada pela IA. | Parcial — recompensas legadas e instrumentação experimental. |
+| RF34 | O sistema deve armazenar o estado resultante após a aplicação da ação da IA. | Pendente — armazenamento do estado resultante não demonstrado. |
+| RF35 | O sistema deve permitir que o firmware adquira e transmita pares PPG RED/IR e seus metadados de aquisição, juntamente com os dados respiratórios. | Implementado — aquisição e JSONL no firmware. |
+| RF36 | O sistema deve permitir que a Unity calcule estimativas de BPM a partir do canal óptico IR, publicando apenas estimativas que satisfaçam os critérios do processamento. | Experimental — autocorrelação IR; acurácia fisiológica não validada. |
+| RF37 | O sistema deve permitir preservar os pares PPG RED/IR adquiridos mesmo quando uma estimativa for invalidada, sinalizando eventuais omissões e respeitando os limites do contrato de armazenamento. | Parcial — RAW no firmware e contrato backend; gravação Unity na PR #14. |
+| RF38 | O sistema deve permitir reenviar os dados de uma execução sem criar registros duplicados indevidos, identificando-a por clientRunId e validando a identidade da execução. | Parcial — idempotência no backend e reenvio Unity em branch; índice efetivo do Atlas não verificado. |
+| RF39 | O sistema deve permitir que o terapeuta compare historicamente as séries e resumos disponíveis por execução, com filtros de fase e nível no Health InfoCharts. | Implementado — Resultados e Comparativos, em escopo técnico. |
 
 ---
 
@@ -496,29 +537,35 @@ Abaixo pode-se ver o fluxo com a melhoria proposta:
 
 Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio descrito nos Funcionais, onde o foco para elencá-los foi ter em mente a solução e o que ela alterará no modelo atual, porém agora estipulando métricas qualitativas de desempenho, segurança, confiabilidade, usabilidade, compatibilidade e manutenção que devem ser atendidas pela melhoria proposta.
 
-| ID | Categoria | Requisito Não Funcional |
-|----|-----------|--------------------------|
-| RNF01 | Compatibilidade | O módulo SpO2 deve ser integrado ao software I Blue It sem comprometer as funcionalidades já existentes no software ou hardware. |
-| RNF02 | Modularidade | O módulo SpO2 deve ser desenvolvido de forma independente, permitindo sua manutenção sem necessidade de alterar partes centrais do software I Blue It. |
-| RNF03 | Interoperabilidade | O módulo SpO2 deve se comunicar com o software I Blue It por meio de um formato de dados definido e compreensível pelos dois componentes. |
-| RNF04 | Desempenho | O módulo SpO2 deve atualizar os dados de saturação sanguínea em tempo compatível com o acompanhamento da sessão terapêutica. |
-| RNF05 | Tempo de resposta | O módulo SpO2 deve emitir alertas de risco fisiológico em tempo suficiente para que o terapeuta possa intervir durante a sessão. |
-| RNF06 | Confiabilidade | O módulo SpO2 deve evitar o uso de leituras inválidas, instáveis ou incompatíveis com um sinal fisiológico confiável. |
-| RNF07 | Robustez | A perda de conexão com o sensor SpO2 não deve causar travamento ou encerramento inesperado do software I Blue It, mas deve gerar alertas e avisos. |
-| RNF08 | Segurança fisiológica | O módulo SpO2 deve priorizar a segurança do paciente em relação à continuidade da sessão no jogo. |
-| RNF09 | Segurança operacional | O software I Blue It deve ser capaz de interromper, pausar ou sinalizar risco quando o módulo SpO2 indicar condição fisiológica crítica. |
-| RNF10 | Usabilidade | O estado do módulo SpO2 deve ser apresentado de forma clara ao terapeuta, indicando se o sensor está conectado, desconectado, válido, inválido ou em alerta. |
-| RNF11 | Clareza de interface | Os alertas relacionados à saturação sanguínea, perda de sinal ou mau posicionamento do sensor devem ser compreensíveis para o terapeuta durante a sessão. |
-| RNF12 | Rastreabilidade | Os dados fisiológicos registrados pelo módulo SpO2 devem estar associados à sessão, ao paciente e ao momento em que foram coletados. |
-| RNF13 | Integridade dos dados | Os dados de saturação sanguínea e eventos de alerta devem ser armazenados sem sobrescrever ou corromper os dados já registrados pelo software I Blue It. |
-| RNF14 | Persistência | Os registros fisiológicos da sessão devem permanecer disponíveis para consulta após o encerramento do jogo. |
-| RNF15 | Privacidade | Os dados fisiológicos do paciente devem ser tratados como informações sensíveis e não devem ser expostos indevidamente. |
-| RNF16 | Manutenibilidade | O código do módulo SpO2 deve ser organizado de forma a facilitar ajustes, correções e futuras expansões. |
-| RNF17 | Testabilidade | O módulo SpO2 deve permitir testes com dados simulados, possibilitando verificar conexão, validação de sinal, alertas e registro de dados sem depender exclusivamente do sensor físico. |
-| RNF18 | Extensibilidade | A estrutura do módulo SpO2 deve ser desenvolvida com foco na modularidade com o fim de permitir futura adaptação para outros sensores fisiológicos, caso necessário. |
-| RNF19 | Consistência | As nomenclaturas, unidades e formas de apresentação dos dados fisiológicos devem ser consistentes em todo o sistema. |
-| RNF20 | Recuperação de falhas | O módulo SpO2 deve permitir a retomada do monitoramento após falha temporária de conexão ou reposicionamento do sensor. |
-| RNF21 | Compatibilidade | O módulo SpO2 deve ser codificado em linguagens e tecnologias já presentes no software |
+| ID | Categoria | Requisito Não Funcional | Atendimento na revisão v1.6 |
+|---|---|---|---|
+| RNF01 | Compatibilidade | O módulo SpO2 deve ser integrado ao software I Blue It sem comprometer as funcionalidades já existentes no software ou hardware. | Parcial — regressão completa não demonstrada. |
+| RNF02 | Modularidade | O módulo de oximetria deve separar responsabilidades de aquisição/qualificação no firmware, processamento e interface na Unity e persistência/consulta nos serviços, permitindo manutenção sem alterações desnecessárias do núcleo do I Blue It. | Implementado em código; integrações seguem limites documentados. |
+| RNF03 | Interoperabilidade | O módulo deve utilizar contratos definidos para comunicação USB/serial JSONL entre firmware e Unity e JSON/HTTPS entre Unity, API e frontend, preservando compatibilidade legada. | Implementado nos contratos; gravação Unity na PR #14. |
+| RNF04 | Desempenho | A atualização de estimativas e feedback deve ser compatível com o acompanhamento da sessão, distinguindo aquisição, formação da janela PPG, cálculo, transporte e apresentação, conforme KPIs do capítulo 1. | Parcial — processamento contínuo; latências não avaliadas sistematicamente. |
+| RNF05 | Tempo de resposta | Alertas de risco fisiológico devem ser emitidos em tempo adequado à intervenção do terapeuta após validação da medição e política; avisos técnicos devem distinguir falhas de aquisição, contato e comunicação. Medir separadamente as respectivas latências. | Pendente para alertas clínicos; diagnósticos técnicos presentes. |
+| RNF06 | Confiabilidade | O módulo deve evitar o uso de leituras inválidas ou instáveis por critérios de contato, integridade inicial G1 e validade das estimativas, sem confundir aprovação técnica com validade fisiológica; observar RNF25. | Parcial — critérios técnicos implementados; calibração/qualidade integral pendentes. |
+| RNF07 | Robustez | A perda de conexão ou de sinal não deve causar travamento ou encerramento inesperado do jogo; filas e estados de comunicação devem permitir diagnóstico, invalidação e recuperação controlada. | Parcial — filas e estados implementados; robustez integral não comprovada. |
+| RNF08 | Segurança fisiológica | O módulo SpO2 deve priorizar a segurança do paciente em relação à continuidade da sessão no jogo. | Princípio preservado; segurança clínica não demonstrada. |
+| RNF09 | Segurança operacional | O I Blue It deve ser capaz de sinalizar, pausar ou interromper a sessão em condição fisiológica crítica identificada por medição validada e política aprovada, sem utilizar estimativas demonstrativas para decisões assistenciais. | Pendente para política clínica; mecanismos de teste existentes. |
+| RNF10 | Usabilidade | O estado do monitoramento deve ser apresentado de forma clara ao terapeuta, distinguindo conexão, contato, qualidade, disponibilidade, valores atuais e histórico visual. | Implementado em caráter experimental — HUD. |
+| RNF11 | Clareza de interface | Avisos técnicos e eventuais alertas clínicos devem ser compreensíveis e distintos; estimativas não calibradas devem ser rotuladas como DEMO, e ausências não devem ser apresentadas como valores válidos. | Parcial — rotulagem e estados técnicos presentes; alertas clínicos pendentes. |
+| RNF12 | Rastreabilidade | Os dados fisiológicos devem ser associados ao paciente, à execução e ao momento da coleta, utilizando timestamps, sequência e identificadores aplicáveis; a associação clínica completa permanece exigida. | Parcial — metadados e vínculo por execução; integração Unity em branch. |
+| RNF13 | Integridade dos dados | Os novos dados e eventos devem ser armazenados sem sobrescrever ou corromper os registros legados, utilizando validação do contrato e controle de idempotência por execução. | Parcial — contrato e idempotência presentes; eventos clínicos pendentes. |
+| RNF14 | Persistência | Os registros fisiológicos devem permanecer disponíveis após o encerramento da execução, com persistência remota e recuperação local de envios malsucedidos, quando aplicável. | Parcial — backend e gravação Unity em branch. |
+| RNF15 | Privacidade | Os dados fisiológicos do paciente devem ser tratados como informações sensíveis e não devem ser expostos indevidamente. | Parcial — GameToken delimita conta/grupo; autorização granular e exclusão integral não demonstradas. |
+| RNF16 | Manutenibilidade | O código do módulo deve ser modular e organizado, com responsabilidades e contratos documentados para facilitar ajustes, correções e expansões. | Implementado em estrutura; manutenção contínua. |
+| RNF17 | Testabilidade | O módulo deve permitir testes com dados simulados e de bancada, incluindo testes host, mocks de API e testes de regressão, sem substituir ensaios no hardware e validação clínica. | Parcial — testes host/API e CI documentados; cobertura integral não demonstrada. |
+| RNF18 | Extensibilidade | A estrutura do módulo SpO2 deve ser desenvolvida com foco na modularidade com o fim de permitir futura adaptação para outros sensores fisiológicos, caso necessário. | Princípio preservado; extensão a outros sensores não avaliada. |
+| RNF19 | Consistência | Nomenclaturas, unidades, versões de protocolo e identificação de dispositivo devem ser consistentes entre firmware, Unity, API e web, distinguindo PITACO 3.0, identificadores legados 2.4 e estimativas DEMO. | Parcial — coexistência de nomes históricos ainda requer padronização. |
+| RNF20 | Recuperação de falhas | O módulo deve retomar o monitoramento após falha temporária ou reposicionamento, restabelecendo contato, qualidade e validade temporal antes de publicar novas estimativas. | Parcial — suspensão/reset/retomada implementados; ensaios abrangentes pendentes. |
+| RNF21 | Compatibilidade | O módulo deve utilizar tecnologias compatíveis com o ecossistema existente, justificando as escolhas: C/C++ e Arduino Core no ESP32-C3, C# e Unity, JavaScript/Node.js em Azure Functions, MongoDB e React na web. | Implementado na stack observada. |
+| RNF22 | Observabilidade | O sistema deve disponibilizar logs e indicadores técnicos para diagnosticar aquisição, processamento, comunicação, persistência e consulta, permitindo correlação por evento ou execução quando aplicável. | Parcial — logs locais/cloud presentes; correlação e documentação de ponta a ponta pendentes. |
+| RNF23 | Qualidade de código | O código deve permitir verificação automatizada por testes e análise estática nos componentes aplicáveis, registrando escopo, resultados e limitações. | Parcial — pipelines e ferramentas documentados; aprovação integral não verificada. |
+| RNF24 | Entrega contínua | Os componentes aplicáveis devem possuir automação de build, testes e implantação dos serviços remotos, com resultados rastreáveis em CI/CD. | Parcial — CI e deploy backend/frontend documentados; não implica CI de todas as cenas Unity. |
+| RNF25 | Consistência temporal | O processamento deve distinguir o instante de aquisição e de recepção, controlar atrasos e descontinuidades e impedir que dados antigos ou retenções visuais sejam publicados como medidas atuais. | Implementado em código Unity; latência absoluta não comprovada. |
+| RNF26 | Eficiência e escalabilidade | A consulta e visualização de séries densas devem utilizar estratégias de eficiência, preservando dados originais e lacunas; avaliar latência e capacidade sob volumes representativos antes de definir metas de escala. | Parcial — cache e decimação visual presentes; benchmark de escala pendente. |
+| RNF27 | Disponibilidade | Os serviços remotos necessários à persistência e consulta devem ser acessíveis pela internet e possuir critérios verificáveis de disponibilidade e recuperação, a definir conforme o ambiente e uso esperado. | Parcial — deploy Azure documentado; disponibilidade contínua e metas não avaliadas. |
 
 ---
 
@@ -526,29 +573,31 @@ Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio 
 
 As regras de negócio aqui presentes foram elencadas com mesmo intuito de mostrar apenas a melhoria, tratando tanto o módulo da melhoria (módulo SpO2) quanto o sistema I Blue It já existente apenas como um único sistema unificado, porém abrangendo apenas os aspectos presentes no I Blue It que competem a ser tratados na melhoria. Assim, não remodelamos as regras de negócio do sistema biomédico existente.
 
-| Código | Regra de Negócio |
-|---|---|
-| RN01 | Apenas o terapeuta pode definir o limite mínimo de saturação sanguínea. |
-| RN02 | O terapeuta responsável pode pausar ou parar a sessão a qualquer momento. |
-| RN03 | O terapeuta responsável pode adaptar a sessão conforme sua análise clínica. |
-| RN04 | Em situações fisiológicas críticas, a segurança do paciente deve prevalecer em relação à continuidade da sessão em andamento. |
-| RN05 | Uma sessão fisioterápica apenas pode ocorrer se os equipamentos de medição estiverem aptos, posicionados e captando os sinais vitais do paciente corretamente. |
-| RN06 | Durante uma sessão, caso ocorram problemas de medições devido a problemas no equipamento, mau posicionamento e/ou no processamento dos dados, o sistema deve pausar a sessão e notificar o usuário (paciente e médico). |
-| RN07 | Durante as sessões, o sistema deve avisar o terapeuta de anomalias nos biossinais. |
-| RN08 | Em casos de parada da sessão, o sistema deve manter os dados já obtidos da sessão e possibilitar tanto a retomada do exercício do estado atual do exercício, ou eventual encerramento da sessão. |
-| RN09 | Apenas a equipe médica e o paciente devem ter acesso aos dados fisiológicos do paciente. |
-| RN10 | O sistema deve disponibilizar os dados captados do paciente à equipe médica. |
-| RN11 | A sessão pausada só pode ser retomada após autorização do terapeuta. |
-| RN12 | A sessão deve ser pausada caso o sistema identifique risco fisiológico ao paciente. |
-| RN13 | A leitura do módulo SpO2 só deve ser considerada válida se houver contato adequado do sensor com o paciente. |
-| RN14 | A saturação sanguínea deve ser calculada somente com dados válidos. |
-| RN15 | Em caso de leituras inválidas ou instáveis, não devem ser utilizadas tais medições para o cálculo da saturação sanguínea do paciente. |
-| RN16 | O limite mínimo de saturação sanguínea definido pelo terapeuta deve ser usado como referência para classificar a condição fisiológica do paciente durante a sessão. |
-| RN17 | Os dados do novo módulo SpO2 não devem substituir os dados já presentes no ecossistema I Blue It. |
-| RN18 | Os dados do novo módulo SpO2 devem ser integrados aos dados já presentes no ecossistema I Blue It. |
-| RN19 | Eventos de alerta, tais como queda de saturação sanguínea, perda de sinal e/ou pausa da sessão, devem ser registrados no histórico da sessão. |
-| RN20 | Em casos de muito breve ausência de sinal fisiológico, não devem ser interpretados automaticamente como condições críticas do paciente. |
-| RN21 | O terapeuta responsável deve ter acesso aos registros fisiológicos da sessão após seu encerramento. |
+| Código | Regra de Negócio | Atendimento na revisão v1.6 |
+|---|---|---|
+| RN01 | Apenas o terapeuta pode definir o limite mínimo de saturação sanguínea. | Política planejada — configuração individual não demonstrada. |
+| RN02 | O terapeuta responsável pode pausar ou parar a sessão a qualquer momento. | Legado/princípio preservado; revalidação integral não realizada. |
+| RN03 | O terapeuta responsável pode adaptar a sessão conforme sua análise clínica. | Legado/princípio preservado. |
+| RN04 | Em situações fisiológicas críticas, a segurança do paciente deve prevalecer em relação à continuidade da sessão em andamento. | Princípio preservado; não implica segurança clínica comprovada. |
+| RN05 | Os equipamentos essenciais ao exercício devem estar aptos e corretamente posicionados. A oximetria só pode produzir estimativas quando as condições técnicas forem satisfeitas; a decisão de iniciar ou continuar a sessão sem monitoramento óptico deve respeitar a política clínica e a supervisão profissional. | Parcial — integridade e contato técnicos; política clínica pendente. |
+| RN06 | Falhas de equipamento, mau posicionamento ou processamento devem invalidar ou suspender as estimativas e gerar sinalização técnica. A pausa da sessão, quando necessária, deve seguir política clínica aprovada e supervisão profissional; falha óptica isolada não equivale a condição fisiológica crítica. | Parcial — suspensão e sinalização técnicas; política de pausa não concluída. |
+| RN07 | Durante as sessões, o sistema deve distinguir avisos de falhas técnicas de alertas de anomalias fisiológicas; estes últimos exigem medição validada e critérios clínicos aprovados. | Parcial — estados técnicos disponíveis; alertas fisiológicos pendentes. |
+| RN08 | Em casos de parada da sessão, o sistema deve manter os dados já obtidos da sessão e possibilitar tanto a retomada do exercício do estado atual do exercício, ou eventual encerramento da sessão. | Parcial — persistência local em branch; retomada após pausa específica não demonstrada. |
+| RN09 | Apenas a equipe médica e o paciente devem ter acesso aos dados fisiológicos do paciente. | Política preservada; GameToken não comprova autorização individual por paciente/profissional. |
+| RN10 | O sistema deve disponibilizar os dados captados do paciente à equipe médica. | Parcial — consulta técnica disponível; autorização granular pendente. |
+| RN11 | A sessão pausada só pode ser retomada após autorização do terapeuta. | Política planejada — retomada específica não demonstrada. |
+| RN12 | A sessão deve ser pausada caso o sistema identifique risco fisiológico ao paciente. | Política planejada — depende de medição e critérios clínicos validados. |
+| RN13 | A leitura do módulo de oximetria só deve ser elegível quando houver contato óptico adequado, qualidade e validade temporal segundo os critérios aplicáveis. | Parcial — contato, G1 e frescor implementados; não comprovam validade fisiológica. |
+| RN14 | Estimativas de saturação só devem ser publicadas quando os critérios técnicos do processamento forem atendidos; a classificação como medida fisiológica válida exige calibração e validação. | Experimental — SpO₂ DEMO. |
+| RN15 | Leituras inadequadas ou instáveis não devem ser utilizadas como estimativas válidas; os sinais brutos podem ser preservados para diagnóstico, pesquisa e rastreabilidade, conforme o contrato e a política de privacidade. | Parcial — bloqueio e RAW implementados. |
+| RN16 | O limite mínimo de saturação sanguínea definido pelo terapeuta deve ser usado como referência para classificar a condição fisiológica do paciente durante a sessão. | Política planejada — configuração clínica individual não demonstrada. |
+| RN17 | Os dados do novo módulo SpO2 não devem substituir os dados já presentes no ecossistema I Blue It. | Implementado no contrato; regressão integral não demonstrada. |
+| RN18 | Os novos dados de oximetria devem ser integrados aos dados existentes, mantendo o vínculo com o paciente e a execução que os originou. | Parcial — vínculo por execução e envio Unity em branch. |
+| RN19 | Eventos de alerta, tais como queda de saturação sanguínea, perda de sinal e/ou pausa da sessão, devem ser registrados no histórico da sessão. | Parcial — logs e metadados técnicos; histórico completo de alertas clínicos pendente. |
+| RN20 | Ausências breves ou indisponibilidade de sinal fisiológico não devem ser interpretadas automaticamente como condições críticas do paciente. O estado de monitoramento deve indicar a indisponibilidade ou retenção visual conforme aplicável. | Implementado em lógica técnica experimental; política clínica não validada. |
+| RN21 | O terapeuta responsável deve ter acesso aos registros fisiológicos da sessão após seu encerramento. | Parcial — consulta web/API presente; gravação Unity em branch e autorização granular pendente. |
+| RN22 | Estimativas de SpO₂ não calibradas devem ser identificadas como DEMO e não utilizadas para decisões clínicas. A experimentação com regras de saturação deve permanecer restrita aos ambientes de desenvolvimento autorizados. | Implementado em código — bloqueio em builds comuns; uso experimental condicionado. |
+| RN23 | Medições retidas exclusivamente para apresentação visual, inclusive histórico móvel, não devem alimentar o Mixer ou DeepDDA como novas medições. | Implementado em código Unity — HOLD visual separado da medida atual. |
 
 ---
 
@@ -561,7 +610,11 @@ Aqui constam alguns pontos que esta proposta não realizará, apenas ilustrados 
 - O sistema não alterará a lógica principal de jogabilidade e utilização já presentes no I Blue It.
 - O sistema não realizará integração com eventuais prontuários eletrônicos externos.
 - O sistema não realizará diagnóstico médico, prescrição terapêutica autônoma ou decisão clínica final. A IA poderá realizar decisões operacionais de ajuste dinâmico de dificuldade, alerta, recomendação de pausa e interrupção de segurança, sempre dentro de regras previamente definidas e com supervisão do profissional responsável.
-- O sistema não adicionará sensores fisiológicos adicionais além do sensor de SpO2.
+- O sistema não adicionará sensores fisiológicos adicionais além do sensor de oximetria. A estimativa de BPM utiliza o mesmo sensor PPG e não representa inclusão de outro sensor.
+
+**Delimitação da versão atual:** a extensão não constitui um oxímetro clinicamente validado. A calibração fisiológica, os alertas personalizados, a política de pausa/interrupção/retomada por risco e a evolução das observações e rastreabilidade integral do DeepDDA permanecem objetivos da proposta, condicionados à validação e não declarados fora do escopo apenas por estarem incompletos. As referências educativas do dashboard não são limites terapêuticos individualizados.
+
+**Fontes de revisão e rastreabilidade:** [RFC v1.5 original, capítulo 2](RFC_v1.5_original.md#2-engenharia-de-requisitos), [Arquitetura](../ARQUITETURA.md), [Integrações](../INTEGRACOES.md), [Evidências](../EVIDENCIAS.md), [Limitações](../LIMITACOES.md), [Marco 03 firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), [Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [resumo técnico da API](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Read.js) e [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md). A classificação de atendimento é documental, não relatório de novos testes.
 
 ---
 
