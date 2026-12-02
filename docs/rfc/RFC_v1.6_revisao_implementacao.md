@@ -20,7 +20,7 @@
   1.6 — candidata em revisão
 
 - **Data da revisão:**  
-  01/12/2026
+  02/12/2026
 
 ---
 
@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (01/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 e 2 foram revisados à luz dos Marcos 03 e 04; os capítulos 3 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 3 foram revisados à luz dos Marcos 03 e 04; os capítulos 4 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -620,48 +620,440 @@ Aqui constam alguns pontos que esta proposta não realizará, apenas ilustrados 
 
 # 3. Fluxos e Comportamento do Sistema
 
-Para descrever o fluxo do software nesta seção, utiliza-se o diagrama de sequência, no qual estão contidas as principais funções do sistema biomédico I Blue It, já com o aprimoramento proposto.
+Para descrever o fluxo do software nesta seção, utiliza-se o diagrama de sequência, no qual estão contidas as principais funções do sistema biomédico I Blue It, já com o aprimoramento proposto. Mantém-se a divisão original em preparação, execução da sessão e armazenamento/análise dos dados. Os diagramas distinguem o comportamento legado preservado, a implementação experimental da oximetria, a persistência em integração na Unity e os comportamentos clínicos ainda planejados.
+
+Os seis diagramas da proposta original permanecem integralmente disponíveis na [RFC v1.5, capítulo 3](RFC_v1.5_original.md#3-fluxos-e-comportamento-do-sistema). Nesta candidata foram substituídos por representações Mermaid editáveis, mantendo as ações e finalidades originais, exceto as correções de responsabilidade, ordem lógica e condições descritas nesta revisão. Não se pressupõe que a aprovação técnica de um sinal determine a segurança fisiológica do paciente.
+
+**Base de referência:** firmware, Unity, backend e frontend dos Marcos 03 e 04; a gravação das novas séries na Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), ainda aberta e em rascunho na conferência de 02/12/2026. Os diagramas representam fluxos funcionais, não a confirmação de todos os caminhos em teste físico ou ambiente clínico.
 
 ---
 
 ## 3.1 Fluxo Principal do Usuário
 
-Abaixo pode-se observar o diagrama de sequência na íntegra, ao qual contém o fluxo principal do sistema: 
+Abaixo pode-se observar o fluxo principal completo, desde a seleção do jogo e paciente até a consulta dos dados. O armazenamento é acessado pela aplicação e pelos serviços; o fisioterapeuta não realiza acesso direto ao banco de dados. O bloco de execução representa uma fase ativa, não uma declaração automática de condição fisiológica segura.
 
-<img width="5784" height="3804" alt="image" src="https://github.com/user-attachments/assets/a364c9cb-7605-45e5-90ce-2392111606e4" />
+### D01 — Fluxo principal completo: sessão fisioterapêutica
 
-O fluxo principal é composto por três operações principais e distintas, sendo elas:
-- A primeira etapa é a preparação de sessão fisioterápica. Nesta etapa, o sistema é configurado pelo fisioterapeuta para se adequar ao paciente, além da checagem se o próprio sistema está operando corretamente.
+```mermaid
+sequenceDiagram
+    actor P as Paciente
+    actor T as Fisioterapeuta
+    participant U as I Blue It / Unity
+    participant F as PITACO 3.0
+    participant M as Mixer / DeepDDA
+    participant A as API Azure
+    participant D as MongoDB
+    participant W as Health InfoCharts
+    rect rgb(237, 243, 250)
+        Note over T,D: Etapa 01 — Preparação
+        T->>U: Selecionar jogo e paciente
+        opt Consulta ao perfil e histórico
+            T->>W: Selecionar paciente para consulta
+            W->>A: Consultar registros autorizados
+            A->>D: Consultar dados
+            D-->>A: Registros
+            A-->>W: Dados do paciente
+            W-->>T: Apresentar histórico
+        end
+        T->>U: Definir parâmetros da sessão
+        U->>F: Identificar dispositivo e estabelecer comunicação
+        T->>P: Orientar calibração respiratória e posicionamento
+        P->>F: Realizar manobras e posicionar sensor
+        F-->>U: Dados respiratórios e telemetria óptica
+        U->>U: Calibrar respiração e acompanhar contato/G1
+        U-->>T: Estado da preparação e monitoramento
+    end
+    rect rgb(236, 247, 240)
+        Note over P,M: Etapa 02 — Execução
+        T->>U: Iniciar exercício conforme preparação e supervisão
+        U-->>P: Exibir fase
+        loop Enquanto fase ativa e não finalizada
+            P->>F: Executar manobra respiratória
+            F->>F: Adquirir fluxo, PPG e avaliar contato/G1
+            F-->>U: Fluxo e telemetria RED/IR via USB
+            U->>U: Controle respiratório e processamento PPG
+            U-->>T: HUD de BPM, SpO₂ DEMO e estado técnico
+            U->>M: Estado legado de jogo e desempenho
+            opt Oximetria elegível para experimento autorizado
+                U->>M: Snapshot via Bridge, sem novas entradas ONNX
+            end
+            M-->>U: Ações de ajuste conforme lógica existente
+            U->>U: Aplicar ajuste e capturar séries na branch de gravação
+            U-->>P: Feedback visual e sonoro
+        end
+    end
+    rect rgb(250, 244, 231)
+        Note over U,W: Etapa 03 — Registro e consulta
+        P->>U: Finalizar fase e confirmar Borg
+        U->>U: Consolidar execução e salvar JSON local
+        Note over U,A: Envio Unity na PR #14
+        U->>A: POST /api/plataforms
+        A->>D: Validar e persistir execução e séries
+        D-->>A: Resultado da gravação
+        A-->>U: Resposta HTTP
+        T->>W: Consultar Resultados ou Comparativos
+        W->>A: Solicitar séries e resumos
+        A->>D: Consultar registros
+        D-->>A: Dados persistidos
+        A-->>W: Dados e metadados
+        W-->>T: Apresentar gráficos
+    end
+```
 
-<img width="5812" height="2212" alt="image" src="https://github.com/user-attachments/assets/b13b23e1-24f4-43be-947e-1a3256dd25b4" />
+O diagrama completo sintetiza as etapas abaixo. O cenário nominal de gravação representa aceite da API, com os casos de falha tratados na seção 3.2. A consulta ao perfil/histórico é uma ação do profissional por meio do software existente, não um pré-requisito automatizado adicional do jogo.
 
-- A segunda etapa consiste na execução da sessão fisioterápica em si, na qual o paciente realiza o exercício supervisionado pelo fisioterapeuta, e na qual o sistema capta todos os dados para análise posterior.
+### D02 — Etapa 01: preparação da sessão fisioterapêutica
 
-<img width="5452" height="2124" alt="image" src="https://github.com/user-attachments/assets/f6bd5a6f-eca8-4b3c-a410-6e886cada184" />
+A primeira etapa permanece destinada à preparação da sessão pelo fisioterapeuta, com escolha do jogo, identificação do paciente, configuração dos parâmetros e calibração respiratória. Na extensão, a preparação inclui a identificação do PITACO, sua comunicação direta com a Unity e o acompanhamento da disponibilidade do sensor óptico. A calibração respiratória não corresponde à calibração da SpO₂.
 
-- Na terceira etapa, o sistema organiza, armazena e disponibiliza para o terapeuta todos os dados obtidos pela sessão, e se necessário, de sessões anteriores.
+```mermaid
+sequenceDiagram
+    actor P as Paciente
+    actor T as Fisioterapeuta
+    participant U as I Blue It / Unity
+    participant F as PITACO 3.0
+    participant W as Health InfoCharts
+    participant A as API / armazenamento
+    T->>U: Selecionar jogo terapêutico e paciente
+    opt Consulta de histórico
+        T->>W: Consultar perfil e resultados
+        W->>A: Solicitar dados autorizados
+        A-->>W: Perfil e histórico disponíveis
+        W-->>T: Apresentar dados
+    end
+    T->>U: Definir parâmetros do exercício
+    U->>F: Identificar versão do dispositivo na porta serial
+    F-->>U: Identificação e telemetria
+    T->>P: Orientar calibração respiratória e posicionamento
+    P->>F: Realizar inspiração/expiração
+    F-->>U: Sinal respiratório
+    U->>U: Procedimento de calibração respiratória legado
+    par Disponibilidade do monitoramento óptico
+        F->>F: Adquirir RED/IR e avaliar contato/G1
+        F-->>U: Telemetria e estado técnico
+        U->>U: Acompanhar qualidade e disponibilidade
+    and Preparação do exercício
+        U-->>T: Estado da preparação respiratória
+    end
+    U-->>T: Estado do monitoramento quando disponível
+    Note over T,U: Início conforme preparação e supervisão profissional
+```
 
-<img width="5452" height="1060" alt="image" src="https://github.com/user-attachments/assets/9c07fa43-6e4e-44a8-9f1f-6b280354a8de" />
+A identificação do protocolo moderno pode utilizar a denominação histórica PITACO 2.4 no código; o produto da melhoria é PITACO 3.0. Não foi demonstrada uma regra universal de bloqueio do início da sessão por ausência de PPG ou G1 reprovado. A decisão clínica de iniciar o exercício sem monitoramento óptico permanece dependente de política aprovada e supervisão. Os estados de indisponibilidade e reposicionamento são tratados em D05 e D08.
+
+### D03 — Etapa 02: sessão sendo aplicada
+
+Na segunda etapa, o paciente realiza o exercício supervisionado pelo fisioterapeuta. A captura respiratória continua controlando a mecânica do jogo. Em paralelo, a aquisição óptica fornece sinais PPG RED/IR e metadados que a Unity utiliza para avaliar a elegibilidade e produzir estimativas experimentais.
+
+```mermaid
+sequenceDiagram
+    actor P as Paciente
+    actor T as Fisioterapeuta
+    participant F as PITACO / firmware
+    participant U as I Blue It / Unity
+    participant M as Mixer / DeepDDA
+    participant R as Gravador de execução
+    T->>U: Iniciar sessão
+    U-->>P: Exibir fase
+    Note over U,R: Gravador das novas séries na PR #14
+    loop Enquanto fase ativa e não finalizada
+        P->>F: Executar manobras respiratórias
+        F->>F: Capturar sinal respiratório e PPG RED/IR
+        F->>F: Detectar contato e avaliar G1 por janela
+        F-->>U: Amostras e mensagens G1 via USB / JSONL
+        U->>U: Atualizar controle respiratório e desempenho
+        U->>U: Processar fila, sequência e validade temporal
+        alt Contato e G1 vigentes, janela e estimadores elegíveis
+            U->>U: Publicar BPM e SpO₂ DEMO disponíveis
+        else Dados inadequados ou indisponíveis
+            U->>U: Suspender ou invalidar estimativas
+        end
+        par Apresentação visual
+            U-->>P: Feedback do jogo e HUD
+            U-->>T: Estado técnico e estimativas atuais / 60 s
+        and Ajuste de dificuldade
+            U->>M: Desempenho e estado legado
+            opt Integração experimental autorizada
+                U->>M: Snapshot de oximetria via Bridge
+            end
+            M-->>U: Ação de ajuste da lógica existente
+            U->>U: Aplicar ajuste de objetos, velocidade ou carga
+        and Captura das séries na branch de gravação
+            U->>R: Fluxo, BPM, SpO₂ DEMO e PPG bruto
+        end
+    end
+```
+
+O Gate 01 do SQI é decidido no firmware em janelas de aproximadamente 5 s. A Unity avalia seu estado e vigência, contato, continuidade temporal e janela PPG de aproximadamente 8 s, além dos critérios próprios dos estimadores. Um G1 aprovado não garante validade fisiológica nem publicação de todas as métricas. Os valores podem ser nulos; os sinais brutos adquiridos permanecem disponíveis conforme limites do contrato e captura efetiva.
+
+O HUD apresenta o valor atual e a média móvel visual de até 60 s. A retenção de uma medida no HUD não significa nova publicação ao Mixer. A adaptação dinâmica mantém o modelo ONNX legado, com integração experimental indireta descrita em D07. A coleta das quatro séries pelo gravador não depende de decisões da IA.
+
+### D04 — Etapa 03: armazenamento e análise dos dados coletados
+
+Na terceira etapa, o sistema organiza, armazena e disponibiliza os dados coletados para consulta pelo fisioterapeuta. A melhoria preserva os resultados existentes e registra as novas séries por execução de fase, sem pressupor persistência clínica integral de toda a sessão ou de cada decisão da IA.
+
+```mermaid
+sequenceDiagram
+    actor P as Paciente
+    actor T as Fisioterapeuta
+    participant U as Unity
+    participant L as JSON local
+    participant A as Azure Functions
+    participant D as MongoDB Atlas
+    participant W as Health InfoCharts
+    P->>U: Finalizar fase e confirmar escala de Borg
+    U->>U: Consolidar resultado, clientRunId e quatro séries
+    U->>L: Salvar JSON da execução
+    Note over U,L: Gravação e envio Unity na PR #14
+    opt Envio remoto habilitado e configurado
+        U->>A: POST /api/plataforms via HTTPS
+        A->>A: Validar token, contrato e identidade da execução
+        A->>D: Persistir séries e overview vinculados
+        D-->>A: Resultado da operação
+        A-->>U: HTTP 201 ou 200 com sucesso
+    end
+    T->>W: Selecionar paciente, fase, nível e execução
+    W->>A: GET /api/pacients/{pacientId}/plataforms
+    A->>D: Consultar execuções no escopo da conta
+    D-->>A: Overviews e identificadores
+    A-->>W: Histórico de execuções
+    alt Resultados
+        W->>A: GET /api/flowdata/{flowDataDeviceId}
+        A->>D: Consultar quatro séries
+        D-->>A: Dados e metadados
+        A-->>W: Séries da execução
+        W-->>T: Apresentar gráficos selecionados
+    else Comparativos
+        W->>A: GET /api/pacients/{pacientId}/plataforms/physiology-summary
+        A->>D: Consultar dados para resumos técnicos
+        D-->>A: Registros
+        A-->>W: Resumos por execução
+        W-->>T: Apresentar evolução histórica
+    end
+```
+
+O contrato conserva as coleções existentes: `plataformoverviews` referencia `flowdatadevices` por `flowDataDevicesId`, com identificação da execução por `clientRunId`. As séries são `flowData`, `bpmData`, `spo2Data` e `ppgRawData`. A confirmação HTTP não substitui a conferência independente dos documentos armazenados; o tratamento de falhas e reenvios encontra-se em D09.
+
+No Health InfoCharts, Resultados disponibiliza as quatro modalidades e Comparativos apresenta a evolução histórica e os indicadores correspondentes, sem modificar a tela Informações gerais. As referências gráficas são educativas, não limiares clínicos individualizados. O `GameToken` delimita o acesso à conta/grupo, sem comprovar autorização individualizada por paciente e profissional.
 
 ---
 
 ## 3.2 Fluxos Alternativos
 
-O fluxo apresentado até então consistia no principal fluxo do sistema, porém sem erros ou problemas em nenhum de seus módulos, assim representado o caso ideal onde apenas demonstramos as validações de modo simplificado, porém existem casos excepcionais onde o sistema possui tratativas específicas para os principais casos de erros, estes descritos abaixo:
+O fluxo principal descreve o cenário nominal de execução. Esta seção mantém os dois cenários alternativos originalmente previstos — sinais inadequados e risco fisiológico — e incorpora as tratativas desenvolvidas para qualidade, comunicação, integração experimental e persistência.
 
-O primeiro trata-se de uma validação que ocorre no elemento número 9 do fluxo ideal, no qual a liberação do acesso se dá apenas em caso de o PITACO aprimorado com todos os seus módulos demonstrarem a coleta e processamento adequado dos biossinais, no qual, em caso contrário, há o reposicionamento do equipamento em loop, assim permitindo o início da sessão apenas caso o equipamento apresente êxito e esteja devidamente posicionado e funcional.
+Para evitar ambiguidades, **suspender monitoramento** significa impedir novas publicações de estimativas inadequadas; **pausar sessão** significa interromper temporariamente o exercício; **encerrar sessão** significa terminar a execução. Esses comportamentos não são equivalentes.
 
-<img width="5828" height="1836" alt="image" src="https://github.com/user-attachments/assets/90bb9540-ffbb-45bc-95c6-2fa733884e85" />
+### D05 — Sinal inválido, contato inadequado e reposicionamento
 
-O segundo e mais problemático trata-se da validação do estado de saturação sanguínea do paciente, no qual, a cada instante após a sessão se iniciar, os dados coletados pelo módulo SpO2 são analisados em busca de padrões que indiquem se o paciente irá sofrer ou está sofrendo com a dificuldade do exercício, em falta de saturação sanguínea, tendo como objetivo evitar casos de fadiga extrema e possíveis desmaios ocasionados pelo exercício. 
+O primeiro cenário original previa um loop de reposicionamento antes da liberação do início da sessão. Na implementação atual, a recuperação do monitoramento óptico pode ocorrer antes ou durante a execução. A indicação do estado parte do sistema, não do paciente. O fluxo não presume que G1 reprovado implique pausa obrigatória do jogo.
 
-<img width="6044" height="3188" alt="image" src="https://github.com/user-attachments/assets/c511ad33-d3d0-4505-9abb-8355578113b4" />
+```mermaid
+sequenceDiagram
+    actor P as Paciente
+    actor T as Fisioterapeuta
+    participant F as PITACO / firmware
+    participant U as Unity
+    loop Enquanto monitoramento óptico ativo
+        F->>F: Adquirir PPG e verificar contato e G1
+        F-->>U: RED/IR, contato e estado G1
+        alt Contato ausente ou critérios técnicos insuficientes
+            U->>U: Suspender publicação ou invalidar estimativas
+            U-->>P: Indicar estado / necessidade de reposicionamento
+            U-->>T: Apresentar indisponibilidade técnica no HUD
+            opt Reposicionamento indicado
+                T->>P: Orientar ajuste do sensor
+                P->>F: Reposicionar sensor
+            end
+        else Contato e qualidade recuperados
+            U->>U: Reavaliar continuidade e formar janela PPG
+            opt Estimadores aprovados
+                U-->>P: Atualizar HUD
+                U-->>T: Estimativas experimentais disponíveis
+            end
+        end
+    end
+```
 
-Sendo assim, o fluxo acima demonstra como o sistema interrompe a sessão, implementando um sistema de pausa ao qual permite a pausa da sessão pelo sistema, o qual salva os dados obtidos até então para análise posterior, comunica o terapeuta e permite que o mesmo ou retome a sessão no estado em que se encontrava, ou a encerre a depender da análise do profissional qualificado.
+A nova aquisição ocorre após o reposicionamento, e a recuperação do contato não significa aprovação instantânea da janela. A perda breve de contato pode ser tratada por tolerância controlada, sem transformar valores retidos visualmente em novas medições. Uma falha técnica isolada não comprova risco fisiológico; eventual pausa terapêutica depende de supervisão e política clínica.
 
-<!--
-Ainda podemos citar duas variantes, presentes no loop principal do jogo, ao qual seria o da possibilidade de pausa ou encerramento a qualquer momento da sessão, pelo fisioterapeuta, e o segundo sendo em caso de mau posicionamento após o início do jogo, ao qual o jogo pausaria e entraria em loop de posicionamento até sendo ou encerrado a sessão, ou posicionado corretamente o equipamento, dando assim continuidade a sessão.
--->
+### D06 — Intervenção por risco fisiológico (fluxo clínico planejado)
+
+O segundo fluxo alternativo original visa proteger o paciente diante de condição fisiológica crítica. Mantêm-se a avaliação do risco, comunicação ao terapeuta, pausa, preservação dos dados e decisão de retomada ou encerramento. O diagrama foi corrigido para evitar a condição contraditória de um loop que exige paciente seguro ao mesmo tempo que trata risco em seu interior, e para distinguir pausa de encerramento.
+
+**Estado:** fluxo normativo da proposta, condicionado a oximetria calibrada, critérios clínicos aprovados, supervisão e validação. Não representa uma funcionalidade clínica concluída no PITACO 3.0.
+
+```mermaid
+sequenceDiagram
+    actor P as Paciente
+    actor T as Fisioterapeuta
+    participant F as PITACO / firmware
+    participant U as I Blue It
+    participant S as Registro da sessão
+    Note over P,S: Fluxo planejado — depende de validação clínica
+    loop Enquanto fase ativa e não finalizada
+        P->>F: Executar exercício
+        F-->>U: Dados adquiridos e qualidade
+        U->>U: Avaliar medição validada conforme política aprovada
+        opt Risco fisiológico segundo critérios aprovados
+            U->>U: Pausar exercício segundo política
+            U-->>P: Sinalizar pausa
+            U-->>T: Comunicar alerta de segurança
+            U->>S: Preservar dados e estado da execução
+            T->>P: Avaliar condição fisiológica
+            alt Terapeuta decide encerrar
+                T->>U: Encerrar sessão
+                U->>S: Finalizar registro disponível
+                Note over U,S: Término da execução
+            else Terapeuta autoriza retomada
+                T->>U: Autorizar retomada
+                U->>S: Recuperar estado e dados preservados
+                S-->>U: Estado da execução
+                U->>U: Retomar exercício conforme autorização
+                U-->>P: Exibir continuidade da fase
+            else Condição ainda não adequada ou sem autorização
+                U-->>T: Manter pausa
+            end
+        end
+    end
+```
+
+A recuperação de estado é representada de forma lógica, sem afirmar que exista recarga remota do MongoDB durante a pausa. A persistência completa do estado e a retomada específica após risco fisiológico ainda não foram demonstradas. As decisões clínicas pertencem ao profissional; a estimativa DEMO não autoriza a execução desse fluxo.
+
+### D07 — Integração experimental ao Mixer e DeepDDA
+
+O fluxo abaixo detalha a parte desenvolvida do ajuste dinâmico sem alterar o objetivo original de estudar a utilização da oximetria no Flow Psicofisiológico. O Bridge mantém informações sobre origem, idade, disponibilidade e elegibilidade do dado. O Mixer preserva a lógica legada e pode consumir informações de oximetria conforme regras experimentais autorizadas; o modelo ONNX mantém as 16 observações originais, sem inclusão direta de RED, IR, BPM ou SpO₂.
+
+```mermaid
+sequenceDiagram
+    participant U as Processamento PPG / Unity
+    participant H as HUD
+    participant B as OximetryDataBridge
+    participant M as Mixer
+    participant I as DeepDDA / ONNX
+    U-->>H: Medida visual e histórico de até 60 s
+    U-->>B: LastMeasurement e estado atual
+    B->>B: Avaliar origem, frescor, qualidade e elegibilidade
+    alt SpO₂ DEMO e experimento autorizado no Editor/Development
+        B-->>M: Snapshot elegível para regras de teste
+        M->>M: Avaliar regras experimentais
+        opt Recompensa ou mecanismo de ajuste aplicável
+            M->>I: Interação indireta por lógica/recompensa
+        end
+    else DEMO inelegível ou dados inválidos
+        B-->>M: Snapshot sem elegibilidade para essas regras
+        M->>M: Não usar a DEMO nas regras assistenciais
+    end
+    M->>I: Observações legadas
+    I-->>M: Ação do modelo existente
+    M-->>U: Aplicar lógica de adaptação existente
+    Note over H,I: HOLD visual e média de 60 s não alimentam a IA
+```
+
+O opt-in experimental pode estar ativo no Editor/Development; a autorização é bloqueada em release. A preservação do caminho legado não deve ser confundida com fallback silencioso de medidas ópticas no HUD. O comportamento experimental não implica validação clínica, novo treinamento, novo vetor ONNX ou persistência completa de decisões (RF27, RF30, RF32 e RF34).
+
+### D08 — Falhas de comunicação, qualidade e recuperação temporal
+
+Além do reposicionamento, o pipeline possui tratativas para indisponibilidade de telemetria, G1 aguardando/reprovado/expirado, atrasos de fila, perda de contato e rejeição de estimativas. A Unity distingue os estados técnicos e não deve publicar dados antigos como se fossem recentes.
+
+```mermaid
+sequenceDiagram
+    participant F as PITACO / firmware
+    participant S as Serial / fila Unity
+    participant C as Coordenador PPG
+    participant H as HUD
+    participant B as Bridge / Mixer
+    F-->>S: Amostras e G1 com sequência e tempo
+    S-->>C: Dados e instante monotônico de recepção
+    alt Telemetria interrompida, G1 inválido/expirado ou dados antigos
+        C->>C: Suspender publicação ou reiniciar estado conforme falha
+        C-->>H: Sinalizar indisponibilidade
+        C-->>B: Não publicar medida antiga como atual
+    else Perda breve de contato ou rejeição de BPM
+        C->>C: Aplicar critérios de tolerância e invalidação
+        opt Retenção visual elegível por até 2 s
+            C-->>H: Exibir retenção visual controlada
+        end
+        C-->>B: Sem nova medida baseada no HOLD visual
+    else Continuidade e critérios válidos
+        C->>C: Formar janela e avaliar estimadores
+        C-->>H: Atualizar estimativas disponíveis
+        C-->>B: Disponibilizar medida atual elegível
+    end
+    opt Recuperação após falha
+        F-->>S: Retomar telemetria
+        S-->>C: Novas amostras e G1
+        C->>C: Revalidar contato, continuidade e qualidade
+    end
+```
+
+Na Unity, os estados do G1 são Waiting, Passed, Failed e Stale. O código utiliza vigência máxima de 6.500 ms e mínimo de 50 amostras para aprovação aplicável, além de confirmação de perda de contato em três amostras. Esses são parâmetros de engenharia, não critérios clínicos. O processamento pode suspender ou reinicializar medidas conforme a causa. A recuperação requer nova elegibilidade, sem preencher lacunas com valores inventados.
+
+### D09 — Falhas de persistência e reenvio
+
+A integração de gravação na PR Unity #14 prevê JSON local e preparação de pendência se o envio remoto falhar. O backend implementa validação contratual e idempotência por identidade da execução. O reenvio não pressupõe recuperação automática indiscriminada nem comprovação do índice único no ambiente Atlas.
+
+```mermaid
+sequenceDiagram
+    participant U as Unity
+    participant L as JSON local / pendência
+    participant A as API Azure
+    participant D as MongoDB Atlas
+    U->>L: Salvar execução com clientRunId
+    alt Envio remoto habilitado
+        U->>A: POST /api/plataforms
+        A->>A: Validar contrato e identidade
+        alt Execução nova e válida
+            A->>D: Gravar séries e overview vinculados
+            D-->>A: Resultado da gravação
+            A-->>U: HTTP 201 com sucesso
+        else Reenvio da mesma execução válida
+            A->>D: Consultar execução existente
+            D-->>A: Registro correspondente
+            A-->>U: HTTP 200 com sucesso
+        else Rejeição ou falha do serviço
+            A-->>U: HTTP 400, 403, 409, 413 ou 500
+            U->>L: Preparar pendência e manter JSON local
+        else Falha de rede ou timeout
+            U->>L: Preparar pendência e manter JSON local
+        end
+    else Envio remoto desabilitado
+        Note over U,L: Preservar registro local
+    end
+    opt Reenvio após diagnóstico e correção
+        L-->>U: Recuperar JSON e mesmo clientRunId
+        U->>A: Reenviar execução com identidade preservada
+        A-->>U: Resposta conforme validação
+    end
+```
+
+O HTTP 201 representa nova gravação e HTTP 200, aceite idempotente quando a identidade corresponde. O HTTP 409 indica conflito; 400 indica contrato rejeitado; 403, autorização inválida; 413, limite de payload; 500, falha interna. Erros de autorização, contrato ou identidade precisam de diagnóstico, não repetição indiscriminada. A preparação da pendência não comprova um mecanismo automático de reenvio nem garante a recuperação de todas as interrupções. O índice único parcial por token e `clientRunId` deve ser confirmado no Atlas antes de validar concorrência.
+
+### Demais exceções e cancelamentos
+
+| Cenário | Comportamento / condição de atendimento |
+|---|---|
+| Terapeuta solicita pausa ou encerramento | Preservar autoridade profissional e comportamento legado; não afirmar recuperação integral das novas séries ou do estado após cancelamento/pausa sem evidência específica. |
+| Consulta sem séries disponíveis | Apresentar ausência de registros ou valores nulos, preservando as lacunas; não inventar medições ou inferir normalidade fisiológica. |
+| Falha de acesso à API durante consulta | Tratar indisponibilidade/erro sem apresentar o conjunto ausente como medição válida; a autorização continua sujeita aos limites registrados no capítulo 2. |
+
+### Rastreabilidade com a Engenharia de Requisitos
+
+| Diagrama | Casos de uso principais | Requisitos e regras relacionados |
+|---|---|---|
+| D01 — Fluxo principal | UC01–UC15 | RF01–07, RF13, RF20–25, RF28, RF31 |
+| D02 — Preparação | UC01–UC04, UC13–UC14 | RF01–04, RNF01, RN05, RN13 |
+| D03 — Execução | UC05–UC09, UC13–UC15 | RF05–07, RF20–21, RF25, RF28, RF31, RF35–37, RNF04, RNF06, RNF25 |
+| D04 — Persistência e consulta | UC10–UC11, UC15 | RF13–14, RF21–24, RF38–39, RNF12–15, RNF26 |
+| D05 — Reposicionamento | UC13–UC14, UC16 | RF04–06, RF11–12, RF16, RN05–07, RN13–15, RN20 |
+| D06 — Risco fisiológico (planejado) | UC12, UC16–UC17 | RF08–10, RF15, RF17–19, RF26, RF29, RN01–04, RN08, RN11–12, RN16, RN19 |
+| D07 — Mixer/DeepDDA | UC09, UC14 | RF25, RF27–34, RNF08–09, RN22–23 |
+| D08 — Recuperação | UC08, UC13–UC16 | RF04–06, RF11–12, RF16, RF20, RNF06–07, RNF20, RNF22, RNF25, RN20, RN23 |
+| D09 — Falha de persistência | UC10, UC15 | RF13, RF23, RF26, RF37–38, RNF12–14, RNF22, RN08, RN18 |
+
+A vinculação identifica o comportamento a que cada requisito se aplica; não comprova atendimento integral. Os estados de atendimento continuam definidos no capítulo 2, e as metas de sucesso no capítulo 1. A representação detalhada de componentes e dados será reconciliada no capítulo 5.
+
+**Fontes da revisão:** [RFC v1.5 — diagramas originais](RFC_v1.5_original.md#3-fluxos-e-comportamento-do-sistema), [consolidação Unity — Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), [documentação E2E da branch Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/feature/pitaco3-unity-oximetry-persistence/docs/PITACO3_UNITY_END_TO_END.md), [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [Arquitetura](../ARQUITETURA.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../LIMITACOES.md). Não foram realizados novos testes nesta revisão.
 
 ---
 
