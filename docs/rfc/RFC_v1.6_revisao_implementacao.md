@@ -28,7 +28,7 @@
 
 A melhoria PITACO 3.0 contempla aquisição PPG, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. 
 
-As estimativas de oxigenação têm caráter demonstrativo e ainda não foram calibradas. Os ensaios de bancada compararam as estimativas de frequência cardíaca e oxigenação com aparelhos de referência; foi relatada diferença de um ponto nas medições. Esses ensaios não constituem validação clínica. Os resultados estão descritos nas [evidências de engenharia](../EVIDENCIAS.md).
+As estimativas de oxigenação têm caráter demonstrativo e ainda não foram calibradas. Os ensaios de bancada compararam as estimativas de frequência cardíaca e oxigenação com aparelhos de referência; foi relatada diferença de um ponto nas medições. A unidade e o protocolo dessa comparação precisam ser especificados para caracterizar a concordância. Esses ensaios não constituem validação clínica.
 
 ---
 
@@ -192,13 +192,13 @@ As métricas de sucesso abaixo definem os critérios de avaliação da melhoria 
 |---|---|---|
 | KPI01 | Registro correto das sessões com dados do módulo de oximetria associados, preservando as funcionalidades existentes. Na implementação, verificar por execução de fase o vínculo com paciente, `clientRunId`, `flowDataDevicesId` e correspondência das quatro séries (fluxo, BPM, oxigenação demonstrativa e RED/IR). Comparar também a velocidade com o sistema anterior, em condições equivalentes. | Parcial: gravação de uma execução documentada no Marco 04; integração Unity em ambiente de desenvolvimento. Comparação sistemática de desempenho não demonstrada. |
 | KPI02 | Desempenho do módulo de decisão medido por tarefa, classes, dataset, oráculo e custo de erro previamente definidos. A antiga meta genérica de 85% permanece suspensa até essa definição. | Descartado por utilizar o presente já no sistema legado |
-| KPI03 | Ajuste dinâmico de dificuldade com atraso de até 800 ms durante a sessão, ao utilizar a IA de monitoramento fisiológico. Medir a partir da disponibilização da entrada elegível até a aplicação observável do ajuste, registrando o ambiente e a origem do dado. | Meta original preservada; não alterada para a nova oximetria. |
-| KPI04 | Tempo de resposta do sistema inferior a 800 ms para feedback em gameplay. Medir do evento de entrada até o feedback correspondente, distinguindo o controle respiratório da atualização dos estimadores ópticos e registrando atrasos de fila. | Meta original preservada; sem benchmark sistemático. |
+| KPI03 | Ajuste dinâmico de dificuldade com atraso de até 800 ms durante a sessão, ao utilizar a IA de monitoramento fisiológico. Medir a partir da disponibilização da entrada elegível até a aplicação observável do ajuste, registrando o ambiente e a origem do dado. | Não alterada para a nova oximetria. |
+| KPI04 | Tempo de resposta do sistema inferior a 800 ms para feedback em gameplay. Medir do evento de entrada até o feedback correspondente, distinguindo o controle respiratório da atualização dos estimadores ópticos e registrando atrasos de fila. | Sem benchmark sistemático. |
 | KPI05 | Adição dos dados obtidos pelo módulo de oximetria ao dashboard, preservando os dados existentes e o tempo de resposta anterior. Verificar disponibilidade das novas séries em Resultados e Comparativos e comparar latência com a versão anterior sob o mesmo volume de dados e condições de acesso. | Parcial: visualizações implementadas; comparação controlada de latência ainda não registrada. |
 | KPI06 | Erro e concordância da oxigenação avaliados contra referência identificada, usando MAE, viés, limites de concordância e critérios aprovados antes da coleta. | Avaliado; Oxigenação é DEMO, sem calibração, porém com erro percentual de 1 ponto ao seu contraponto. |
 | KPI07 | Percentual de decisões do DeepDDA registradas corretamente com estado observado, ação, recompensa e parâmetros alterados. Calcular decisões com registro completo dividido pelo total de decisões observadas, com identificação temporal e vínculo à execução. | Parcial: instrumentação existe; persistência integral por decisão e percentual adequado, porém sem mudanças do código legado . |
-| KPI08 | Tempo inferior a 800 ms entre a disponibilização de uma estimativa válida de oxigenação e sua disponibilidade para o fluxo de decisão do DeepDDA/Mixer, medido por timestamps correlacionados. Registrar separadamente a latência de aquisição e formação da janela PPG (aproximadamente 8 s); essa janela não é o tempo de transporte da estimativa já produzida. A meta histórica era captura da oxigenação válida até o DeepDDA. | Meta temporal preservada e fronteiras explicitadas. |
-| KPI09 | Tempo entre decisão do DeepDDA e aplicação da ação no jogo inferior a 800 ms; correlacionar evento de decisão e confirmação da ação. | Meta original preservada; não avaliada quantitativamente nesta melhoria. |
+| KPI08 | Tempo inferior a 800 ms entre a disponibilização de uma estimativa válida de oxigenação e sua disponibilidade para o fluxo de decisão do DeepDDA/Mixer, medido por timestamps correlacionados. Registrar separadamente a latência de aquisição e formação da janela PPG (aproximadamente 8 s); essa janela não é o tempo de transporte da estimativa já produzida. | Meta temporal definida. |
+| KPI09 | Tempo entre decisão do DeepDDA e aplicação da ação no jogo inferior a 800 ms; correlacionar evento de decisão e confirmação da ação. | Não avaliada quantitativamente nesta melhoria. |
 | KPI10 | Percentual de cenários simulados em que o sistema reduz dificuldade para oxigenação inferior a 95%, segundo a política experimental original. Medir cenários com ação esperada observada sobre total de cenários aplicáveis. | Regras experimentais desenvolvidas. |
 | KPI11 | Percentual de cenários simulados em que o sistema pausa/interrompe para oxigenação inferior a 89%, segundo a política experimental original. Medir cenários com ação esperada observada sobre total de cenários aplicáveis. | Regras experimentais desenvolvidas. |
 | KPI12 | Meta de 100% de associação correta dos dados do PITACO ao paciente, sessão/execução e decisão da IA. Avaliar separadamente (a) execuções com séries vinculadas corretamente ao paciente e à fase e (b) decisões da IA vinculadas corretamente à execução e aos dados utilizados. | Vínculo por execução implementado no backend |
@@ -482,7 +482,7 @@ As linhas tracejadas indicam integrações experimentais ou funcionalidades clí
   Em vista dos trabalhos já realizados e documentados das versões passadas do software I Blue It, esta proposta de melhoria não se atém aos requisitos funcionais da versão atual do software, e sim apenas aos pertinentes a sua melhoria, nisto consistindo na integração do módulo de monitoramento da oxigenação para apoiar a segurança fisiológica durante as sessões de reabilitação respiratória, os quais estão presentes logo abaixo.
 O módulo de oximetria abrange aquisição e qualificação inicial do PPG no firmware e processamento das estimativas na Unity. O SQI avalia a integridade do sinal sem modificar a forma de onda. Os serviços de persistência e consulta integram o ecossistema I Blue It.
 
-| ID | Requisito Funcional | Atendimento na revisão v1.6 |
+| ID | Requisito Funcional | Atendimento |
 |---|---|---|
 | RF01 | O sistema deve permitir que o sensor de oximetria seja conectado ao sistema, sem interromper ou comprometer funcionalidades existentes. | Parcial — integração presente; regressão integral não demonstrada. |
 | RF02 | O sistema deve permitir que o módulo de oximetria disponibilize os dados aos componentes pertinentes do I Blue It durante a sessão, respeitando os contratos, a origem, a qualidade e a elegibilidade de cada dado. | Parcial — Unity e caminho experimental Mixer; envio remoto em ambiente de desenvolvimento. |
@@ -530,7 +530,7 @@ O módulo de oximetria abrange aquisição e qualificação inicial do PPG no fi
 
 Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio descrito nos Funcionais, onde o foco para elencá-los foi ter em mente a solução e o que ela alterará no modelo atual, porém agora estipulando métricas qualitativas de desempenho, segurança, confiabilidade, usabilidade, compatibilidade e manutenção que devem ser atendidas pela melhoria proposta.
 
-| ID | Categoria | Requisito Não Funcional | Atendimento na revisão v1.6 |
+| ID | Categoria | Requisito Não Funcional | Atendimento |
 |---|---|---|---|
 | RNF01 | Compatibilidade | O módulo de oximetria deve ser integrado ao software I Blue It sem comprometer as funcionalidades já existentes no software ou hardware. | Parcial — regressão completa não demonstrada. |
 | RNF02 | Modularidade | O módulo de oximetria deve separar responsabilidades de aquisição/qualificação no firmware, processamento e interface na Unity e persistência/consulta nos serviços, permitindo manutenção sem alterações desnecessárias do núcleo do I Blue It. | Implementado em código; integrações seguem limites documentados. |
@@ -566,7 +566,7 @@ Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio 
 
 As regras de negócio aqui presentes foram elencadas com mesmo intuito de mostrar apenas a melhoria, tratando tanto o módulo da melhoria (módulo de oximetria) quanto o sistema I Blue It já existente apenas como um único sistema unificado, porém abrangendo apenas os aspectos presentes no I Blue It que competem a ser tratados na melhoria. Assim, não remodelamos as regras de negócio do sistema biomédico existente.
 
-| Código | Regra de Negócio | Atendimento na revisão v1.6 |
+| Código | Regra de Negócio | Atendimento |
 |---|---|---|
 | RN01 | Apenas o terapeuta pode definir o limite mínimo de saturação sanguínea. | Política planejada — configuração individual não demonstrada. |
 | RN02 | O terapeuta responsável pode pausar ou parar a sessão a qualquer momento. | Legado/princípio preservado; revalidação integral não realizada. |
@@ -1125,7 +1125,7 @@ Os mockups são divididos em dois fluxos: alterações nas telas do dashboard e 
 
 A política original prevê acesso aos dados de pacientes autorizados pelo profissional e acesso individual do paciente aos próprios registros. Essa política permanece como requisito (RN09 e RNF15), mas o GameToken atual delimita conta/grupo e não comprova autorização individual por paciente e profissional. Não se deve confundir o seletor de paciente da interface com um controle de autorização no servidor.
 
-### 4.2.1 — Dashboard clínico: mockups originalmente planejados
+### 4.2.1 — Dashboard clínico: mockups
 
 ---
 #### Adição à tela inicial da taxa de saturação sanguínea média do paciente
@@ -1159,7 +1159,7 @@ A política original prevê acesso aos dados de pacientes autorizados pelo profi
 
 **Atendimento:** não concluído. O dashboard contém referências educativas fixas, opcionais e não editáveis; a Unity possui regras experimentais em ambiente autorizado. Nenhum deles equivale à configuração clínica individualizada do RF08/RN01/RN16.
 
-### 4.2.2 — Modais do jogo: mockups originalmente planejados
+### 4.2.2 — Modais do jogo: mockups
 ---
 <img width="743" height="480" alt="image" src="https://github.com/user-attachments/assets/ef362ddb-2468-4426-9d22-da609cbd92b6" />
 
@@ -2804,7 +2804,7 @@ O Arduino Core ESP32 utiliza ESP-IDF como tecnologia subjacente. As versões das
 | Unity Test Framework | Infraestrutura de testes Unity; execução integral de cenas não verificada. |
 | Node.js e mocks | Testes de contrato, endpoint e leitura sem dependência de Atlas real. |
 | Jest / React Testing Library | Testes de adaptadores, referências e componentes aplicáveis. |
-| SonarCloud | Análise estática backend/frontend no escopo do portfólio; resultado mais recente não verificado nesta revisão. |
+| SonarCloud | Análise estática de backend e frontend no escopo do portfólio, com checks concluídos com sucesso. [Evidências](../CONFORMIDADE_IOT.md). |
 | GitHub Actions | Automação de build/testes e implantação aplicável a firmware, backend e frontend. |
 | Azure OIDC | Autenticação de workflows de deploy documentada, sem substituir gestão de acesso da aplicação. |
 
@@ -3018,7 +3018,7 @@ As dependências de autorização, confidencialidade e eliminação que afetam d
 
 O desenvolvimento da melhoria PITACO 3.0 foi encerrado em 02/12/2026. O cronograma apresenta os marcos previstos e as entregas realizadas.
 
-### Cronograma original — linha de base v1.5
+### Cronograma previsto
 
 O cronograma foi organizado em marcos de desenvolvimento, priorizando primeiro a preparação do ambiente e a prova de conceito do módulo de oximetria, depois a integração com o jogo, backend, banco de dados, dashboard e, por fim, a etapa de testes, ajustes e documentação.
 
@@ -3053,17 +3053,17 @@ Os calendários são independentes. Fontes: [Portfólio](https://github.com/Cato
 | Etapa | Entrega esperada originalmente | Entrega efetiva | Atendimento / limite |
 |---|---|---|---|
 | Setup e estudo do sistema | Ambiente configurado e pontos de integração identificados | Ambiente, estudo do ecossistema e pontos de integração identificados. | Realizado; data exata não confirmada. |
-| Prova de conceito do oxigenação | Leitura inicial do sensor validada com dados reais ou simulados | Aquisição RED/IR, protótipos ESP32/MAX30102 e estudo Arduino Uno. | Experimental; sem calibração fisiológica de oxigenação. |
+| Prova de conceito da oximetria | Leitura inicial do sensor validada com dados reais ou simulados | Aquisição RED/IR, protótipos ESP32/MAX30102 e estudo Arduino Uno. | Experimental; sem calibração fisiológica de oxigenação. |
 | Integração com o jogo | Unity recebendo dados fisiológicos durante a sessão | USB/JSONL, recepção e processamento Unity. | Implementado; regressão integral de cenas não demonstrada. |
 | Monitoramento fisiológico | Regras de alerta, pausa e interrupção implementadas | Contato, G1, elegibilidade, controle temporal, HUD e regras experimentais. | Parcial quanto ao objetivo clínico original. |
-| Persistência dos dados | Banco de dados e backend preparados para armazenar os novos registros | Quatro séries, contratos, idempotência, API e vínculo por execução. | Backend consolidado; gravação Unity na PR #14; eventos clínicos não demonstrados. |
+| Persistência dos dados | Banco de dados e backend preparados para armazenar os novos registros | Quatro séries, contratos, idempotência, API e vínculo por execução. | Backend consolidado; integração de persistência Unity em desenvolvimento; eventos clínicos não demonstrados. |
 | Integração com DeepDDA | IA considerando oxigenação e biossinais no ajuste da sessão | Bridge/Mixer, regras e recompensas experimentais, ONNX legado. | Parcial; sem novas observações ONNX ou validação clínica. |
 | Dashboard clínico | Dados de saturação sanguínea e eventos de segurança visíveis ao terapeuta | Resultados e Comparativos, filtros e quatro modalidades. | Frontend consolidado; demais mockups clínicos não demonstrados. |
-| MVP funcional | Fluxo completo da melhoria operando de forma integrada | Fluxo Unity → API → Atlas demonstrado e visualização funcional relatada. | MVP experimental; PR #14 em draft, não release integrada em main. |
+| MVP funcional | Fluxo completo da melhoria operando de forma integrada | Fluxo Unity → API → Atlas demonstrado e visualização funcional relatada. | MVP experimental; integração de persistência Unity não consolidada na versão principal. |
 | Testes e ajustes | Requisitos verificados e falhas corrigidas | Testes host/API/frontend, ensaios de bancada, CI/CD e análise estática documentados. | Testes no escopo registrado; verificação integral dos requisitos não demonstrada. |
 | Entrega final | Documentação, apresentação e versão final da proposta concluídas | Documentação central e revisão da RFC v1.6. | Desenvolvimento encerrado; consolidação documental em curso; aceite acadêmico não verificado. |
 
-## 7.2 Atendimento dos marcos originalmente previstos
+## 7.2 Atendimento dos marcos previstos
 
 | Marco | Resultado da execução | Evidência temporal e limite |
 |---|---|---|
@@ -3075,7 +3075,7 @@ Os calendários são independentes. Fontes: [Portfólio](https://github.com/Cato
 | M6 | Backend ampliado, quatro séries e vínculo por execução. | PRs #2–3 em 23/11/2026 (segunda-feira, UTC); eventos clínicos não persistidos integralmente. |
 | M7 | Bridge/Mixer e regras/recompensas experimentais. | PR Unity #13 em 22/11/2026 (domingo); ONNX preservado, sem novo treinamento demonstrado. |
 | M8 | Resultados e Comparativos ampliados e publicados. | PRs frontend #4–7 em 23/11/2026 (segunda-feira); atendimento parcial dos mockups originais. |
-| M9 | MVP de engenharia demonstrado, com quatro séries persistidas e visualização funcional relatada. | Registro de 23/11/2026 (segunda-feira, UTC), posterior ao prazo original de 20/11; PR #14 em draft. |
+| M9 | MVP de engenharia demonstrado, com quatro séries persistidas e visualização funcional relatada. | Registro de 23/11/2026 (segunda-feira, UTC), posterior ao prazo previsto de 20/11. |
 | M10 | Testes e ajustes de engenharia realizados no escopo documentado. | Ensaios Marcos 03/04, testes automatizados e análise estática; não se comprova verificação integral dos RF, RNF ou KPIs. |
 | M11 | Desenvolvimento encerrado; documentação técnica produzida e revisão da RFC em curso. | PR #31 aberto em 01/12/2026 (terça-feira), após o prazo de Portfólio; apresentação e aceite acadêmico não verificados. |
 
