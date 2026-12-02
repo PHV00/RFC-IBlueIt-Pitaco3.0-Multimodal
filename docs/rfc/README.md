@@ -20,9 +20,11 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 | Capítulo 5 — Arquitetura do Sistema | Revisado; C4 em três níveis (seis diagramas), dois diagramas de dados, oito schemas atuais, quatro modelos históricos planejados, contratos, componentes e stack justificada |
 | Capítulo 6 — Segurança e Privacidade | Revisado exclusivamente no escopo da melhoria; controles de acesso e integridade, OWASP, inventário e eliminação dos novos dados, dois diagramas e dependências institucionais delimitadas |
 | Capítulo 7 — Planejamento do Projeto | Revisado; 11 marcos e 10 expectativas originais preservados, prazos oficiais diferenciados, execução técnica rastreada e desenvolvimento encerrado conforme informação do responsável; consolidação documental em curso |
-| Capítulos 8 a 10 | Texto original integral preservado; revisão pendente |
+| Capítulo 8 — Referências | Revisado; referências históricas [1]–[17] preservadas e consolidadas, fontes científicas/técnicas e repositórios da contribuição acrescentados |
+| Capítulo 9 — Apêndices | Revisado; índice de artefatos A–H, capturas reais e evidência específica da demanda a complementar quando fornecidas |
+| Capítulo 10 — Parecer do Comitê | Modelo oficial com três avaliadores, notas, assinaturas e consolidação; campos em branco |
 
-A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. As seções ainda não revisadas podem conter especificações divergentes do código atual.
+A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. Os dez capítulos foram revisados documentalmente. A candidata aguarda capturas reais, conferência visual dos diagramas, eventual evidência institucional da demanda e revisão humana. A linha IoT é adotada na documentação; confirmar o registro administrativo.
 
 A documentação consolidada da main continua sendo a referência operacional até a conclusão da revisão e aprovação do PR.
 
