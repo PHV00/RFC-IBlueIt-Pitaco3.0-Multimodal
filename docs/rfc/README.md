@@ -12,7 +12,7 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 
 | Parte | Situação |
 |---|---|
-| Identificação e estado auditado | Versão/data atualizadas; estado histórico preservado e contextualizado |
+| Identificação e estado auditado | Versão/data atualizadas; estado atual resumido e histórico preservado na v1.5 |
 | Capítulo 1 — Visão do Produto e Impacto | Revisado; contexto, demanda, benchmark, objetivos específicos e KPIs reconciliados com os registros de implementação |
 | Capítulo 2 — Engenharia de Requisitos | Revisado; 17 casos de uso, 39 RF, 27 RNF e 23 regras, com identificadores originais preservados e atendimento separado da especificação |
 | Capítulo 3 — Fluxos e Comportamento do Sistema | Revisado; nove diagramas de sequência Mermaid, três etapas preservadas, fluxos alternativos e rastreabilidade com os requisitos; seis diagramas históricos preservados na v1.5 |
@@ -22,9 +22,9 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 | Capítulo 7 — Planejamento do Projeto | Revisado; 11 marcos e 10 expectativas originais preservados, prazos oficiais diferenciados, execução técnica rastreada e desenvolvimento encerrado conforme informação do responsável; consolidação documental em curso |
 | Capítulo 8 — Referências | Revisado; referências históricas [1]–[17] preservadas e consolidadas, fontes científicas/técnicas e repositórios da contribuição acrescentados |
 | Capítulo 9 — Apêndices | Revisado; índice de artefatos A–H, 19 evidências visuais incorporadas nas seções correspondentes; evidência específica da demanda a complementar |
-| Capítulo 10 — Parecer do Comitê | Modelo oficial com três avaliadores, notas, assinaturas e consolidação; campos em branco |
+| Capítulo 10 — Parecer do Comitê | Campos de três avaliadores, notas, assinaturas e consolidação em formato conciso, seguindo o estilo da v1.5 |
 
-Os 24 diagramas permanecem disponíveis: 13 blocos Mermaid nos capítulos 2 a 4 e 11 [SVGs estáticos com fontes Mermaid editáveis](diagramas/README.md) nos capítulos 5 a 7, para evitar a falha de renderização relatada no GitHub.
+Os 24 diagramas permanecem disponíveis: 21 blocos Mermaid nos capítulos 2 a 5 e três [SVGs com fontes Mermaid](diagramas/README.md) nos capítulos 6 e 7. O capítulo 5 utiliza a sintaxe de fluxogramas e DER em Mermaid; a exibição no GitHub requer conferência visual.
 
 A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. Os dez capítulos foram revisados documentalmente. Todos os quatro lotes de evidências visuais publicados (19 de 19 imagens). A candidata aguarda conferência visual dos diagramas e capturas, eventual evidência institucional da demanda e revisão humana. A linha IoT é adotada na documentação; confirmar o registro administrativo.
 
