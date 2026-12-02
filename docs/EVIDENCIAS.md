@@ -68,6 +68,15 @@ As referências são um **índice**, não um atestado de estado atual do merge. 
 
 ## 6. Evidências audiovisuais
 
-[Inventário de vídeos de demonstração](evidencias/videos/README.md) — registros do protótipo, aquisição, gameplay e dashboard (arquivos de vídeo pendentes de publicação).
+O [inventário de vídeos de demonstração](evidencias/videos/README.md) reúne nove registros entre 04/11 e 02/12/2026, organizados por identificador e data. A publicação dos arquivos MP4 permanece pendente.
+
+| Área | Registros | Conteúdo |
+| --- | --- | --- |
+| Hardware e prototipação | V02, V08 e V09 | Uso do dispositivo respiratório e apresentação física do PITACO 3.0 |
+| Bancada e integração | V01, V03 e V04 | Aquisição, dispositivo, software e monitoramento |
+| Diagnóstico | V05 | Monitor de sinais fisiológicos |
+| Interfaces | V06 e V07 | Gameplay do I Blue It e dashboard web |
+
+Os registros são demonstrações funcionais e não substituem os logs de observabilidade, os testes de engenharia ou a validação clínica.
 
 [Ver riscos correspondentes →](LIMITACOES.md)
