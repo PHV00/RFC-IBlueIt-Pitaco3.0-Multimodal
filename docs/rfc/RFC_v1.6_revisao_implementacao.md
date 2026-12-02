@@ -8,7 +8,7 @@
   Sistema de Monitoramento e Detecção de Anomalias da Oximetria durante a Fisioterapia Respiratória usando o Jogo Sério Ativo I Blue It.
 
 - **Linha de Projeto (Direction):**  
-  IA / IoT / Dados e Jogos Sérios.
+  IoT — Internet das Coisas (linha adotada na documentação técnica). Áreas complementares: inteligência artificial, análise de dados e jogos sérios. A classificação administrativa registrada deve ser confirmada pelo responsável.
 
 - **Autor:**  
   Pedro Henrique Vitoreti
@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 7 foram revisados à luz dos Marcos 03 e 04; os capítulos 8 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 10 foram revisados documentalmente à luz dos Marcos 03 e 04 e do modelo do Playbook. O desenvolvimento da melhoria está encerrado, conforme informação do responsável. A candidata aguarda complementação de evidências visuais, conferência final de renderização e revisão humana; não há novo cronograma de implementação. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -104,7 +104,7 @@ Apesar dos avanços já alcançados no ecossistema I Blue It, ainda existem melh
 
 Assim, o projeto de melhoria parte da continuidade de um trabalho técnico-acadêmico já consolidado, buscando tratar lacunas identificadas e contribuir para o aprimoramento de uma solução voltada ao apoio da comunidade fisioterapêutica na reabilitação de pacientes com problemas respiratórios.
 
-As pesquisas citadas fundamentam a demanda e a relevância do sistema de origem. A comprovação formal do vínculo específico desta Iniciação Científica e o aceite da melhoria pelo parceiro, quando aplicáveis, devem ser documentados com os respectivos registros; os resultados históricos não os substituem.
+As pesquisas citadas fundamentam a demanda e a relevância do sistema de origem. A comprovação formal do vínculo específico desta Iniciação Científica e o aceite da melhoria pelo parceiro, quando aplicáveis, devem ser documentados com os respectivos registros; os resultados históricos não os substituem. O Apêndice H reserva a referência para essa evidência, ainda não disponibilizada nesta revisão.
 
 ## 1.3 Análise de Soluções Existentes (Benchmark)
 
@@ -605,12 +605,11 @@ As regras de negócio aqui presentes foram elencadas com mesmo intuito de mostra
 
 Aqui constam alguns pontos que esta proposta não realizará, apenas ilustrados com fim de sanar eventuais dúvidas sobre o escopo do projeto (entenda o sistema como a melhoria a ser desenvolvida).
 
-- O sistema não realizará diagnóstico médico do paciente.
-- O sistema não prescreverá sessões de exercícios respiratórios de forma autônoma.
 - O sistema não alterará a lógica principal de jogabilidade e utilização já presentes no I Blue It.
 - O sistema não realizará integração com eventuais prontuários eletrônicos externos.
 - O sistema não realizará diagnóstico médico, prescrição terapêutica autônoma ou decisão clínica final. A IA poderá realizar decisões operacionais de ajuste dinâmico de dificuldade, alerta, recomendação de pausa e interrupção de segurança, sempre dentro de regras previamente definidas e com supervisão do profissional responsável.
 - O sistema não adicionará sensores fisiológicos adicionais além do sensor de oximetria. A estimativa de BPM utiliza o mesmo sensor PPG e não representa inclusão de outro sensor.
+- A melhoria não inclui refatoração global do I Blue It legado, de sua autenticação, cadastro, jogabilidade ou infraestrutura. Dependências que afetam diretamente a extensão são explicitadas nos capítulos 5 e 6, sem atribuir sua manutenção integral ao Portfólio.
 
 **Delimitação da versão atual:** a extensão não constitui um oxímetro clinicamente validado. A calibração fisiológica, os alertas personalizados, a política de pausa/interrupção/retomada por risco e a evolução das observações e rastreabilidade integral do DeepDDA permanecem objetivos da proposta, condicionados à validação e não declarados fora do escopo apenas por estarem incompletos. As referências educativas do dashboard não são limites terapêuticos individualizados.
 
@@ -3124,7 +3123,9 @@ Os indicadores e relatórios permanecem no capítulo 1 e nos documentos de evid�
 
 # 8. Referências
 
-- [1]SANTOS, Adam Mews dos; GRIMES, Renato Hartmann; HOUNSELL, Marcelo da Silva; NOVELETTO, Fabrício; SOARES, Antônio Vinícius; SILVA, Helton Eckermann da. I Blue It: Um Jogo Sério para auxiliar na Reabilitação Respiratória. SBGames, 2018.
+## 8.1 Fundamentação histórica e repositórios de origem
+
+- [1] SANTOS, Adam Mews dos; GRIMES, Renato Hartmann; HOUNSELL, Marcelo da Silva; NOVELETTO, Fabrício; SOARES, Antônio Vinícius; SILVA, Helton Eckermann da. I Blue It: Um Jogo Sério para auxiliar na Reabilitação Respiratória. SBGames, 2018.
 - [2] DIAS, Claudinei. Flow Psicofisiológico em Jogos Digitais: Inteligência Artificial em Jogos Sérios Multimodais para Reabilitação Respiratória. Tese de Doutorado, UDESC, 2024.
 - [3] GRIMES, Renato Hartmann. **Sistema Biomédico com Jogo Sério e Dispositivo Especial para Reabilitação Respiratória**. Dissertação de Mestrado, Universidade do Estado de Santa Catarina, Joinville, 2018.
 
@@ -3142,47 +3143,222 @@ Os indicadores e relatórios permanecem no capítulo 1 e nos documentos de evid�
 
 - [10] UDESC-LARVA. **BlueApiFront**. GitHub, [s.d.]. Disponível em: https://github.com/UDESC-LARVA/BlueApiFront. Acesso em: 7 jun. 2026.
 
+## 8.2 Fontes do benchmark
+
+- [11] HCILAB. **BubbleBreather: breathing exercise games for pneumonia recovery**. GitHub.   Disponível em: https://github.com/hcilab/BubbleBreather
+
+- [12] CAMBRIDGE JUDGE BUSINESS SCHOOL. **PlayPhysio venture profile**.   Disponível em: https://www.jbs.cam.ac.uk/ventures/playphysio/
+
+- [13] PLAYPHYSIO. **PlayPhysio official website**.   Disponível em: https://play.physio/
+
+- [14] ACCELERATED CARE PLUS. **ACPlus Respiratory Assessment**.   Disponível em: https://acplus.com/acplus-respiratory-assessment-lp/
+
+- [15] ACCELERATED CARE PLUS. **OmniFlow: respiratory therapy technology**.   Disponível em: https://acplus.com/technology/omniflow/
+
+- [16] ACCELERATED CARE PLUS. **OmniFlow in action: restoring speech, confidence and connection**.   Disponível em: https://acplus.com/blog/success-stories/omniflow-in-action-restoring-speech-confidence-and-connection/
+
+- [17] Protótipo visual da melhoria. Figma. Disponível em: https://www.figma.com/design/38AvtwGYmDuDnZylhIduTf/Melhoria-Iblueit?m=auto&t=n2BUf4xlO5QlKDo9-1.
+
+## 8.3 Fundamentação científica do PPG e SQI
+
+A seleção abaixo decorre do [inventário científico e técnico do estudo SQI](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/REFERENCES.md). As referências relativas a G2–G4 sustentam a arquitetura investigada, não a alegação de implementação integral desses gates. Os limiares atuais dependem da montagem e da escala RAW; a literatura não valida automaticamente a estimativa DEMO.
+
+- [18] REDDY; MANIKANDAN; MURTY. On-Device Integrated PPG Quality Assessment and Sensor Disconnection/Saturation Detection System for IoT Health Monitoring. Referência para qualificação embarcada e rejeição precoce. [Registro bibliográfico](https://www.researchgate.net/publication/339006760_On-Device_Integrated_PPG_Quality_Assessment_and_Sensor_DisconnectionSaturation_Detection_System_for_IoT_Health_Monitoring).
+- [19] VADREVU, S.; MANIKANDAN, M. S. Real-Time PPG Signal Quality Assessment System for Improving Battery Life and False Alarms. IEEE Transactions on Circuits and Systems II: Express Briefs, 2019. [Registro institucional](https://www.amrita.edu/publication/real-time-ppg-signal-quality-assessment-system-for-improving-battery-life-and-false-alarms/).
+- [20] FISCHER, C.; DOMER, B.; WIBMER, T.; PENZEL, T. An Algorithm for Real-Time Pulse Waveform Segmentation and Artifact Detection in Photoplethysmograms. [IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/7384413/).
+- [21] SUKOR, J. Abdul; REDMOND, S. J.; LOVELL, N. H. Signal quality measures for pulse oximetry through waveform morphology analysis. Physiological Measurement, 2011. DOI: [10.1088/0967-3334/32/3/008](https://doi.org/10.1088/0967-3334/32/3/008).
+- [22] KARLEN, W.; KOBAYASHI, K.; ANSERMINO, J. M.; DUMONT, G. A. Photoplethysmogram signal quality estimation using repeated Gaussian filters and cross-correlation. Physiological Measurement, 2012. DOI: [10.1088/0967-3334/33/10/1617](https://doi.org/10.1088/0967-3334/33/10/1617).
+- [23] ORPHANIDOU et al. Signal-quality indices for the electrocardiogram and photoplethysmogram. Referência de plausibilidade temporal e qualidade binária, conforme [inventário do SQI](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/REFERENCES.md).
+- [24] ELGENDI, M. Optimal Signal Quality Index for Photoplethysmogram Signals. Referência de métricas estatísticas alternativas, conforme [inventário do SQI](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/REFERENCES.md).
+- [25] [Referências técnicas e científicas do SQI](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/REFERENCES.md). Inventário versionado com aplicações por gate e limitações de parametrização.
+
+## 8.4 Documentação técnica, normas e ferramentas
+
+Referências complementares da stack descrita no capítulo 5 e das preocupações de segurança do capítulo 6. Os documentos dos repositórios e seus manifests são a fonte de verdade para as versões efetivamente utilizadas; os links de documentação dos fabricantes e ferramentas são referências de consulta, não comprovantes de uso de todas as funcionalidades.
+
+| ID | Fonte | Aplicação |
+|---|---|---|
+| [26] | [Analog Devices — MAX30102](https://www.analog.com/en/products/max30102.html) e [MAX30105](https://www.analog.com/en/products/max30105.html) | Características dos sensores estudado e canônico. |
+| [27] | [Espressif — Arduino Core ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/) e [Arduino CLI](https://arduino.github.io/arduino-cli/) | Firmware e compilação. |
+| [28] | [SparkFun MAX3010x Sensor Library](https://github.com/sparkfun/SparkFun_MAX3010x_Sensor_Library) | Driver óptico; versão local no firmware. |
+| [29] | [Unity Manual](https://docs.unity3d.com/Manual/index.html), [ML-Agents](https://github.com/Unity-Technologies/ml-agents), [ONNX](https://onnx.ai/) | Jogo e inferência legada. |
+| [30] | [Azure Functions](https://learn.microsoft.com/azure/azure-functions/), [Node.js](https://nodejs.org/en/docs) e [Azure App Service](https://learn.microsoft.com/azure/app-service/) | API, runtime e hospedagem. |
+| [31] | [MongoDB](https://www.mongodb.com/docs/) e [Mongoose](https://mongoosejs.com/docs/) | Modelo documental e persistência. |
+| [32] | [React](https://react.dev/), [Material UI](https://mui.com/material-ui/), [Recharts](https://recharts.org/) e [Axios](https://axios-http.com/docs/intro) | Aplicação web e gráficos. |
+| [33] | [GitHub Actions](https://docs.github.com/actions), [Cppcheck](https://cppcheck.sourceforge.io/), [Clang-Tidy](https://clang.llvm.org/extra/clang-tidy/) e [SonarQube Cloud](https://docs.sonarsource.com/sonarqube-cloud/) | Automação e análise estática. |
+| [34] | [OWASP Top 10:2025](https://owasp.org/Top10/2025/) | Referencial de segurança. |
+| [35] | BRASIL. [Lei nº 13.709/2018 — LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm). | Proteção de dados pessoais e sensíveis. |
+| [36] | [The Portfolio Playbook — modelo de RFC](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md), [diretrizes de avaliação](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/diretrizes-avaliacao-professores.md) e [linha IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md). | Critérios acadêmicos. |
+| [37] | [Mermaid](https://mermaid.js.org/) e [C4 Model](https://c4model.com/) | Representação editável dos diagramas. |
+
+## 8.5 Repositórios da contribuição e evidências de implementação
+
+| ID | Repositório | Evidência principal |
+|---|---|---|
+| [38] | [Documentação central](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal) | [Arquitetura](../ARQUITETURA.md), [contribuições](../CONTRIBUICOES.md), [evidências](../EVIDENCIAS.md). |
+| [39] | [Firmware PITACO](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE) | [Marco 03](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), [análise estática](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/STATIC_ANALYSIS.md). |
+| [40] | [Unity / Flow Psicofisiológico](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow) | [Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/13), [persistência PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14). |
+| [41] | [Backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side) | [Marco 04](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md). |
+| [42] | [Health InfoCharts](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts) | [Marco 04](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md). |
+
+Referências [1]–[17] preservam a numeração histórica. O inventário bibliográfico do SQI complementa as fontes [18]–[25]; os metadados de [23] e [24] permanecem resumidos no inventário de origem e podem ser normalizados em revisão bibliográfica posterior. Não se afirma validação dos links históricos de terceiros ou leitura integral de todos os artigos nesta revisão.
+
 ---
 
 # 9. Apêndices
 
-- [11] HCILAB. **BubbleBreather: breathing exercise games for pneumonia recovery**. GitHub.  
-  Link: https://github.com/hcilab/BubbleBreather
+Índice complementar de artefatos e evidências da melhoria, organizado para consulta sem reproduzir relatórios extensos. As referências originais do benchmark [11]–[16] foram consolidadas no capítulo 8; o protótipo [17] continua acessível abaixo.
 
-- [12] CAMBRIDGE JUDGE BUSINESS SCHOOL. **PlayPhysio venture profile**.  
-  Link: https://www.jbs.cam.ac.uk/ventures/playphysio/
+## Apêndice A — Protótipo e interfaces
 
-- [13] PLAYPHYSIO. **PlayPhysio official website**.  
-  Link: https://play.physio/
+- [Figma — protótipo original da melhoria](https://www.figma.com/design/38AvtwGYmDuDnZylhIduTf/Melhoria-Iblueit?m=auto&t=n2BUf4xlO5QlKDo9-1) [17].
+- [Mockups e interfaces — capítulo 4](#4-mockups-e-experiência-do-usuário-ux).
+- Wireframes provisórios: [Resultados](wireframes/resultados-conceitual.svg), [Comparativos](wireframes/comparativos-conceitual.svg) e [HUD Unity](wireframes/hud-unity-conceitual.svg).
 
-- [14] ACCELERATED CARE PLUS. **ACPlus Respiratory Assessment**.  
-  Link: https://acplus.com/acplus-respiratory-assessment-lp/
+As capturas reais serão adicionadas quando disponibilizadas pelo responsável. Até lá, os SVG permanecem identificados como conceituais, não evidências de execução. Usar dados de teste ou anonimizados e identificar contexto, montagem e versão quando pertinentes.
 
-- [15] ACCELERATED CARE PLUS. **OmniFlow: respiratory therapy technology**.  
-  Link: https://acplus.com/technology/omniflow/
+## Apêndice B — Hardware e prototipação
 
-- [16] ACCELERATED CARE PLUS. **OmniFlow in action: restoring speech, confidence and connection**.  
-  Link: https://acplus.com/blog/success-stories/omniflow-in-action-restoring-speech-confidence-and-connection/
+- [Arquitetura do firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md) e [documentação de firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/docs/firmware).
+- [Estudo Arduino Uno/MAX30102](../../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino/README.md).
+- [Pesquisa SQI — status de implementação](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/IMPLEMENTATION_STATUS.md).
 
-- [17] O protótipo visual da melhoria pode ser consultado no Figma:
-  Link: https://www.figma.com/design/38AvtwGYmDuDnZylhIduTf/Melhoria-Iblueit?m=auto&t=n2BUf4xlO5QlKDo9-1
+A variante física e o binário efetivamente usados devem ser identificados nas evidências correspondentes; não se presume que MAX30102 e MAX30105 sejam intercambiáveis sem verificação.
+
+## Apêndice C — Testes e resultados de engenharia
+
+- [Matriz de evidências](../EVIDENCIAS.md).
+- [Validação funcional G1](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/sqi/G1_VALIDATION_REPORT.md).
+- [Consolidação Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
+- Encerramentos Marco 04 [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
+
+Ensaios de bancada e testes de contrato não equivalem à calibração fisiológica ou validação clínica.
+
+## Apêndice D — Integração e arquitetura
+
+- [Arquitetura](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [execução](../EXECUCAO.md) e [limitações](../LIMITACOES.md).
+- [PR Unity #14 — gravação das séries](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), em draft na data de revisão.
+- [Contratos e modelos de dados — capítulo 5](#5-arquitetura-do-sistema).
+
+## Apêndice E — Engenharia e conformidade IoT
+
+- [Matriz de conformidade IoT](../CONFORMIDADE_IOT.md).
+- [Análise estática firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/STATIC_ANALYSIS.md).
+- Escopos Sonar [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md).
+- Deploys documentados [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/actions/runs/45204560332) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/actions/runs/45227836897).
+
+Resultados históricos não comprovam aprovação do Quality Gate mais recente.
+
+## Apêndice F — Observabilidade
+
+- [Marco 03 firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), [Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) e [Marco 04 API](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) contêm registros técnicos.
+- A documentação complementar de observabilidade deve apresentar exemplos reais do fluxo de dados por camada (PITACO, Unity, backend e aplicação web, conforme evidências disponíveis), sem reproduzir o relatório de testes e sem expor dados pessoais ou segredos. Não se presume correlação integral entre registros ainda não demonstrada.
+
+## Apêndice G — Repositórios, autoria e histórico
+
+- [Contribuições e limites de autoria](../CONTRIBUICOES.md).
+- [Índice da documentação](../README.md) e repositórios [38]–[42].
+- [RFC v1.5 original](RFC_v1.5_original.md) e [auditoria preliminar](AUDITORIA_RFC_v1.5_v1.6.md).
+
+## Apêndice H — Evidência específica de demanda
+
+Reservado para registro institucional do vínculo de iniciação científica e/ou confirmação da demanda específica da melhoria pelo LARVA, quando fornecido e autorizado para publicação. Não foi localizado nesta auditoria um documento formal que comprove esses fatos. A fundamentação de demanda histórica encontra-se na seção 1.2.
 
 ---
 
 # 10. Parecer do Comitê de Avaliação
 
-(A ser preenchido pelos professores)
+(A ser preenchido pelos três professores avaliadores)
 
-**Avaliador 1:** __________________________  
-**Status:** [ ] Aprovado  [ ] Ajustar
+Cada avaliador atribui **uma nota única de 0 a 10, em intervalos de 0,5**, e assina.
 
-Observações:
+| Faixa | Situação |
+|---|---|
+| **7,0 a 10** | ✅ Aprovada |
+| **6,0 a 6,5** | ⚠️ Aprovada **com correções obrigatórias** — sem elas a proposta cai abaixo de 6,0 e reprova |
+| **Abaixo de 6,0** | ❌ Reprovada — exige reapresentação |
+
+Escala completa e critérios em [Recomendações para Avaliação das Propostas de Portfólio](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/diretrizes-avaliacao-professores.md).
+
+---
+
+## Avaliador 1
+
+| Campo | Preenchimento |
+|---|---|
+| **Nome** | |
+| **Nota** (0 a 10, passo 0,5) | |
+| **Situação** | [ ] Aprovada   [ ] Aprovada com correções   [ ] Reprovada |
+| **Data** | DD/MM/AAAA |
+| **Assinatura** | |
+
+**Correções obrigatórias** (preencher se a situação exigir):
+
+1.
+2.
+3.
+
+**Comentários e recomendações:**
+
 
 ---
 
-**Avaliador 2:** __________________________  
-**Status:** [ ] Aprovado  [ ] Ajustar
+## Avaliador 2
 
-Observações:
+| Campo | Preenchimento |
+|---|---|
+| **Nome** | |
+| **Nota** (0 a 10, passo 0,5) | |
+| **Situação** | [ ] Aprovada   [ ] Aprovada com correções   [ ] Reprovada |
+| **Data** | DD/MM/AAAA |
+| **Assinatura** | |
+
+**Correções obrigatórias** (preencher se a situação exigir):
+
+1.
+2.
+3.
+
+**Comentários e recomendações:**
+
 
 ---
+
+## Avaliador 3
+
+| Campo | Preenchimento |
+|---|---|
+| **Nome** | |
+| **Nota** (0 a 10, passo 0,5) | |
+| **Situação** | [ ] Aprovada   [ ] Aprovada com correções   [ ] Reprovada |
+| **Data** | DD/MM/AAAA |
+| **Assinatura** | |
+
+**Correções obrigatórias** (preencher se a situação exigir):
+
+1.
+2.
+3.
+
+**Comentários e recomendações:**
+
+
+---
+
+## Consolidação
+
+| Avaliador | Nota | Situação |
+|---|---|---|
+| Avaliador 1 | | |
+| Avaliador 2 | | |
+| Avaliador 3 | | |
+| **Média final** | | |
+
+**Correções obrigatórias consolidadas** — o aluno deve endereçar todas antes da versão final entregue ao professor da disciplina:
+
+1.
+2.
+3.
+
+**Data da validação das correções:** DD/MM/AAAA  
+**Professor da disciplina:** __________________________
