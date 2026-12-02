@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 5 foram revisados à luz dos Marcos 03 e 04; os capítulos 6 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 6 foram revisados à luz dos Marcos 03 e 04; os capítulos 7 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -2778,75 +2778,219 @@ A separação em repositórios conserva ciclos de release e responsabilidades. C
 
 # 6. Segurança e Privacidade
 
-O ecossistema I Blue It, em sua versão 5.0, manipula dados sensíveis relacionados ao acompanhamento terapêutico de pacientes em sessões de reabilitação respiratória. Esses dados incluem informações de cadastro, calibração respiratória, histórico de sessões, desempenho no jogo, parâmetros definidos pelo fisioterapeuta e sinais fisiológicos utilizados pelo sistema para adaptação da dificuldade. Tais dados são utilizados em diversas camadas de tecnologias e protocolos, os quais já foram citados ao longo deste documento, abaixo, podemos ver uma abstração das principais preocupações de segurança e como são sanadas já pelo modelo atual: 
+O ecossistema I Blue It manipula dados relacionados ao acompanhamento de pacientes em sessões de reabilitação respiratória. A melhoria proposta amplia esse tratamento com sinais ópticos PPG RED/IR, estimativas de BPM e SpO₂, metadados de qualidade e novas formas de consulta e persistência. A segurança dessas informações deve ser considerada em todas as camadas afetadas pela extensão.
 
-As medidas abaixo são alegações do ecossistema/documentação externa e não foram verificadas por teste de segurança nesta auditoria. Antes de tratar o conjunto como controle confirmado, devem ser fixados os commits, avaliados autenticação/autorização, gestão de segredos, criptografia, logs, retenção, exclusão e resposta a incidentes.
+**Delimitação de escopo:** este capítulo trata exclusivamente dos controles implementados, requisitos e dependências de segurança da melhoria PITACO 3.0. O cadastro, a autenticação geral, os perfis de acesso, a infraestrutura preexistente e as demais funcionalidades do I Blue It são reutilizados como base. A refatoração global da autenticação, das credenciais, das rotinas de cadastro ou de outras funções legadas não constitui objetivo deste Portfólio. Controles herdados são apresentados apenas como contexto ou dependência quando afetam diretamente os novos dados; não são atribuídos à melhoria como entregas próprias. A [RFC v1.5 original](RFC_v1.5_original.md#6-segurança-e-privacidade) conserva o levantamento histórico mais abrangente.
 
-| Preocupação de segurança                          | Aplicação no I Blue It 5.0                                                                                                                                                                            |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Autenticação de usuários**                      | O sistema atual utiliza acesso por **e-mail e senha**, permitindo que apenas usuários cadastrados acessem o ambiente.                                                                                 |
-| **Autorização por roles**                         | O sistema diferencia os perfis de acesso por **roles**, principalmente entre **paciente** e **fisioterapeuta**, limitando as ações disponíveis para cada tipo de usuário.                             |
-| **Controle de acesso do paciente**                | O paciente acessa apenas os próprios dados, como histórico, sessões e informações relacionadas ao seu acompanhamento.                                                                                 |
-| **Controle de acesso do fisioterapeuta**          | O fisioterapeuta acessa os dados dos pacientes vinculados ao seu acompanhamento, podendo visualizar informações de sessões e exportar dados quando autorizado.                                        |
-| **Exportação controlada em CSV**                  | Os dados podem ser exportados em **CSV** pelo fisioterapeuta autorizado, mantendo a retirada de informações restrita ao perfil profissional responsável.                                              |
-| **Comunicação segura via HTTPS**                  | A comunicação entre o sistema web, o backend e os serviços associados ocorre por **HTTPS/TLS**, protegendo os dados trafegados contra interceptação durante a transmissão.                            |
-| **Arquitetura cliente-servidor**                  | O sistema separa interface, backend e banco de dados. Com isso, pacientes e fisioterapeutas não acessam diretamente a base de dados, mas passam pela aplicação.                                       |
-| **Comunicação frontend-backend**                  | A aplicação web se comunica com o backend por requisições HTTP seguras, com envio de dados estruturados, como JSON, permitindo que o backend valide usuário, role e dados solicitados.                |
-| **Backend como camada intermediária**             | O backend centraliza as regras de acesso, valida as requisições e controla quais dados podem ser consultados, gravados ou exportados.                                                                 |
-| **Comunicação jogo-backend**                      | Após a sessão, o jogo envia os dados coletados ao backend, mantendo o vínculo entre jogo, paciente, sessão e registros armazenados.                                                                   |
-| **Envio controlado da sessão**                    | Os dados da sessão não são enviados de forma isolada; eles são associados ao paciente, à sessão e ao contexto terapêutico correspondente.                                                             |
-| **Comunicação local com dispositivos de captura** | Dispositivos como o **PITACO** se comunicam localmente com o jogo por conexão física/local, como USB/serial, reduzindo a exposição direta do sensor na rede.                                          |
-| **Separação entre sensor, jogo e banco**          | O dispositivo captura os sinais respiratórios, o jogo processa a sessão e o backend armazena os dados, evitando que o sensor tenha acesso direto ao banco de dados.                                   |
-| **Banco de dados centralizado**                   | Os dados são armazenados em **MongoDB em nuvem**, acessado pela aplicação/backend e não diretamente pelos usuários finais.                                                                            |
-| **Restrição de acesso ao banco**                  | O acesso ao banco ocorre por credenciais da aplicação/backend, reduzindo a possibilidade de acesso direto por paciente, fisioterapeuta ou jogo fora do fluxo esperado.                                |
-| **Organização por sessão**                        | Os dados coletados são vinculados à sessão realizada, permitindo relacionar paciente, fisioterapeuta, desempenho e histórico terapêutico.                                                             |
-| **Rastreabilidade por usuário autenticado**       | Como o acesso ocorre por usuários identificados, ações como visualização, exportação e consulta podem ser relacionadas ao perfil responsável.                                                         |
-| **Proteção dos dados em trânsito**                | O uso de **HTTPS/TLS** protege os dados durante o tráfego entre cliente, backend e serviços do sistema.                                                                                               |
-| **Proteção contra falhas de controle de acesso**  | A separação entre paciente e fisioterapeuta atua como proteção contra falhas de controle de acesso, uma das categorias tratadas pela OWASP Top 10.                                                    |
-| **Proteção contra falhas criptográficas**         | O uso de HTTPS/TLS no tráfego dos dados contribui para mitigar falhas criptográficas relacionadas à exposição de dados sensíveis em trânsito.                                                         |
-| **Proteção contra injeção e dados inválidos**     | Como as requisições passam pelo backend antes de chegar ao banco, o sistema possui uma camada central para validação dos dados recebidos do jogo e da aplicação web.                                  |
-| **Proteção contra exposição direta do banco**     | O banco de dados não é acessado diretamente pela interface do usuário, mas por meio do backend, reduzindo riscos de exposição indevida.                                                               |
+A análise a seguir distingue controles encontrados no código, integração ainda em branch e condições necessárias para uso de dados reais. A SpO₂ DEMO não constitui medição clínica validada; ainda assim, sinais e estimativas associados a um paciente devem receber proteção adequada. Não se declara conformidade integral com OWASP, LGPD ou certificação clínica com base na inspeção documental.
 
-O modelo atual contempla medidas básicas associadas à autenticação, autorização, criptografia em trânsito, controle de acesso e separação de camadas, que se relacionam com riscos presentes na OWASP Top 10, assim já apresentando nativamente um foco em segurança.
+### 6.0.1 Autenticação, autorização e fronteiras de confiança
 
-Ao adicionar o módulo SpO2 ao PITACO, os controles de dados precisarão ser reavaliados em todas as camadas. USB serial reduz exposição direta à rede, mas não fornece, por si só, autenticação, confidencialidade, integridade ou associação correta a paciente e sessão. Jogo, InfoChart e backend deverão demonstrar os controles aplicáveis por revisão e testes.
+A extensão utiliza a infraestrutura de autenticação e o GameToken já existentes no I Blue It. A melhoria não cria novos perfis de usuário, mecanismo de login ou gestão de senhas. O GameToken é utilizado pelo jogo e pela aplicação web para acessar a API e delimitar o escopo dos registros. A verificação de token é um controle de acesso reutilizado; o isolamento por conta/grupo não equivale à autorização individualizada por paciente e profissional.
+
+| Operação da melhoria | Controle observado | Limite ou condição |
+|---|---|---|
+| Receber telemetria do PITACO | Identificação do dispositivo e comunicação local USB/serial. | Identificação de protocolo não é autenticação criptográfica do sensor. |
+| Enviar resultado e séries | Verificação de GameToken, validação estrutural do payload e associação por pacientId/clientRunId. | A verificação de vínculo individual do paciente com o solicitante não está demonstrada na função de escrita. A proteção depende também da autorização do ecossistema. |
+| Consultar histórico | Filtro por paciente e _gameToken em GetPacientPlataformOverview. | Isolamento por token observado; permissões individuais dentro do grupo não comprovadas. |
+| Consultar sinais | Filtro por identificador do documento e _gameToken em GetFlowDataDevice. | Evita a consulta de documentos de outro token no caminho analisado, sem substituir autorização por paciente. |
+| Consultar resumos fisiológicos | Escopo por token nos resultados e documentos de sinais; projeção dos campos necessários. | Não constitui autorização clínica individual. |
+| Reenviar execução | Identidade e escopo por token/clientRunId. | Idempotência evita duplicação indevida, não autentica o dispositivo nem comprova integridade criptográfica. |
+| Exibir resultados | Interface consulta a API, não o MongoDB diretamente. | Seleção de paciente e controles da interface não substituem autorização no servidor. |
+
+O contrato normativo de acesso continua restrito aos usuários autorizados, conforme RN09, RN10 e RNF15. A verificação granular para os novos registros, inclusive sua associação e remoção, é condição de segurança da integração e deve ser tratada com os responsáveis pelo ecossistema. Não se presume que a política de expiração, revogação ou gestão de tokens preexistente tenha sido reimplementada neste trabalho.
+
+Fontes: [SendPlataformOverview](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/SendPlataformOverview/index.js), [GetPacientPlataformOverview](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/GetPacientPlataformOverview/index.js), [GetFlowDataDevice](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/GetFlowDataDevice/index.js), [GetPacientPlataformPhysiologySummary](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/GetPacientPlataformPhysiologySummary/index.js) e [testes de leitura](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/tests/pitaco3.read.test.js).
+
+### 6.0.2 Comunicação, criptografia e armazenamento
+
+A arquitetura separa aquisição, processamento local, API e armazenamento. O dispositivo não precisa de acesso direto à internet ou ao banco de dados. A Unity é o gateway de aplicação IoT; os serviços remotos são acessados por HTTPS/JSON. O caminho USB reduz a exposição direta à rede, mas não fornece por si só confidencialidade, autenticidade ou integridade criptográfica dos dados.
+
+| Camada | Medida ou tecnologia utilizada | Limitação / cuidado aplicável à melhoria |
+|---|---|---|
+| Sensor → firmware | I²C para PPG; entrada analógica para pressão. | Proteger montagem física e acesso ao equipamento. |
+| Firmware → Unity | USB/serial JSONL direto. | Não foi demonstrada autenticação criptográfica do dispositivo ou proteção criptográfica da telemetria local. |
+| Diagnóstico auxiliar | USB ou BLE/GATT; OTA auxiliar. | Não constitui caminho principal da Unity; segurança do pareamento e atualização não verificada. |
+| Unity → API | HTTPS/JSON e GameToken. | Envio das novas séries na PR #14; não houve ensaio de configuração TLS. Não registrar credenciais em logs/evidências. |
+| Frontend → API | HTTPS/JSON. | Proteger credenciais e dados retornados; autorização é responsabilidade do servidor. |
+| API → Atlas | Driver MongoDB/Mongoose e credencial por configuração de ambiente. | A melhoria reutiliza o serviço existente; permissões efetivas, TLS interno, criptografia em repouso, backup e localização não foram inspecionados. |
+| JSON local e pendências Unity | Persistência de execução no computador, na PR #14. | Criptografia em repouso e controle de acesso não demonstrados; restringir acesso ao diretório e limitar retenção. |
+| Cache do frontend | Até cinco documentos de séries em cache de aplicação por paciente. | Limpeza na troca de paciente documentada; não presumir eliminação de outras cópias, exportações ou caches externos. |
+
+A gestão geral de identidade, segredos e infraestrutura é uma dependência institucional, não uma refatoração atribuída à extensão. Para os novos componentes, utilizar configurações de ambiente, evitar credenciais em código, artefatos, logs e capturas, e exigir proteção apropriada em ambientes que processem dados reais.
+
+### 6.0.3 Validação, integridade e robustez
+
+| Controle desenvolvido | Aplicação na melhoria | Limite |
+|---|---|---|
+| Validação do contrato | Pitaco3Contract valida tipos, estrutura, dispositivos, campos temporais e limites das séries. | Não equivale a teste abrangente de injeção ou auditoria de segurança. |
+| Limite de payload | Até 9 MiB de JSON na API; limites de amostras por série conforme seção 5.2. | Não comprova limitação de taxa ou resistência a indisponibilidade deliberada. |
+| Identidade de execução | clientRunId, schemaVersion e flowDataDevicesId. | Rastreabilidade por execução; não representa identidade autenticada do sensor ou do titular. |
+| Idempotência | Reenvio reconhecido por token e identidade; rejeição de conflito. | Índice único parcial declarado no schema, aplicação efetiva no Atlas ainda não conferida. |
+| Limpeza compensatória | Tentativa de remover séries órfãs quando falha a gravação do overview. | Não é garantia transacional nem mecanismo de eliminação solicitado pelo titular. |
+| Integridade técnica do sinal | Gate 01, contato, sequência e controle temporal na Unity. | SQI não é mecanismo de segurança criptográfica e não valida a fisiologia. |
+| Elegibilidade de estimativas | SpO₂ DEMO restrita a experimentação autorizada; bloqueio de uso nas regras em builds comuns; HOLD exclusivamente visual. | Não comprova segurança clínica nem política validada de pausa. |
+| Falhas de envio | JSON local e preparação de pendência na PR #14. | Recuperação completa e proteção do arquivo pendente ainda não demonstradas. |
+| Consulta de resumos | Projeção de BPM/SpO₂ sem transferir RAW/fluxo no endpoint de resumos. | Reduz transferência desnecessária; não constitui anonimização dos dados. |
+
+Os testes de contrato e de leitura documentados no Marco 04 incluem cenários de token inválido, isolamento por conta, conflito de identidade e validação de dados. Os testes com mocks não comprovam a segurança de todo o ambiente publicado. Fontes: [contrato](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Contract.js), [testes de endpoint](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/tests/pitaco3.endpoint.test.js), [testes de leitura](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/tests/pitaco3.read.test.js) e [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
+
+### 6.0.4 Preocupações de segurança — OWASP Top 10
+
+A [OWASP Top 10:2025](https://owasp.org/Top10/2025/) é utilizada como referência de classificação de riscos da integração, não como certificação ou checklist de refatoração de todo o I Blue It.
+
+| Categoria | Controle / relação com a extensão | Limite ou requisito aplicável |
+|---|---|---|
+| A01 — Broken Access Control | Escopo por GameToken nas consultas e documentos. | Confirmar autorização dos novos registros por paciente/solicitante na escrita, leitura e remoção. |
+| A02 — Security Misconfiguration | Integração por serviços Azure e configuração de ambiente existente. | Conferir configuração efetiva dos serviços utilizados pela melhoria; infraestrutura geral é dependência. |
+| A03 — Software Supply Chain Failures | Dependências versionadas, driver local, manifests, CI e análise estática. | Não se comprovou auditoria completa de dependências, proveniência ou vulnerabilidades. |
+| A04 — Cryptographic Failures | HTTPS nos caminhos remotos. | Proteção local, configuração TLS e armazenamento em repouso requerem verificação; não atribuir segurança de credenciais legadas à extensão. |
+| A05 — Injection | Contrato de dados e filtros construídos no servidor. | Testes específicos de segurança dos novos endpoints são necessários para ampliar garantia. |
+| A06 — Insecure Design | Separação de camadas, identidade de execução e limites explícitos. | Delimitar confiança, autorização, retenção e eliminação dos novos sinais desde o design. |
+| A07 — Authentication Failures | Reutilização do GameToken e rejeição de token inválido. | Autenticação e ciclo de vida de tokens são dependências legadas; verificar sua adequação ao acesso aos novos dados sem ampliar o escopo para refatoração geral. |
+| A08 — Software or Data Integrity Failures | Validação contratual, idempotência e rastreabilidade técnica. | Não equivalem a assinatura de firmware, autenticidade do sensor ou integridade criptográfica. |
+| A09 — Security Logging and Alerting Failures | Logs técnicos e diagnósticos da melhoria. | Sanitizar informações e distinguir observabilidade de auditoria de segurança; alertas de segurança não demonstrados. |
+| A10 — Mishandling of Exceptional Conditions | Respostas de erro, recuperação técnica e limpeza compensatória. | Testar caminhos de falha da integração, pendências e eliminação dos novos registros. |
+
+### 6.0.5 Observabilidade com proteção de dados
+
+A observabilidade documentada no RNF22 deve permitir acompanhar o percurso dos dados e diagnosticar falhas da extensão sem expor informações pessoais desnecessárias. Os registros técnicos não constituem trilha completa de auditoria de segurança nem comprovam quem consultou cada dado.
+
+| Camada | Eventos técnicos pertinentes | Proteção necessária |
+|---|---|---|
+| PITACO | Estados PPG, contato, G1, FIFO, perdas e diagnóstico de aquisição. | Sinais RAW em logs de bancada devem usar contexto de teste ou tratamento apropriado; não vincular nomes pessoais. |
+| Unity | Recepção, fila, qualidade, publicação, estado do HUD, captura, tentativa de envio e status HTTP. | Não divulgar tokens, nomes, caminhos identificáveis ou payloads de pacientes. |
+| Backend | Resultado de gravação, identidade de execução, status de consulta, rejeições e falhas. | Restringir acesso aos logs; não registrar segredos ou séries sensíveis desnecessariamente; identificadores podem permitir associação. |
+| Frontend | Erros de consulta, ausência de dados e estado de carregamento. | Não expor dados fisiológicos ou credenciais no console, screenshots e relatórios de falha. |
+
+Exemplos reais para documentação técnica devem ser selecionados de ensaios com dados de teste ou devidamente desidentificados. Não incluir GameToken, credenciais, nomes, identificadores pessoais ou JSON clínico identificável em repositório público. A sanitização sistemática, política de retenção e verificação de todos os caminhos de log da melhoria não foram demonstradas. A documentação de observabilidade deve tratar os exemplos por camada separadamente da narrativa de testes, respeitando estes limites.
 
 ---
 
 ## 6.1 Privacidade e LGPD
 
-Abaixo consta uma lista de todos os dados coletados (já imaginando um cenário com a melhoria implantada) adjunto de onde ele é armazenado e processo de exclusão:
+A melhoria utiliza o cadastro e contexto terapêutico existentes para associar as novas informações fisiológicas ao paciente e à execução. Não propõe nova coleta de atributos cadastrais ou credenciais. Dados referentes à saúde, quando associados a pessoa natural, são dados pessoais sensíveis nos termos da Lei nº 13.709/2018 (LGPD). A natureza demonstrativa da SpO₂ não elimina o caráter sensível de seu tratamento.
 
-| Categoria                                 | Dados coletados                                                                                                                                                                                | Como são armazenados no modelo atual                                                                                                                                                                                                                      | Como podem ser removidos                                                                                                                                                                                          |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Cadastro do paciente**                  | Nome, sexo, data de nascimento, peso, altura, etnia, condição respiratória e observações clínicas                                                                                              | Coleção `Pacient` no MongoDB Atlas, via backend em Azure Functions/Mongoose. O schema público mostra campos como `name`, `sex`, `birthday`, `condition`, `weight`, `height`, `ethnicity` e `observations`.                                                | Pela rota `DELETE /pacients/{pacientId}`. O backend possui uma função `DeletePacient` que remove o paciente mediante `GameToken`.                                                                                 |
-| **Capacidades respiratórias do paciente** | Pico inspiratório, pico expiratório, duração da inspiração, duração da expiração e frequência respiratória para PITACO, Manovacuômetro e Cinta                                                 | Também ficam no documento `Pacient`, em `capacitiesPitaco`, `capacitiesMano` e `capacitiesCinta`.                                                                                                                                                         | Removidas junto ao cadastro do paciente, se a exclusão completa for executada.                                                                                                                                    |
-| **Conta de acesso**                       | Nome completo, usuário, credencial, e-mail, papel/perfil de acesso, vínculo com paciente e token do jogo                                                                                        | Coleção `UserAccount`, com campos `fullname`, `username`, `password`, `email`, `role`, `pacientId` e `gameToken`. O schema exemplificativo não comprova hashing, política de senha ou gestão segura de tokens; esses controles precisam ser verificados no backend. | A função documentada `DeletePacient` remove a conta vinculada ao `pacientId`; integridade e completude da exclusão ainda exigem teste. |
-| **Calibração respiratória**               | Dispositivo usado, exercício calibrado e valor de calibração                                                                                                                                   | Coleção `CalibrationOverview`, com `pacientId`, `gameDevice`, `calibrationExercise` e `calibrationValue`.                                                                                                                                                 | A exclusão completa remove registros de `CalibrationOverview` associados ao paciente.                                                                                                                             |
-| **Parâmetros personalizados do jogo**     | Fase, nível, velocidade dos objetos, quantidade de loops, incrementos de altura/tamanho e limiares de ajuste                                                                                   | Coleção `GameParameter`, associada ao `pacientId`.                                                                                                                                                                                                        | **Ponto de atenção:** a função `DeletePacient` atual não mostra remoção de `GameParameter`, então esses dados devem ser incluídos na rotina de exclusão para adequação à LGPD.                                    |
-| **Sessão/jogada da plataforma**           | Início, fim, duração, resultado, fase, nível, pontuação, pontuação máxima, razão de pontuação, vida do jogador, Borg, alvos gerados/capturados/falhados e obstáculos gerados/evitados/falhados | Coleção `PlataformOverview`. Cada jogada gera um registro com `pacientId`, `playStart`, `playFinish`, `duration`, `result`, `stageId`, `phase`, `level`, `score`, `BorgScale`, entre outros campos.                                                       | A exclusão completa remove `PlataformOverview` do paciente.                                                                                                                                                       |
-| **Dados brutos dos dispositivos**         | Nome do dispositivo, valor medido e timestamp. Exemplo: `deviceName`, `flowValue`, `timestamp`                                                                                                 | Coleção `FlowDataDevice`, separada dos resumos da sessão. A plataforma salva uma referência `flowDataDevicesId` para esses dados brutos.                                                                                                                  | **Ponto crítico:** a função `DeletePacient` atual não remove explicitamente `FlowDataDevice`. Assim, dados brutos podem ficar órfãos no banco se não forem apagados por referência antes da exclusão dos resumos. |
-| **Minigames**                             | Nome do minigame, exercício respiratório, rodada, pontuação da rodada, pontuação do fluxo e referência aos dados dos dispositivos                                                              | Coleção `MinigameOverview`, com referências para `FlowDataDevice`.                                                                                                                                                                                        | A exclusão completa remove `MinigameOverview`, mas deve também remover os `FlowDataDevice` referenciados.                                                                                                         |
-| **Sessão clínica/dia de uso**             | Identificador do paciente e número da sessão                                                                                                                                                   | Coleção `PlaySession`, com `pacientId` e `sessionNumber`.                                                                                                                                                                                                 | A função `DeletePacient` remove `PlaySession` do paciente.                                                                                                                                                        |
-| **SpO2 / biossinais da melhoria**         | Saturação de oxigênio e, possivelmente, eventos de alerta, pausa ou interrupção por queda de SpO2                                                                                              | Na tese, o oxímetro entra como dispositivo de monitoramento fisiológico para segurança do paciente; porém, no backend público consultado, os validadores aceitam PITACO, Manovacuômetro e Cinta, mas ainda não listam “Oxímetro” como dispositivo válido. | Para a melhoria, a remoção deve seguir o mesmo vínculo por `pacientId`, mas o schema/validador precisa ser atualizado para garantir que os dados de SpO2 também sejam apagados.                                   |
+### 6.1.1 Inventário dos dados afetados pela melhoria
 
-Esses dados são propostos para processamento durante a sessão, análise posterior e eventual apoio à segurança. O protótipo não garante segurança clínica. Compartilhamento, acesso e eventual uso por terceiros devem seguir base legal, consentimento quando aplicável, minimização e governança documentada; não podem ser inferidos apenas deste RFC.
+| Categoria | Dados coletados/utilizados | Armazenamento / finalidade | Remoção aplicável |
+|---|---|---|---|
+| Identificação e contexto legado reutilizado | pacientId, escopo _gameToken, fase, nível, timestamps, resultado, pontuação, Borg e referência de execução. | PlataformOverview e FlowDataDevice; associação ao resultado existente. Não são novos atributos de cadastro. | Remover ou desassociar registros da melhoria conforme solicitação autorizada e base legal, preservando coerência das referências. |
+| Fluxo respiratório | flowValue e timestamp. | flowDataDevices[].flowData; continuidade do dado respiratório associado à execução PITACO 3.0. | Abranger o documento ou o subdocumento correspondente, conforme referências e política aplicável. |
+| BPM | Estimativa, timestamps, deviceTimeMs, autocorrelation, status, contato, G1 e queueLagMs. | flowDataDevices[].bpmData; monitoramento experimental, análise e consulta. | Abranger séries e cópias correspondentes. |
+| SpO₂ DEMO | spo2Percent, ratioOfRatios, isDemonstration e metadados temporais/de qualidade. | flowDataDevices[].spo2Data; estudo de oximetria, sem validação clínica. | Abranger séries e cópias correspondentes. |
+| PPG RAW | RED, IR, sequência, timestamps, contato, sqiReason e queueLagMs. | flowDataDevices[].ppgRawData; rastreabilidade e investigação dos sinais/estimadores. | Abranger sinais brutos e cópias, não somente os resumos. |
+| Metadados da execução | clientRunId, schemaVersion, deviceName, rawSamplesOmitted e flowDataDevicesId. | Overview e documento de sinais; versionamento, associação e idempotência. | Considerar identificadores vinculáveis e integridade referencial. |
+| Cópia local e pendências | JSON contendo resultado, séries e metadados. | Computador Unity, na PR #14; gravação local e diagnóstico/recuperação de envio. | Excluir ou conservar conforme política aplicável, incluindo pendências que poderiam reenviar dados removidos. |
+| Resumos e apresentação | Estatísticas derivadas, médias móveis e dados gráficos. | Resumos calculados na API, HUD e cache de aplicação; não se afirma uma nova coleção de resumos. | Invalidar cópias/cache pertinentes e considerar exportações efetivamente realizadas. |
+| Diagnósticos | Estados técnicos, sequência, qualidade, resultado de envio e identificadores de execução quando registrados. | Console/logs locais ou da aplicação; observabilidade. | Aplicar retenção, sanitização e remoção conforme política de logs e requisitos legais. |
+| Eventos clínicos e decisões IA | Alertas, pausas, decisões, recompensas e snapshots planejados. | Persistência integral não implementada conforme capítulo 5. | Incluir no inventário e política de eliminação se implantados futuramente. |
 
-Abaixo, podemos ver uma abstração do fluxo de captura e processamento dos dados pelo software:
+O cadastro, contas, parâmetros legados, calibração e demais registros existentes continuam sob a governança do I Blue It. Não são apresentados como novas categorias de coleta desta melhoria. O levantamento completo histórico permanece na v1.5.
 
-```code
-Pitaco/Oxímetro
-   ↓ capta os dados
-Unity / I Blue It
-   ↓ envia JSON com GameToken
-Azure Function
-   ↓ valida token e dados
-MongoDB Atlas
-   ↓ armazena por coleções
-Health InfoCharts
-   ↓ consulta e exibe ao terapeuta/paciente
+### 6.1.2 Ciclo de vida dos dados
+
+
+```mermaid
+flowchart TD
+    F["PITACO — pressão, RED/IR, contato e G1"]
+    U["Unity — processamento e HUD"]
+    L[("JSON local / pendências — PR #14")]
+    A["Azure Functions — validação e escrita"]
+    D[("MongoDB Atlas — overview e quatro séries")]
+    Q["API de consulta e resumos"]
+    W["Health InfoCharts — gráficos e cache"]
+    T["Usuário autorizado"]
+    X["Logs técnicos"]
+    B["Backups / exportações quando existentes — política a verificar"]
+    F -->|USB / JSONL| U
+    U -->|Registro local na PR #14| L
+    U -->|HTTPS / JSON — PR #14| A
+    A -->|Persistência| D
+    Q -->|Consulta por escopo| D
+    Q -->|HTTPS / JSON| W
+    T -->|Consulta| W
+    F -.-> X
+    U -.-> X
+    A -.-> X
+    D -.-> B
+    W -.-> B
 ```
-No modelo proposto, os dados são centralizados em MongoDB e associados por identificadores. A possibilidade de exclusão completa ainda precisa ser demonstrada: o próprio levantamento identifica possíveis lacunas para `GameParameter` e `FlowDataDevice`. A rotina deve ser transacionalmente testada, abranger referências e backups conforme a política de retenção e produzir evidência auditável da solicitação e do resultado.
+
+A consulta web passa pela API; o profissional não acessa o banco diretamente. A figura identifica possíveis cópias relevantes, sem afirmar que backups ou exportação integral das novas séries tenham sido configurados ou demonstrados. O fluxo local encontra-se na PR #14, aberta e em rascunho na data de revisão.
+
+O documento de integração Unity descreve caminhos locais que podem conter identificação do paciente. Para os registros da melhoria, preferir identificadores pseudonimizados, acesso restrito e retenção definida. Pseudonimização não equivale a anonimização quando é possível restabelecer o vínculo com o titular. Fonte: [documentação E2E Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/feature/pitaco3-unity-oximetry-persistence/docs/PITACO3_UNITY_END_TO_END.md).
+
+### 6.1.3 Solicitação e eliminação dos novos registros
+
+O Playbook solicita explicar como o usuário poderá solicitar remoção de dados. A extensão reutiliza o contexto de gestão de pacientes do I Blue It e não implementou um portal novo de direitos dos titulares. A eliminação das novas séries depende da integração com as rotinas e a governança do ecossistema.
+
+A rotina legada de remoção do paciente contempla a exclusão de resultados, mas não inclui explicitamente os documentos FlowDataDevice referenciados. Como a melhoria utiliza essa coleção para armazenar BPM, SpO₂ DEMO e PPG RAW, a lacuna é uma **dependência diretamente relevante à privacidade da extensão**: excluir o overview não garante a eliminação das séries. Não se atribui à melhoria a refatoração da exclusão de todos os registros legados. A confirmação de remoção dos novos dados exige validação do vínculo, tratamento das referências, verificação do resultado da operação e consideração das cópias locais/pendentes. Fonte: [rotina de remoção existente](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/DeletePacient/index.js).
+
+| Registro da extensão | Estado de eliminação |
+|---|---|
+| Overview da execução PITACO 3.0 | Contemplado pela rotina existente em determinadas modalidades de exclusão; conclusão e autorização devem ser confirmadas. |
+| FlowDataDevice / quatro séries | Eliminação por referência não demonstrada na rotina existente. |
+| JSON local e pendências Unity | Eliminação integrada não demonstrada; avaliar também prevenção de reenvio após remoção. |
+| Cache da aplicação | Limpeza na troca de paciente; invalidação por solicitação de remoção não demonstrada. |
+| Logs, backups e exportações | Aplicar política de retenção/eliminação definida pelos responsáveis; não afirmar exclusão imediata de todas as cópias. |
+
+**Processo previsto para solicitar remoção:** o titular ou representante legal deverá encaminhar a solicitação pelo canal institucional designado pelo controlador do tratamento. A identidade, legitimidade, base legal e eventuais hipóteses de conservação devem ser avaliadas antes da execução. O canal específico, responsáveis e procedimento de atendimento ainda precisam ser formalizados pelos responsáveis pelo ecossistema; não se afirma a existência de uma interface de solicitação na melhoria.
+
+
+```mermaid
+flowchart TD
+    A["Titular ou representante solicita remoção ao responsável institucional"]
+    B["Verificar identidade, legitimidade e autorização"]
+    C["Avaliar finalidade, base legal e hipóteses de conservação"]
+    D["Localizar execução, referências, séries e cópias da extensão"]
+    E["Executar eliminação ou anonimização aplicável, com integridade referencial"]
+    F["Invalidar cópias e pendências conforme política aplicável"]
+    G{"Resultado verificado?"}
+    H["Registrar resultado e comunicar ao titular"]
+    I["Registrar falha, corrigir e verificar novamente"]
+    A --> B --> C --> D --> E --> F --> G
+    G -->|Sim| H
+    G -->|Não| I
+    I --> D
+```
+
+O diagrama é um processo **proposto**, não comprovação de implementação. A execução técnica deve ser autorizada, concluída e verificada antes de confirmar o atendimento. Em caso de retenção legalmente justificada, informar a condição aplicável ao titular. A remoção de dados da extensão não implica apagar indiscriminadamente outros dados legados que possuam finalidade ou obrigação de conservação distinta. As garantias dependem de coordenação com os responsáveis pelo I Blue It.
+
+### 6.1.4 Governança e proteção dos dados
+
+A [Lei nº 13.709/2018 — LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) orienta o tratamento dos novos dados por finalidade, adequação, necessidade, segurança e prevenção (art. 6º), bases legais para dados sensíveis (art. 11), proteção de crianças e adolescentes (art. 14), direitos dos titulares (art. 18), conservação nas hipóteses legais (art. 16), medidas de segurança e incidentes (arts. 46 e 48). A extensão não estabelece por conta própria uma política jurídica ou institucional para todo o ecossistema.
+
+| Tema | Condição aplicável aos novos dados |
+|---|---|
+| Finalidade | Monitoramento técnico, análise de sinais, investigação de oximetria e integração ao jogo; não diagnóstico automatizado. |
+| Minimização | Justificar retenção de RED/IR e metadados conforme finalidade de pesquisa/rastreabilidade; utilizar resumos quando suficientes. |
+| Base legal | Definir a hipótese aplicável ao tratamento de dados pessoais sensíveis e consentimento quando cabível; não inferir autorização apenas da existência do cadastro. |
+| Retenção e eliminação | Definir prazos e hipóteses de conservação para séries, arquivos locais, pendências, logs e cópias; prazos não foram fornecidos. |
+| Direitos dos titulares | Encaminhar solicitações ao responsável institucional; não presumir que a função legada de exclusão seja suficiente. |
+| Crianças e adolescentes | Avaliar melhor interesse e condições legais aplicáveis ao público da pesquisa. |
+| Responsabilidades | Identificar controlador, operador e responsáveis pela segurança e atendimento; definição institucional não demonstrada. |
+| Incidentes | Encaminhar eventos que possam afetar os novos dados aos responsáveis pela resposta e comunicação conforme legislação aplicável. |
+| Transferência internacional | Verificar a localização efetiva do processamento e armazenamento remotos, contratos e mecanismos aplicáveis; não inferir região do Atlas pelo endereço da aplicação. |
+| Evidências públicas | Usar dados de teste ou efetivamente anonimizados; não divulgar credenciais ou registros pessoais identificáveis. |
+
+### 6.1.5 Condições de segurança da extensão e limites do escopo
+
+| Item | Estado / encaminhamento |
+|---|---|
+| Validação de contrato, isolamento por conta nas consultas, idempotência e limites de payload | Controles observados na implementação backend; testes documentados com mocks. |
+| Comunicação HTTPS e separação entre dispositivo, jogo, API e banco | Arquitetura empregada; envio Unity das novas séries ainda em branch. |
+| Elegibilidade técnica, SpO₂ DEMO e HOLD visual | Controles experimentais de uso das estimativas; não equivalem a segurança clínica ou cibersegurança integral. |
+| Autorização dos novos registros | Confirmar associação e acesso por paciente/solicitante, em coordenação com a infraestrutura de identidade legada. |
+| Eliminação das novas séries e cópias | Dependência não atendida integralmente; requer procedimento autorizado e verificação das referências e pendências. |
+| Proteção local e logs da melhoria | Restringir acesso, minimizar dados identificáveis e definir retenção; garantias não demonstradas integralmente. |
+| Governança e configuração efetiva dos serviços | Dependências institucionais; não constituem entrega de refatoração global do I Blue It. |
+
+A revisão não amplia o escopo para correção de senhas, login, cadastro, papéis, exportações ou exclusão de categorias exclusivamente legadas. Entretanto, dependências de autorização, confidencialidade e eliminação que afetam diretamente os novos sinais não podem ser consideradas satisfeitas apenas porque pertencem à base existente. Devem ser registradas como condições de integração segura, especialmente antes de tratamento de dados reais.
+
+**Rastreabilidade:** RF13, RF16, RF21–24, RF26, RF35–39, RNF03, RNF06–07, RNF12–15, RNF22–25, RN09–10, RN13–15, RN18, RN20–23; diagramas D04, D05, D07, D08 e D09; arquitetura e contratos do capítulo 5. As medidas não demonstradas não são declaradas concluídas.
+
+**Fontes e limites:** [Playbook — modelo de RFC](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md), LGPD, OWASP Top 10:2025, código e documentação dos Marcos 03/04, [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14) e [limitações do sistema](../LIMITACOES.md). A análise foi estática e documental; não houve teste de invasão, inspeção privada do Azure/Atlas, acesso a dados pessoais reais ou verificação de exclusão efetiva. Não se declara conformidade jurídica integral.
 
 ---
 
