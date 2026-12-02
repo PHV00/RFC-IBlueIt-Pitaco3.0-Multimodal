@@ -3238,6 +3238,8 @@ Referências complementares da stack descrita no capítulo 5 e das preocupaçõe
 
 As capturas das interfaces estão nas seções 4.1, 4.2.3 e 4.2.4. Os wireframes apresentam a concepção visual da melhoria.
 
+**Demonstrações audiovisuais:** V06 — gameplay do I Blue It (30/11/2026); V07 — navegação e gráficos do dashboard web (02/12/2026). Consultar o [catálogo de evidências audiovisuais](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/blob/docs/evidencias-audiovisuais-pitaco3/docs/evidencias/videos/README.md), com os arquivos MP4 pendentes de publicação.
+
 ## Apêndice B — Hardware e prototipação
 
 - [Arquitetura do firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md) e [documentação de firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/docs/firmware).
@@ -3262,6 +3264,8 @@ A variante física e o binário efetivamente usados devem ser identificados nas 
 
 As fotografias apresentam a montagem experimental do protótipo. A [vista geral](#aquisição-respiratória-e-óptica--pitaco) consta no capítulo 5.
 
+**Demonstrações audiovisuais:** V02 — utilização do dispositivo respiratório (04/11/2026); V08 e V09 — apresentação física do PITACO 3.0 (02/12/2026). Registros identificados no [catálogo de evidências audiovisuais](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/blob/docs/evidencias-audiovisuais-pitaco3/docs/evidencias/videos/README.md).
+
 ## Apêndice C — Testes e resultados de engenharia
 
 - [Matriz de evidências](../EVIDENCIAS.md).
@@ -3270,6 +3274,8 @@ As fotografias apresentam a montagem experimental do protótipo. A [vista geral]
 - Encerramentos Marco 04 [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
 
 Ensaios de bancada e testes de contrato não equivalem à calibração fisiológica ou validação clínica.
+
+**Registros audiovisuais de bancada:** V01 — aquisição de dados; V03 — dispositivo e interface do software; V04 — protótipo e monitoramento (04/11/2026). Consultar o [catálogo de evidências audiovisuais](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/blob/docs/evidencias-audiovisuais-pitaco3/docs/evidencias/videos/README.md).
 
 ## Apêndice D — Integração e arquitetura
 
@@ -3299,6 +3305,8 @@ Ensaios de bancada e testes de contrato não equivalem à calibração fisiológ
 Na captura, o painel informa contato presente, G1 PASS (motivo 0), 2.907 amostras recebidas, taxa de 24,7 Hz, zero perdas de sequência, duplicações e JSON inválidos, 22 janelas G1 (19 aprovadas e 3 reprovadas) e 2.319 amostras de pressão. Os contadores representam aquele registro específico de bancada; não são métricas globais da versão entregue. A nomenclatura PITACO 2.4 é preservada na captura original e corresponde à identificação histórica da interface. O monitor é ferramenta auxiliar independente, não intermediário obrigatório do jogo.
 
 A captura demonstra observabilidade local do dispositivo, mas não substitui os exemplos reais de logs e a rastreabilidade entre firmware, Unity, API e aplicação web.
+
+**Registro audiovisual V05:** monitor de sinais fisiológicos (05/11/2026), identificado no [catálogo de evidências audiovisuais](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/blob/docs/evidencias-audiovisuais-pitaco3/docs/evidencias/videos/README.md).
 
 ## Apêndice G — Repositórios, autoria e histórico
 
