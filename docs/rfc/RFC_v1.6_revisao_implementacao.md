@@ -1058,7 +1058,7 @@ A vinculação identifica o comportamento a que cada requisito se aplica; não c
 
 # 4. Mockups e Experiência do Usuário (UX)
 
-Este capítulo preserva a concepção visual da proposta original e identifica o atendimento dos mockups após a implementação da melhoria. Os fluxos de navegação foram atualizados conforme os Marcos 03 e 04; os mockups históricos permanecem como registro de planejamento, não como comprovação da entrega. As interfaces efetivamente desenvolvidas são descritas em 4.2.3 e 4.2.4, com wireframes conceituais provisórios baseados no código, a substituir por capturas reais anonimizadas. Não se assume que o protótipo tenha eficácia clínica validada.
+Este capítulo preserva a concepção visual da proposta original e identifica o atendimento dos mockups após a implementação da melhoria. Os fluxos de navegação foram atualizados conforme os Marcos 03 e 04; os mockups históricos permanecem como registro de planejamento, não como comprovação da entrega. As interfaces efetivamente desenvolvidas são descritas em 4.2.3 e 4.2.4. O HUD é apresentado por capturas reais fornecidas e autorizadas pelo responsável; os wireframes web ainda são provisórios. Os três wireframes conceituais permanecem como referência histórica no Apêndice A. Não se assume que o protótipo tenha eficácia clínica validada.
 
 ---
 
@@ -1169,7 +1169,7 @@ A política original prevê acesso aos dados de pacientes autorizados pelo profi
 
 **Planejado:** modal de mau posicionamento com parada da sessão e orientação de reposicionamento. **Ação do usuário:** ajustar o sensor sob supervisão.
 
-**Atendimento parcial:** HUD e sinalização técnica de contato/reposicionamento desenvolvidos; a suspensão de estimativas não é uma pausa terapêutica obrigatória. O modal e a política integral de pausa não foram demonstrados.
+**Atendimento parcial:** HUD e sinalização técnica de contato/reposicionamento desenvolvidos, com aviso amarelo comprovado pela captura em 4.2.4; a suspensão de estimativas não é uma pausa terapêutica obrigatória. O modal originalmente proposto e a política integral de pausa não foram demonstrados.
 
 ---
 <img width="743" height="480" alt="image" src="https://github.com/user-attachments/assets/db1a5e84-db50-45b8-9649-059310092135" />
@@ -1241,13 +1241,37 @@ Essas decisões descrevem a implementação e suas limitações, não um benchma
 
 ### 4.2.4 — Interface implementada: HUD de monitoramento Unity
 
-![Wireframe conceitual do HUD com estados ativo, sem contato, G1 reprovado e retenção visual](wireframes/hud-unity-conceitual.svg)
+As capturas a seguir documentam estados distintos do HUD durante a execução do jogo. Os valores exibidos pertencem aos registros específicos fornecidos, não constituem validação fisiológica.
+
+**Monitoramento ativo**
+
+![Jogo com HUD conectado, BPM e O2 DEMO atuais e médias de 60 segundos](capturas/unity/hud-conectado.webp)
+
+*Figura — Estado conectado, com BPM e O2 DEMO atuais e médias visuais de 60 segundos.*
+
+**G1 reprovado**
+
+![Jogo com HUD indicando G1 reprovado e estimativas atuais indisponíveis](capturas/unity/hud-g1-reprovado.webp)
+
+*Figura — G1 reprovado; as estimativas atuais ficam indisponíveis e as médias anteriores ainda aparecem.*
+
+**Aguardando estimativas**
+
+![Jogo com HUD aguardando BPM e O2](capturas/unity/hud-aguardando-estimativas.webp)
+
+*Figura — Estado de espera por estimativas elegíveis, sem preencher a medida atual com a média.*
+
+**Sem contato óptico**
+
+![Jogo com HUD sem contato e valores indisponíveis](capturas/unity/hud-sem-contato.webp)
+
+*Figura — Ausência de contato, com valores atuais e médias indisponíveis.*
 
 **Funcionalidade:** apresentar a disponibilidade do monitoramento óptico, estimativas atuais de BPM e SpO₂ DEMO e médias móveis exclusivamente visuais de até 60 segundos, durante o exercício. O HUD não substitui a interface de controle respiratório do jogo.
 
 **Ações principais:** acompanhar os estados do monitoramento; observar a orientação de reposicionamento quando indicada; aguardar recuperação do contato e da qualidade do sinal. O terapeuta mantém a autoridade sobre o exercício. Não se apresentam botões clínicos novos como se estivessem implementados.
 
-O texto do HUD atual utiliza a identificação histórica `PITACO 2.4` para o protocolo moderno. A denominação da extensão é PITACO 3.0; a coexistência desses nomes permanece documentada em RNF19. A figura utiliza o exemplo de valores do log de 22/11/2026 no estado ativo, não uma captura da tela; os demais estados são ilustrações conceituais.
+O texto do HUD atual utiliza a identificação histórica `PITACO 2.4` para o protocolo moderno. A denominação da extensão é PITACO 3.0; a coexistência desses nomes permanece documentada em RNF19. As figuras acima são capturas reais do jogo. A identificação histórica e os valores foram preservados sem retoques; não se trata de um release 6.0 comprovado.
 
 | Estado | Comportamento visual |
 |---|---|
@@ -1262,16 +1286,25 @@ As médias são independentes por métrica, não alimentam a IA e não substitue
 
 Fontes: [OximetryHudPresenter.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Shared/UI/OximetryHudPresenter.cs) e [consolidação Unity — Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
 
-#### Substituição posterior dos wireframes por capturas reais
+#### Avisos técnicos de contato
+
+![Aviso amarelo Reposicione o dedo durante a execução](capturas/unity/aviso-reposicionamento.webp)
+
+*Figura — Orientação técnica de reposicionamento: cobrir corretamente a área óptica do sensor.*
+
+O aviso evidencia feedback visual para o ajuste físico do sensor, não diagnóstico de dessaturação nem confirmação de pausa terapêutica obrigatória.
+
+#### Complementação das evidências visuais
 
 | Evidência visual a coletar | Quantidade sugerida | Substituição |
 |---|---:|---|
 | Resultados — fluxo, BPM, SpO₂ DEMO e RED/IR | 4 | Wireframe de Resultados |
 | Comparativos — evolução fisiológica e pico expiratório | 2 | Wireframe de Comparativos |
-| Unity — HUD ativo | 1 | Wireframe HUD |
-| Unity — HUD sem contato ou qualidade insuficiente | 1 | Wireframe HUD |
+| Unity — HUD ativo, G1 reprovado, aguardando estimativas e sem contato | 4 | Publicadas nesta seção |
+| Unity — orientação de reposicionamento | 1 | Publicada nesta seção |
+| Unity — alerta do sensor, confirmação de contato e tela inicial | 3 | Lote seguinte |
 
-As capturas devem ser obtidas com paciente de teste ou dados anonimizados, sem tokens, identificadores pessoais ou informações clínicas identificáveis. As imagens provisórias devem permanecer rotuladas até a substituição; não são evidências de execução.
+As capturas devem ser obtidas com paciente de teste ou dados anonimizados, sem tokens, identificadores pessoais ou informações clínicas identificáveis. Os wireframes web ainda são provisórios; o wireframe HUD permanece como referência conceitual no Apêndice A.
 
 ---
 
@@ -3223,7 +3256,7 @@ Referências [1]–[17] preservam a numeração histórica. O inventário biblio
 - [Mockups e interfaces — capítulo 4](#4-mockups-e-experiência-do-usuário-ux).
 - Wireframes provisórios: [Resultados](wireframes/resultados-conceitual.svg), [Comparativos](wireframes/comparativos-conceitual.svg) e [HUD Unity](wireframes/hud-unity-conceitual.svg).
 
-As capturas reais serão adicionadas quando disponibilizadas pelo responsável. Até lá, os SVG permanecem identificados como conceituais, não evidências de execução. Usar dados de teste ou anonimizados e identificar contexto, montagem e versão quando pertinentes.
+As capturas reais do HUD e do aviso de reposicionamento estão publicadas na seção 4.2.4. Os SVG permanecem identificados como conceituais, não evidências de execução; as demais capturas serão incorporadas nos próximos lotes. Usar dados de teste ou anonimizados e identificar contexto, montagem e versão quando pertinentes.
 
 ## Apêndice B — Hardware e prototipação
 
