@@ -14,6 +14,7 @@
 | [Contribuições e escopo](docs/CONTRIBUICOES.md) | O que já existia, o que foi melhorado, status |
 | [Execução e demonstração](docs/EXECUCAO.md) | Acesso público à aplicação e roteiro verificável |
 | [Evidências de engenharia](docs/EVIDENCIAS.md) | Testes, PRs, Actions e demonstrações |
+| [Evidências audiovisuais](docs/evidencias/videos/README.md) | Catálogo de demonstrações do PITACO 3.0 e I Blue It; MP4 pendentes de publicação |
 | [Limitações e riscos](docs/LIMITACOES.md) | Restrições de hardware, SQI e segurança |
 | [Conformidade IoT](docs/CONFORMIDADE_IOT.md) | Requisitos do Playbook e lacunas |
 | [RFC original preservada](docs/rfc/RFC_v1.5_original.md) | Proposta acadêmica e histórico, não atualizados nesta etapa |
