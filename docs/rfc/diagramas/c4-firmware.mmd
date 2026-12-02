@@ -1,0 +1,33 @@
+graph TB
+    O["Sensor MAX3010x — I2C"]
+    R["MPX5010DP — entrada analógica"]
+    subgraph group_F ["Container firmware ESP32-C3"]
+        M["Orquestrador — frimeware2.4.ino"]
+        D["Driver SparkFun local — FIFO64"]
+        P["Aquisição PPG — pitaco_ppg_sensor.ino"]
+        A["Aquisição respiratória — pitaco_respiration.ino"]
+        C["Contato / SQI — pitaco_ppg_contact_sqi.ino"]
+        B["BPM auxiliar — pitaco_ppg_bpm.ino"]
+        G["Gate 01 — gate_01_integrity.ino"]
+        J["Serialização — pitaco_ppg_json.ino"]
+        K["Comandos — pitaco_commands.ino"]
+        T["Transporte USB / BLE / OTA — pitaco_ble_ota.ino"]
+        M --> P
+        M --> A
+        M --> K
+        D --> P
+        P --> C
+        P --> B
+        P --> G
+        C --> J
+        B --> J
+        G --> J
+        P --> J
+        A --> J
+        J --> T
+        K --> T
+    end
+    O --> D
+    R --> A
+    T -->|USB JSONL| U["Unity"]
+    T -. USB ou BLE .-> X["Diagnóstico auxiliar"]

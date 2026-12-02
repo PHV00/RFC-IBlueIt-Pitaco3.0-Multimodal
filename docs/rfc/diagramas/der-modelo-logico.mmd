@@ -1,0 +1,39 @@
+erDiagram
+    PACIENT ||--o{ PLAY_SESSION : pacientId_lógico
+    PACIENT ||--o{ CALIBRATION_OVERVIEW : pacientId_lógico
+    PACIENT ||--o{ GAME_PARAMETER : pacientId_lógico
+    PACIENT ||--o{ PLATAFORM_OVERVIEW : pacientId_lógico
+    PACIENT ||--o{ MINIGAME_OVERVIEW : pacientId_lógico
+    PACIENT o|--o{ USER_ACCOUNT : pacientId_opcional
+    PLATAFORM_OVERVIEW }o--o| FLOW_DATA_DEVICE : flowDataDevicesId
+    MINIGAME_OVERVIEW ||--o{ ROUND_EMBEDDED : incorpora_rodadas
+    ROUND_EMBEDDED }o--o| FLOW_DATA_DEVICE : flowDataDevicesId
+    FLOW_DATA_DEVICE ||--o{ DEVICE_EMBEDDED : incorpora_dispositivos
+    DEVICE_EMBEDDED ||--o{ FLOW_SAMPLE : incorpora
+    DEVICE_EMBEDDED ||--o{ BPM_SAMPLE : incorpora
+    DEVICE_EMBEDDED ||--o{ SPO2_SAMPLE : incorpora
+    DEVICE_EMBEDDED ||--o{ PPG_SAMPLE : incorpora
+    PACIENT {
+        ObjectId id PK "campo _id"
+        string gameToken "campo _gameToken"
+    }
+    PLAY_SESSION {
+        string pacientId
+        number sessionNumber
+    }
+    PLATAFORM_OVERVIEW {
+        ObjectId id PK "campo _id"
+        string pacientId
+        string gameToken "campo _gameToken"
+        string clientRunId
+        ObjectId flowDataDevicesId
+    }
+    FLOW_DATA_DEVICE {
+        ObjectId id PK "campo _id"
+        string gameToken "campo _gameToken"
+    }
+    DEVICE_EMBEDDED {
+        string deviceName
+        number schemaVersion
+        number rawSamplesOmitted
+    }

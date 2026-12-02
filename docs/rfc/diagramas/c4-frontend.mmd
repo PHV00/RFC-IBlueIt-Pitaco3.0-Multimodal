@@ -1,0 +1,27 @@
+graph TD
+    T["Profissional da saúde"]
+    subgraph group_W ["Container Health InfoCharts"]
+        R["Página Resultados"]
+        C["Página Comparativos"]
+        P["Pitaco3ResultsPanel"]
+        Q["Pitaco3ComparativePanel"]
+        A["services/api/pitaco3.js — Axios"]
+        D["services/pitaco3Data.js — adaptadores"]
+        F["services/pitaco3References.js"]
+        S["SignalChart"]
+        L["SharedLineChart — Recharts"]
+        R --> P
+        C --> Q
+        P --> A
+        Q --> A
+        P --> D
+        Q --> D
+        P --> S
+        Q --> L
+        S --> L
+        F --> S
+        F --> L
+    end
+    T --> R
+    T --> C
+    A -->|HTTPS / JSON| API["Azure Functions"]

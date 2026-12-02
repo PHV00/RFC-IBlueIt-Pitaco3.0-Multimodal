@@ -1,0 +1,34 @@
+graph TD
+    F["PITACO — telemetria USB"]
+    subgraph group_U ["Container I Blue It / Unity"]
+        M["PitacoConnectionManager"]
+        S["SerialControllerPitaco24 — parser e filas"]
+        C["PpgProcessingCoordinator — contato, G1, tempo e janela"]
+        E["Estimadores BPM IR e SpO₂ DEMO RED/IR"]
+        H["OximetryHudPresenter — apresentação"]
+        B["OximetryDataBridge — origem e elegibilidade"]
+        X["MixerManager / regras e recompensas experimentais"]
+        I["DeepDDAAgent — inferência ONNX legada"]
+        G["Controle respiratório / jogo e desempenho"]
+        R["Gravação de execução e quatro séries — PR 14"]
+        D["DataManager / integração HTTP — PR 14"]
+        M --> S
+        S --> C
+        S --> G
+        C --> E
+        E --> C
+        C --> H
+        C --> B
+        B --> X
+        G --> I
+        X -. Integração indireta .-> I
+        I -->|Ações legadas| G
+        X -. Regras experimentais .-> G
+        S --> R
+        C --> R
+        G --> R
+        R --> D
+    end
+    F --> S
+    D -->|HTTPS / JSON| A["API Azure"]
+    R --> L[("JSON local")]

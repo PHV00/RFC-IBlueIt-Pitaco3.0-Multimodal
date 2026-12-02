@@ -1,0 +1,19 @@
+graph TD
+    A["Titular ou representante solicita remoção ao responsável institucional"]
+    B["Verificar identidade, legitimidade e autorização"]
+    C["Avaliar finalidade, base legal e hipóteses de conservação"]
+    D["Localizar execução, referências, séries e cópias da extensão"]
+    E["Executar eliminação ou anonimização aplicável, com integridade referencial"]
+    F["Invalidar cópias e pendências conforme política aplicável"]
+    G{"Resultado verificado?"}
+    H["Registrar resultado e comunicar ao titular"]
+    I["Registrar falha, corrigir e verificar novamente"]
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G -->|Sim| H
+    G -->|Não| I
+    I --> D

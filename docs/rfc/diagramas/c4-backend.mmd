@@ -1,0 +1,24 @@
+graph TD
+    U["Unity — POST"]
+    W["Health InfoCharts — GET"]
+    subgraph group_A ["Container Azure Functions"]
+        S["SendPlataformOverview — escrita"]
+        Q["GetPacientPlataformOverview / GetFlowDataDevice - GetPacientPlataformPhysiologySummary — leitura"]
+        V["Utilitários de autenticação / GameToken e validações"]
+        C["Pitaco3Contract — contrato e identidade"]
+        R["Pitaco3Read — filtros e resumos"]
+        P["PlataformOverview — schema Mongoose"]
+        F["FlowDataDevice — schema Mongoose"]
+        S --> V
+        Q --> V
+        S --> C
+        Q --> R
+        S --> P
+        S --> F
+        Q --> P
+        Q --> F
+    end
+    U --> S
+    W --> Q
+    P --> D[("MongoDB Atlas")]
+    F --> D

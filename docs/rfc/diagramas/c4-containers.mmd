@@ -1,0 +1,21 @@
+graph TB
+    P["Paciente"]
+    T["Profissional da saúde"]
+    subgraph group_SYS ["Sistema I Blue It"]
+        F["PITACO 3.0 — firmware - ESP32-C3 / Arduino C/C++ - Pressão, PPG, contato e G1"]
+        U["I Blue It — aplicativo local / Unity C-Sharp - Controle, estimadores, HUD, Mixer e DeepDDA"]
+        L[("Registro local de execução - JSON — PR 14")]
+        A["API — Azure Functions / Node.js - Endpoints HTTP, validação e acesso aos dados"]
+        D[("MongoDB Atlas - Documentos fisiológicos e legados")]
+        W["Health InfoCharts — aplicação web - React / MUI / Recharts"]
+        F -->|USB serial direto / JSONL| U
+        U -->|JSON local — PR 14| L
+        U -->|HTTPS / JSON POST — novas séries na PR 14| A
+        A -->|Driver MongoDB via Mongoose| D
+        W -->|HTTPS / JSON GET| A
+    end
+    P -->|Exercício e contato óptico| F
+    U -->|Feedback| P
+    T -->|Configuração e supervisão| U
+    T -->|Consulta em navegador| W
+    F -. USB ou BLE auxiliar .-> X["Utilitário Python independente - Bancada, monitoramento e diagnóstico"]

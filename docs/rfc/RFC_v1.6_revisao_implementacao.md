@@ -1493,16 +1493,9 @@ Os diagramas originais, inclusive os modelos de dados planejados, permanecem na 
 O sistema biomédico I Blue It com a melhoria proposta é representado como uma caixa preta. Os dispositivos, jogo, serviços e dashboard integram a mesma fronteira conceitual. Os atores permanecem os mesmos: paciente que realiza exercícios respiratórios e recebe feedback, e profissional da saúde que configura, supervisiona e consulta resultados. Serviços de hospedagem utilizados pelo sistema são detalhados no nível 2; não se presume nova integração externa com prontuário ou identidade.
 
 
-```mermaid
-graph LR
-    P["Paciente — pessoa"]
-    T["Profissional da saúde — pessoa"]
-    S["I Blue It — sistema biomédico - Exergame respiratório com extensão de oximetria PITACO 3.0"]
-    P -->|Realiza exercício e fornece sinais| S
-    S -->|Feedback do jogo e estado técnico| P
-    T -->|Configura, supervisiona e consulta| S
-    S -->|Apresenta resultados e histórico| T
-```
+![C4 — Contexto](diagramas/c4-contexto.svg)
+
+[Ver imagem em tamanho original](diagramas/c4-contexto.svg) · [Fonte Mermaid editável](diagramas/c4-contexto.mmd)
 
 O valor entregue é a disponibilização de dados respiratórios e ópticos para acompanhamento e pesquisa, não diagnóstico automatizado. A finalidade de apoio à segurança fisiológica permanece condicionada a validação.
 
@@ -1511,29 +1504,9 @@ O valor entregue é a disponibilização de dados respiratórios e ópticos para
 Neste nível decompõe-se o sistema em unidades de execução e armazenamento. As aplicações estão distribuídas em quatro repositórios de implementação; o repositório central reúne documentação e artefatos de pesquisa. A Unity executa localmente e atua como **gateway de aplicação IoT**, estabelecendo conexão direta com o dispositivo e comunicação pela internet com a API. Não há exigência de acesso direto do ESP32 à internet.
 
 
-```mermaid
-graph TB
-    P["Paciente"]
-    T["Profissional da saúde"]
-    subgraph group_SYS ["Sistema I Blue It"]
-        F["PITACO 3.0 — firmware - ESP32-C3 / Arduino C/C++ - Pressão, PPG, contato e G1"]
-        U["I Blue It — aplicativo local / Unity C-Sharp - Controle, estimadores, HUD, Mixer e DeepDDA"]
-        L[("Registro local de execução - JSON — PR 14")]
-        A["API — Azure Functions / Node.js - Endpoints HTTP, validação e acesso aos dados"]
-        D[("MongoDB Atlas - Documentos fisiológicos e legados")]
-        W["Health InfoCharts — aplicação web - React / MUI / Recharts"]
-        F -->|USB serial direto / JSONL| U
-        U -->|JSON local — PR 14| L
-        U -->|HTTPS / JSON POST — novas séries na PR 14| A
-        A -->|Driver MongoDB via Mongoose| D
-        W -->|HTTPS / JSON GET| A
-    end
-    P -->|Exercício e contato óptico| F
-    U -->|Feedback| P
-    T -->|Configuração e supervisão| U
-    T -->|Consulta em navegador| W
-    F -. USB ou BLE auxiliar .-> X["Utilitário Python independente - Bancada, monitoramento e diagnóstico"]
-```
+![C4 — Containers](diagramas/c4-containers.svg)
+
+[Ver imagem em tamanho original](diagramas/c4-containers.svg) · [Fonte Mermaid editável](diagramas/c4-containers.mmd)
 
 | Container | Responsabilidade | Tecnologia / limite |
 |---|---|---|
@@ -1553,41 +1526,9 @@ O detalhamento original do sensor é preservado em finalidade e ampliado para re
 #### C4-C01 — Firmware PITACO
 
 
-```mermaid
-graph TB
-    O["Sensor MAX3010x — I2C"]
-    R["MPX5010DP — entrada analógica"]
-    subgraph group_F ["Container firmware ESP32-C3"]
-        M["Orquestrador — frimeware2.4.ino"]
-        D["Driver SparkFun local — FIFO64"]
-        P["Aquisição PPG — pitaco_ppg_sensor.ino"]
-        A["Aquisição respiratória — pitaco_respiration.ino"]
-        C["Contato / SQI — pitaco_ppg_contact_sqi.ino"]
-        B["BPM auxiliar — pitaco_ppg_bpm.ino"]
-        G["Gate 01 — gate_01_integrity.ino"]
-        J["Serialização — pitaco_ppg_json.ino"]
-        K["Comandos — pitaco_commands.ino"]
-        T["Transporte USB / BLE / OTA — pitaco_ble_ota.ino"]
-        M --> P
-        M --> A
-        M --> K
-        D --> P
-        P --> C
-        P --> B
-        P --> G
-        C --> J
-        B --> J
-        G --> J
-        P --> J
-        A --> J
-        J --> T
-        K --> T
-    end
-    O --> D
-    R --> A
-    T -->|USB JSONL| U["Unity"]
-    T -. USB ou BLE .-> X["Diagnóstico auxiliar"]
-```
+![C4 — Firmware](diagramas/c4-firmware.svg)
+
+[Ver imagem em tamanho original](diagramas/c4-firmware.svg) · [Fonte Mermaid editável](diagramas/c4-firmware.mmd)
 
 | Componente | Responsabilidade / localização |
 |---|---|
@@ -1608,42 +1549,9 @@ Fonte: [arquitetura do firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/
 #### C4-C02 — Aplicação Unity
 
 
-```mermaid
-graph TD
-    F["PITACO — telemetria USB"]
-    subgraph group_U ["Container I Blue It / Unity"]
-        M["PitacoConnectionManager"]
-        S["SerialControllerPitaco24 — parser e filas"]
-        C["PpgProcessingCoordinator — contato, G1, tempo e janela"]
-        E["Estimadores BPM IR e SpO₂ DEMO RED/IR"]
-        H["OximetryHudPresenter — apresentação"]
-        B["OximetryDataBridge — origem e elegibilidade"]
-        X["MixerManager / regras e recompensas experimentais"]
-        I["DeepDDAAgent — inferência ONNX legada"]
-        G["Controle respiratório / jogo e desempenho"]
-        R["Gravação de execução e quatro séries — PR 14"]
-        D["DataManager / integração HTTP — PR 14"]
-        M --> S
-        S --> C
-        S --> G
-        C --> E
-        E --> C
-        C --> H
-        C --> B
-        B --> X
-        G --> I
-        X -. Integração indireta .-> I
-        I -->|Ações legadas| G
-        X -. Regras experimentais .-> G
-        S --> R
-        C --> R
-        G --> R
-        R --> D
-    end
-    F --> S
-    D -->|HTTPS / JSON| A["API Azure"]
-    R --> L[("JSON local")]
-```
+![C4 — Unity](diagramas/c4-unity.svg)
+
+[Ver imagem em tamanho original](diagramas/c4-unity.svg) · [Fonte Mermaid editável](diagramas/c4-unity.mmd)
 
 | Componente | Responsabilidade |
 |---|---|
@@ -1660,32 +1568,9 @@ O jogo não depende de um serviço Python para interpretar os sinais. O coordena
 #### C4-C03 — Backend
 
 
-```mermaid
-graph TD
-    U["Unity — POST"]
-    W["Health InfoCharts — GET"]
-    subgraph group_A ["Container Azure Functions"]
-        S["SendPlataformOverview — escrita"]
-        Q["GetPacientPlataformOverview / GetFlowDataDevice - GetPacientPlataformPhysiologySummary — leitura"]
-        V["Utilitários de autenticação / GameToken e validações"]
-        C["Pitaco3Contract — contrato e identidade"]
-        R["Pitaco3Read — filtros e resumos"]
-        P["PlataformOverview — schema Mongoose"]
-        F["FlowDataDevice — schema Mongoose"]
-        S --> V
-        Q --> V
-        S --> C
-        Q --> R
-        S --> P
-        S --> F
-        Q --> P
-        Q --> F
-    end
-    U --> S
-    W --> Q
-    P --> D[("MongoDB Atlas")]
-    F --> D
-```
+![C4 — Backend](diagramas/c4-backend.svg)
+
+[Ver imagem em tamanho original](diagramas/c4-backend.svg) · [Fonte Mermaid editável](diagramas/c4-backend.mmd)
 
 O padrão preservado é Function-per-Endpoint, com funções HTTP e módulos compartilhados. Não implica microsserviços independentes. O contrato puro valida séries sem depender de MongoDB; a função de escrita calcula resumo respiratório, verifica identidade, grava documentos e tenta limpeza compensatória em falha. Não se afirma transação multi-documento. Os endpoints de leitura aplicam escopo por token e produzem resumos técnicos. O índice parcial único por token/run está declarado no schema; sua existência no Atlas precisa de verificação.
 
@@ -1694,35 +1579,9 @@ Fonte: [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side
 #### C4-C04 — Frontend
 
 
-```mermaid
-graph TD
-    T["Profissional da saúde"]
-    subgraph group_W ["Container Health InfoCharts"]
-        R["Página Resultados"]
-        C["Página Comparativos"]
-        P["Pitaco3ResultsPanel"]
-        Q["Pitaco3ComparativePanel"]
-        A["services/api/pitaco3.js — Axios"]
-        D["services/pitaco3Data.js — adaptadores"]
-        F["services/pitaco3References.js"]
-        S["SignalChart"]
-        L["SharedLineChart — Recharts"]
-        R --> P
-        C --> Q
-        P --> A
-        Q --> A
-        P --> D
-        Q --> D
-        P --> S
-        Q --> L
-        S --> L
-        F --> S
-        F --> L
-    end
-    T --> R
-    T --> C
-    A -->|HTTPS / JSON| API["Azure Functions"]
-```
+![C4 — Frontend](diagramas/c4-frontend.svg)
+
+[Ver imagem em tamanho original](diagramas/c4-frontend.svg) · [Fonte Mermaid editável](diagramas/c4-frontend.mmd)
 
 Os painéis PITACO 3.0 reutilizam os seletores existentes e as rotas de Plataforma. Os adaptadores constroem séries e comparativos a partir de dados reais, preservando nulos, filtros e metadados; a camada gráfica compartilhada trata responsividade, referências educativas e redução da densidade visual. Resultados e Comparativos são as telas afetadas; Informações gerais permanece legada. A figura não representa cada componente visual do site.
 
@@ -1799,47 +1658,9 @@ O banco é NoSQL MongoDB. A proposta original contemplava reorganização genér
 ### 5.2.1 Modelo lógico e legado preservado
 
 
-```mermaid
-erDiagram
-    PACIENT ||--o{ PLAY_SESSION : pacientId_lógico
-    PACIENT ||--o{ CALIBRATION_OVERVIEW : pacientId_lógico
-    PACIENT ||--o{ GAME_PARAMETER : pacientId_lógico
-    PACIENT ||--o{ PLATAFORM_OVERVIEW : pacientId_lógico
-    PACIENT ||--o{ MINIGAME_OVERVIEW : pacientId_lógico
-    PACIENT o|--o{ USER_ACCOUNT : pacientId_opcional
-    PLATAFORM_OVERVIEW }o--o| FLOW_DATA_DEVICE : flowDataDevicesId
-    MINIGAME_OVERVIEW ||--o{ ROUND_EMBEDDED : incorpora_rodadas
-    ROUND_EMBEDDED }o--o| FLOW_DATA_DEVICE : flowDataDevicesId
-    FLOW_DATA_DEVICE ||--o{ DEVICE_EMBEDDED : incorpora_dispositivos
-    DEVICE_EMBEDDED ||--o{ FLOW_SAMPLE : incorpora
-    DEVICE_EMBEDDED ||--o{ BPM_SAMPLE : incorpora
-    DEVICE_EMBEDDED ||--o{ SPO2_SAMPLE : incorpora
-    DEVICE_EMBEDDED ||--o{ PPG_SAMPLE : incorpora
-    PACIENT {
-        ObjectId id PK "campo _id"
-        string gameToken "campo _gameToken"
-    }
-    PLAY_SESSION {
-        string pacientId
-        number sessionNumber
-    }
-    PLATAFORM_OVERVIEW {
-        ObjectId id PK "campo _id"
-        string pacientId
-        string gameToken "campo _gameToken"
-        string clientRunId
-        ObjectId flowDataDevicesId
-    }
-    FLOW_DATA_DEVICE {
-        ObjectId id PK "campo _id"
-        string gameToken "campo _gameToken"
-    }
-    DEVICE_EMBEDDED {
-        string deviceName
-        number schemaVersion
-        number rawSamplesOmitted
-    }
-```
+![DER — Modelo lógico](diagramas/der-modelo-logico.svg)
+
+[Ver imagem em tamanho original](diagramas/der-modelo-logico.svg) · [Fonte Mermaid editável](diagramas/der-modelo-logico.mmd)
 
 O DER é uma abstração lógica, não um schema relacional executado: as associações por `pacientId` usam string e as referências a FlowDataDevice usam ObjectId; MongoDB não impõe chaves estrangeiras como em banco relacional. As cardinalidades expressam estrutura pretendida/possível conforme campos do schema, não restrições de integridade referencial garantidas. Não há associação direta por `playSessionId` nos resultados observados. Os documentos incorporados não são coleções independentes.
 
@@ -1866,31 +1687,9 @@ As alterações não eliminam os requisitos pendentes. Os objetivos e os esquema
 ### 5.2.3 Modelo documental implementado
 
 
-```mermaid
-graph TD
-    P["pacients — perfil e capacidades"]
-    U["useraccounts — conta e gameToken"]
-    C["calibrationoverviews — calibração"]
-    G["gameparameters — parâmetros"]
-    S["playsessions — contador de sessões"]
-    O["plataformoverviews — execução, clientRunId, pacientId, flowDataDevicesId"]
-    M["minigameoverviews — flowDataRounds"]
-    F["flowdatadevices — documento com _gameToken"]
-    D["flowDataDevices (array) — Pitaco 3.0 / schemaVersion 1"]
-    P -->|pacientId lógico| C
-    P -->|pacientId lógico| G
-    P -->|pacientId lógico| S
-    P -->|pacientId lógico| O
-    P -->|pacientId lógico| M
-    U -. Escopo de conta / paciente opcional .-> P
-    O -->|ObjectId flowDataDevicesId| F
-    M -->|ObjectId por rodada| F
-    F --> D
-    D --> A["flowData (array) — fluxo e timestamp"]
-    D --> B["bpmData (array) — estimativas e qualidade"]
-    D --> E["spo2Data (array) — DEMO e qualidade"]
-    D --> R["ppgRawData (array) — RED / IR e metadados"]
-```
+![Modelo documental](diagramas/modelo-documental.svg)
+
+[Ver imagem em tamanho original](diagramas/modelo-documental.svg) · [Fonte Mermaid editável](diagramas/modelo-documental.mmd)
 
 O recorte relevante contém oito modelos/coleções correspondentes aos schemas consultados, não um inventário exaustivo de toda a base Atlas. As denominações camelCase usadas neste RFC são nomes lógicos históricos; Mongoose utiliza nomes de coleção pluralizados em minúsculas por padrão, como `plataformoverviews` e `flowdatadevices`.
 
@@ -2965,31 +2764,9 @@ O cadastro, contas, parâmetros legados, calibração e demais registros existen
 ### 6.1.2 Ciclo de vida dos dados
 
 
-```mermaid
-graph TD
-    F["PITACO — pressão, RED/IR, contato e G1"]
-    U["Unity — processamento e HUD"]
-    L[("JSON local / pendências — PR 14")]
-    A["Azure Functions — validação e escrita"]
-    D[("MongoDB Atlas — overview e quatro séries")]
-    Q["API de consulta e resumos"]
-    W["Health InfoCharts — gráficos e cache"]
-    T["Usuário autorizado"]
-    X["Logs técnicos"]
-    B["Backups / exportações quando existentes — política a verificar"]
-    F -->|USB / JSONL| U
-    U -->|Registro local na PR 14| L
-    U -->|HTTPS / JSON — PR 14| A
-    A -->|Persistência| D
-    Q -->|Consulta por escopo| D
-    Q -->|HTTPS / JSON| W
-    T -->|Consulta| W
-    F -.-> X
-    U -.-> X
-    A -.-> X
-    D -.-> B
-    W -.-> B
-```
+![Ciclo de vida dos dados](diagramas/ciclo-vida-dados.svg)
+
+[Ver imagem em tamanho original](diagramas/ciclo-vida-dados.svg) · [Fonte Mermaid editável](diagramas/ciclo-vida-dados.mmd)
 
 A consulta web passa pela API; o profissional não acessa o banco diretamente. A figura identifica possíveis cópias relevantes, sem afirmar que backups ou exportação integral das novas séries tenham sido configurados ou demonstrados. O fluxo local encontra-se na PR #14, aberta e em rascunho na data de revisão.
 
@@ -3012,27 +2789,9 @@ A rotina legada de remoção do paciente contempla a exclusão de resultados, ma
 **Processo previsto para solicitar remoção:** o titular ou representante legal deverá encaminhar a solicitação pelo canal institucional designado pelo controlador do tratamento. A identidade, legitimidade, base legal e eventuais hipóteses de conservação devem ser avaliadas antes da execução. O canal específico, responsáveis e procedimento de atendimento ainda precisam ser formalizados pelos responsáveis pelo ecossistema; não se afirma a existência de uma interface de solicitação na melhoria.
 
 
-```mermaid
-graph TD
-    A["Titular ou representante solicita remoção ao responsável institucional"]
-    B["Verificar identidade, legitimidade e autorização"]
-    C["Avaliar finalidade, base legal e hipóteses de conservação"]
-    D["Localizar execução, referências, séries e cópias da extensão"]
-    E["Executar eliminação ou anonimização aplicável, com integridade referencial"]
-    F["Invalidar cópias e pendências conforme política aplicável"]
-    G{"Resultado verificado?"}
-    H["Registrar resultado e comunicar ao titular"]
-    I["Registrar falha, corrigir e verificar novamente"]
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G -->|Sim| H
-    G -->|Não| I
-    I --> D
-```
+![Solicitação e eliminação de registros](diagramas/eliminacao-registros.svg)
+
+[Ver imagem em tamanho original](diagramas/eliminacao-registros.svg) · [Fonte Mermaid editável](diagramas/eliminacao-registros.mmd)
 
 O diagrama é um processo **proposto**, não comprovação de implementação. A execução técnica deve ser autorizada, concluída e verificada antes de confirmar o atendimento. Em caso de retenção legalmente justificada, informar a condição aplicável ao titular. A remoção de dados da extensão não implica apagar indiscriminadamente outros dados legados que possuam finalidade ou obrigação de conservação distinta. As garantias dependem de coordenação com os responsáveis pelo I Blue It.
 
@@ -3160,22 +2919,9 @@ A numeração M1–M11 pertence à proposta acadêmica. A numeração 0–4 abai
 
 ### Linha do tempo da consolidação
 
-```mermaid
-graph TD
-    M0["09/11/2026 — Marco 0: USB e telemetria Unity"]
-    M1["13/11/2026 — Marco 1.5: PPG, G1 e HUD"]
-    M23["22/11/2026 — Marcos 2 e 3: Mixer, firmware e processamento"]
-    M4["23/11/2026 — Marco 4: API, web e ensaio de persistência - PR Unity 14 aberta em UTC"]
-    P["30/11/2026 — Prazo oficial de Portfólio"]
-    R["01/12/2026 — PR de revisão documental da RFC"]
-    E["02/12/2026 — Registro do encerramento do desenvolvimento"]
-    M0 --> M1
-    M1 --> M23
-    M23 --> M4
-    M4 --> P
-    P --> R
-    R --> E
-```
+![Linha do tempo da consolidação](diagramas/linha-tempo.svg)
+
+[Ver imagem em tamanho original](diagramas/linha-tempo.svg) · [Fonte Mermaid editável](diagramas/linha-tempo.mmd)
 
 A linha do tempo representa eventos documentados, não um novo cronograma. O registro de encerramento em 02/12 corresponde à informação prestada pelo responsável nesta revisão, não necessariamente à data do último commit funcional.
 
