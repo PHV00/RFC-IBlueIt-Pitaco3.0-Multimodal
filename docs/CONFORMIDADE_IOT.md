@@ -52,10 +52,10 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 
 O desenvolvimento da melhoria foi declarado encerrado pelo responsável. Os itens abaixo são comprovações e complementações documentais, não novo cronograma de desenvolvimento.
 
-1. RFC v1.6: dez capítulos revisados na candidata PR #31; 19 capturas selecionadas e autorizadas, inclusão dos binários e revisão humana ainda pendentes.
+1. RFC v1.6: dez capítulos revisados na candidata PR #31; 19 capturas selecionadas, autorizadas e incorporadas; conferência visual e revisão humana ainda pendentes.
 2. Análise estática: checks bem-sucedidos do firmware, backend e frontend confirmados em 02/12 e vinculados na matriz. Respeitar o escopo dos analisadores; análise equivalente da Unity e cobertura integral de segurança não comprovadas.
 3. Observabilidade: documentar exemplos reais por camada e a correlação efetivamente disponível, sem repetir o relatório de teste.
-4. Demonstração: anexar capturas anonimizadas e identificar a variante física apresentada; não presumir estabilidade contínua da hospedagem ou aceite institucional.
+4. Demonstração: capturas autorizadas e fotografias da montagem incorporadas à RFC; identificar a variante física e o binário do ensaio quando pertinente; não presumir estabilidade contínua da hospedagem ou aceite institucional.
 
 A visibilidade pública dos cinco repositórios atuais foi confirmada; o aceite formal da documentação como Wiki equivalente e a aprovação acadêmica não foram verificados. Não se declara conformidade integral ou validação clínica.
 

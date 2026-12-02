@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 10 foram revisados documentalmente à luz dos Marcos 03 e 04 e do modelo do Playbook. O desenvolvimento da melhoria está encerrado, conforme informação do responsável. A candidata aguarda complementação de evidências visuais, conferência final de renderização e revisão humana; não há novo cronograma de implementação. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 10 foram revisados documentalmente à luz dos Marcos 03 e 04 e do modelo do Playbook. O desenvolvimento da melhoria está encerrado, conforme informação do responsável. As 19 evidências visuais selecionadas e autorizadas foram incorporadas; a candidata aguarda conferência final de renderização e revisão humana; não há novo cronograma de implementação. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -1058,7 +1058,7 @@ A vinculação identifica o comportamento a que cada requisito se aplica; não c
 
 # 4. Mockups e Experiência do Usuário (UX)
 
-Este capítulo preserva a concepção visual da proposta original e identifica o atendimento dos mockups após a implementação da melhoria. Os fluxos de navegação foram atualizados conforme os Marcos 03 e 04; os mockups históricos permanecem como registro de planejamento, não como comprovação da entrega. As interfaces efetivamente desenvolvidas são descritas em 4.2.3 e 4.2.4. O HUD é apresentado por capturas reais fornecidas e autorizadas pelo responsável; os wireframes web ainda são provisórios. Os três wireframes conceituais permanecem como referência histórica no Apêndice A. Não se assume que o protótipo tenha eficácia clínica validada.
+Este capítulo preserva a concepção visual da proposta original e identifica o atendimento dos mockups após a implementação da melhoria. Os fluxos de navegação foram atualizados conforme os Marcos 03 e 04; os mockups históricos permanecem como registro de planejamento, não como comprovação da entrega. As interfaces efetivamente desenvolvidas são descritas em 4.2.3 e 4.2.4. O HUD e as interfaces web são apresentados por capturas reais fornecidas e autorizadas pelo responsável. Os três wireframes conceituais permanecem como referência histórica no Apêndice A. Não se assume que o protótipo tenha eficácia clínica validada.
 
 ---
 
@@ -1204,11 +1204,25 @@ A política original prevê acesso aos dados de pacientes autorizados pelo profi
 
 ### 4.2.3 — Interfaces implementadas: Resultados e Comparativos
 
-As duas telas preservam o site React/MUI e o padrão de visualização Recharts. Os wireframes a seguir são **representações conceituais provisórias** da organização e dos controles localizados no código. Não são capturas autenticadas, nem incluem dados reais de pacientes. O formato, dimensões, posicionamento e estilo são aproximações editoriais e devem ser substituídos por evidências reais quando disponíveis.
+As duas telas preservam o site React/MUI e o padrão de visualização Recharts. As capturas reais a seguir foram fornecidas e autorizadas pelo responsável para documentação. Os wireframes conceituais originais permanecem no Apêndice A como referência de planejamento. As capturas demonstram a interface e seus registros específicos, não validação clínica ou estabilidade contínua do serviço.
 
 #### Resultados — sinais da execução
 
-![Wireframe conceitual da página Resultados, com seleção de dispositivo, período, execução, sinais, qualidade e gráficos](wireframes/resultados-conceitual.svg)
+![Tela Resultados com seleção do PITACO 3.0, período, execução e sinais](capturas/web/resultados-controles.webp)
+
+*Figura — Controles da tela Resultados: dispositivo, período, execução, sinais, qualidade e referências. O indicador de carregamento está visível nesse registro; as capturas seguintes mostram os gráficos carregados.*
+
+![Gráfico de fluxo respiratório na tela Resultados](capturas/web/resultados-fluxo.webp)
+
+*Figura — Série temporal de fluxo respiratório da execução selecionada. Os rótulos decimais extensos do eixo vertical são uma limitação visual preservada na captura.*
+
+![Gráficos de frequência cardíaca e SpO₂ DEMO na tela Resultados](capturas/web/resultados-bpm-spo2.webp)
+
+*Figura — Séries de BPM e SpO₂ DEMO, com faixas educativas e lacuna visível na série de BPM. A estimativa de SpO₂ não é calibrada.*
+
+![Gráficos de SpO₂ DEMO e PPG RED e IR](capturas/web/resultados-ppg.webp)
+
+*Figura — Sinais PPG RED/IR; o painel informa 4.374 pontos recebidos e 739 pontos na visualização reduzida. A redução de densidade gráfica não comprova por si só a quantidade persistida no banco.*
 
 **Funcionalidade:** consultar o histórico de execuções do PITACO 3.0 para o paciente selecionado e visualizar as séries temporais de fluxo respiratório, frequência cardíaca, SpO₂ (DEMO) e PPG (RED/IR).
 
@@ -1220,7 +1234,13 @@ As duas telas preservam o site React/MUI e o padrão de visualização Recharts.
 
 #### Comparativos — evolução histórica por execução
 
-![Wireframe conceitual da página Comparativos, com filtros de fase e nível e três gráficos históricos](wireframes/comparativos-conceitual.svg)
+![Tela Comparativos com filtros de fase e nível e gráfico de pico expiratório](capturas/web/comparativos-pico-expiratorio.webp)
+
+*Figura — Comparação de duas execuções, uma medição resumida por execução, com controles de fase, nível e referências.*
+
+![Gráficos comparativos de frequência cardíaca média e SpO₂ média DEMO](capturas/web/comparativos-bpm-spo2.webp)
+
+*Figura — Comparativos de BPM médio e SpO₂ média DEMO para as duas execuções. As faixas são educativas e não constituem critérios clínicos individuais.*
 
 **Funcionalidade:** comparar execuções do paciente por fase e nível, apresentando pico expiratório, frequência cardíaca média e SpO₂ média (DEMO), com uma medição resumida por execução.
 
@@ -1308,17 +1328,17 @@ Fontes: [OximetryHudPresenter.cs](https://github.com/PHV00/PITACO3.0-iblueit-psy
 
 Os três avisos evidenciam feedback visual para ajuste físico e recuperação do contato do sensor, não diagnóstico de dessaturação nem confirmação de pausa terapêutica obrigatória.
 
-#### Complementação das evidências visuais
+#### Evidências visuais incorporadas
 
-| Evidência visual a coletar | Quantidade sugerida | Substituição |
+| Evidência visual | Quantidade | Localização |
 |---|---:|---|
-| Resultados — fluxo, BPM, SpO₂ DEMO e RED/IR | 4 | Wireframe de Resultados |
-| Comparativos — evolução fisiológica e pico expiratório | 2 | Wireframe de Comparativos |
-| Unity — HUD ativo, G1 reprovado, aguardando estimativas e sem contato | 4 | Publicadas nesta seção |
-| Unity — orientação de reposicionamento | 1 | Publicada nesta seção |
-| Unity — alerta do sensor, confirmação de contato e tela inicial | 3 | Publicadas em 4.1 e 4.2.4 |
+| Resultados — controles, fluxo, BPM, SpO₂ DEMO e RED/IR | 4 | 4.2.3 |
+| Comparativos — pico expiratório, BPM e SpO₂ DEMO | 2 | 4.2.3 |
+| Unity — HUD ativo, G1 reprovado, aguardando estimativas e sem contato | 4 | 4.2.4 |
+| Unity — orientação, alerta técnico e confirmação de contato | 3 | 4.2.4 |
+| Unity — tela inicial | 1 | 4.1 |
 
-As capturas devem ser obtidas com paciente de teste ou dados anonimizados, sem tokens, identificadores pessoais ou informações clínicas identificáveis. Os wireframes web ainda são provisórios; o wireframe HUD permanece como referência conceitual no Apêndice A.
+As 14 capturas de interface integram o conjunto de 19 evidências visuais autorizadas, incluindo hardware e diagnóstico (capítulo 5 e apêndices B e F). Os arquivos originais foram preservados sem retoques. As capturas não demonstram todos os estados de erro, resoluções, critérios de segurança ou eficácia clínica. Os três SVG conceituais continuam disponíveis no Apêndice A como registro histórico.
 
 ---
 
@@ -1364,7 +1384,7 @@ Em caso de ausência de registros, falhas de acesso ou estimativas indisponívei
 
 ### Sequência de telas legadas — referência histórica
 
-As oito imagens abaixo são mantidas como documentação da navegação original. As etapas de resumo geral, alteração de parâmetros e exportação não representam automaticamente funcionalidades novas do PITACO 3.0. Para as telas ampliadas, consultar os wireframes provisórios de 4.2.3.
+As oito imagens abaixo são mantidas como documentação da navegação original. As etapas de resumo geral, alteração de parâmetros e exportação não representam automaticamente funcionalidades novas do PITACO 3.0. Para as telas ampliadas, consultar as capturas reais de 4.2.3.
 
 <details>
 <summary><strong>O usuário acessa o sistema</strong></summary>
@@ -2682,7 +2702,7 @@ A recompensa representa avaliação da ação em relação ao objetivo do aprend
 
 #### HUD de monitoramento
 
-Recebe estado técnico e medidas do coordenador. Exibe conexão, contato, qualidade, BPM atual, O2 DEMO atual e médias móveis de até 60 s. Retenções marcadas visualmente são temporárias e não alimentam a IA. A nomenclatura histórica PITACO 2.4 permanece no texto atual do HUD; não implica alteração da denominação PITACO 3.0. Ver wireframe e estados no capítulo 4.
+Recebe estado técnico e medidas do coordenador. Exibe conexão, contato, qualidade, BPM atual, O2 DEMO atual e médias móveis de até 60 s. Retenções marcadas visualmente são temporárias e não alimentam a IA. A nomenclatura histórica PITACO 2.4 permanece no texto atual do HUD; não implica alteração da denominação PITACO 3.0. Ver capturas reais e estados no capítulo 4.
 
 #### Módulo de Snapshots de Parâmetros
 
@@ -3168,7 +3188,7 @@ Os indicadores e relatórios permanecem no capítulo 1 e nos documentos de evid�
 ### Encerramento e continuidade
 
 - **Desenvolvimento:** encerrado conforme declaração do responsável. Este capítulo não define nova etapa de implementação.
-- **Consolidação documental:** revisão da RFC, organização das evidências, substituição dos wireframes provisórios por capturas reais quando disponíveis e revisão humana do PR.
+- **Consolidação documental:** revisão da RFC, organização das evidências, substituição dos wireframes provisórios por capturas reais (concluída) e revisão humana do PR (pendente).
 - **Versionamento:** firmware, Unity Marco 03, backend e frontend possuem entregas consolidadas documentadas; PR Unity #14 permanece draft. Não se presume merge, release formal ou aceite institucional.
 - **Limitações da entrega e continuidade eventual da pesquisa:** calibração de SpO₂, avaliação ampliada do SQI, validação clínica de alertas/pausas, evolução e rastreabilidade do DeepDDA e condições de integração segura dos novos dados. São metas não atingidas ou condições de uso futuro, registradas nos capítulos 1–6 e em [Limitações](../LIMITACOES.md), não tarefas de um cronograma de desenvolvimento reaberto. Refatorações exclusivamente legadas permanecem fora do escopo.
 
@@ -3268,9 +3288,9 @@ Referências [1]–[17] preservam a numeração histórica. O inventário biblio
 
 - [Figma — protótipo original da melhoria](https://www.figma.com/design/38AvtwGYmDuDnZylhIduTf/Melhoria-Iblueit?m=auto&t=n2BUf4xlO5QlKDo9-1) [17].
 - [Mockups e interfaces — capítulo 4](#4-mockups-e-experiência-do-usuário-ux).
-- Wireframes provisórios: [Resultados](wireframes/resultados-conceitual.svg), [Comparativos](wireframes/comparativos-conceitual.svg) e [HUD Unity](wireframes/hud-unity-conceitual.svg).
+- Wireframes conceituais históricos: [Resultados](wireframes/resultados-conceitual.svg), [Comparativos](wireframes/comparativos-conceitual.svg) e [HUD Unity](wireframes/hud-unity-conceitual.svg).
 
-As oito capturas reais da Unity estão publicadas nas seções 4.1 e 4.2.4, incluindo HUD, avisos técnicos e tela inicial. Os SVG permanecem identificados como conceituais, não evidências de execução; as demais capturas serão incorporadas nos próximos lotes. Usar dados de teste ou anonimizados e identificar contexto, montagem e versão quando pertinentes.
+As 14 capturas reais de interface estão publicadas nas seções 4.1, 4.2.3 e 4.2.4. Os três SVG permanecem identificados como conceituais, não evidências de execução. As cinco evidências de hardware e diagnóstico estão no capítulo 5 e nos apêndices B e F. Os registros foram autorizados pelo responsável; não se pressupõe validação clínica.
 
 ## Apêndice B — Hardware e prototipação
 
