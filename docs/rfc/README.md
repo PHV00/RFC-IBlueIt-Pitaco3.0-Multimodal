@@ -24,7 +24,7 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 | Capítulo 9 — Apêndices | Revisado; índice de artefatos A–H, 19 evidências visuais incorporadas nas seções correspondentes; evidência específica da demanda a complementar |
 | Capítulo 10 — Parecer do Comitê | Campos de três avaliadores, notas, assinaturas e consolidação em formato conciso, seguindo o estilo da v1.5 |
 
-Os 24 diagramas permanecem disponíveis: 21 blocos Mermaid nos capítulos 2 a 5 e três [SVGs com fontes Mermaid](diagramas/README.md) nos capítulos 6 e 7. O capítulo 5 utiliza a sintaxe de fluxogramas e DER em Mermaid; a exibição no GitHub requer conferência visual.
+Os 24 diagramas permanecem disponíveis: 22 blocos Mermaid nos capítulos 2 a 5 e 7 e dois [SVGs com fontes Mermaid](diagramas/README.md) no capítulo 6. O capítulo 5 utiliza a sintaxe de fluxogramas e DER em Mermaid; a exibição no GitHub requer conferência visual.
 
 A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. Os dez capítulos foram revisados documentalmente. Todos os quatro lotes de evidências visuais publicados (19 de 19 imagens). A candidata aguarda conferência visual dos diagramas e capturas, eventual evidência institucional da demanda e revisão humana. A linha IoT é adotada na documentação; confirmar o registro administrativo.
 

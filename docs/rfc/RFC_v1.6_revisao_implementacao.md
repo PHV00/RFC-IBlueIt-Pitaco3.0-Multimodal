@@ -3112,7 +3112,22 @@ A numeração M1–M11 pertence à proposta acadêmica. A numeração 0–4 abai
 
 ### Linha do tempo da consolidação
 
-![Linha do tempo da consolidação](diagramas/linha-tempo.svg)
+```mermaid
+flowchart TD
+    M0["09/11/2026 — Marco 0: USB e telemetria Unity"]
+    M1["13/11/2026 — Marco 1.5: PPG, G1 e HUD"]
+    M23["22/11/2026 — Marcos 2 e 3: Mixer, firmware e processamento"]
+    M4["23/11/2026 — Marco 4: API, web e ensaio de persistência - PR Unity 14 aberta em UTC"]
+    P["30/11/2026 — Prazo oficial de Portfólio"]
+    R["01/12/2026 — PR de revisão documental da RFC"]
+    E["02/12/2026 — Registro do encerramento do desenvolvimento"]
+    M0 --> M1
+    M1 --> M23
+    M23 --> M4
+    M4 --> P
+    P --> R
+    R --> E
+```
 
 A linha do tempo representa eventos documentados, não um novo cronograma. O registro de encerramento em 02/12 corresponde à informação prestada pelo responsável nesta revisão, não necessariamente à data do último commit funcional.
 
