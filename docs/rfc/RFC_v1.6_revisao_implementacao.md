@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 6 foram revisados à luz dos Marcos 03 e 04; os capítulos 7 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 7 foram revisados à luz dos Marcos 03 e 04; os capítulos 8 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -2996,36 +2996,129 @@ A revisão não amplia o escopo para correção de senhas, login, cadastro, pap�
 
 # 7. Planejamento do Projeto
 
+**Estado em 02/12/2026 (quarta-feira): desenvolvimento da melhoria encerrado**, conforme informação do responsável. A revisão da RFC e a organização das evidências constituem consolidação documental, não novo ciclo de implementação. O encerramento não equivale ao atendimento integral das metas históricas, merge de todas as branches, validação clínica ou aceite acadêmico. O escopo permanece a melhoria PITACO 3.0, sem refatoração global do I Blue It.
+
+### Cronograma original — linha de base v1.5
+
 O cronograma foi organizado em marcos de desenvolvimento, priorizando primeiro a preparação do ambiente e a prova de conceito do módulo SpO2, depois a integração com o jogo, backend, banco de dados, dashboard e, por fim, a etapa de testes, ajustes e documentação.
 
-| Marco | Descrição | Prazo |
+| Marco | Descrição | Prazo originalmente previsto |
 |---|---|---|
-| M1 | Setup do ambiente de desenvolvimento, análise do código existente do I Blue It, definição dos pontos de integração com o PITACO, Unity, backend, banco de dados e dashboard. | 27/07/2026 a 07/08/2026 |
-| M2 | Prova de conceito da leitura do sensor SpO2 integrado ao PITACO ampliado, incluindo captura inicial de saturação sanguínea, validação de contato e testes com dados simulados. | 10/08/2026 a 21/08/2026 |
-| M3 | Integração inicial entre o módulo SpO2 e o jogo I Blue It, permitindo que o Unity receba dados fisiológicos em tempo de execução sem comprometer a captura respiratória já existente. | 24/08/2026 a 04/09/2026 |
-| M4 | Implementação da validação, filtragem e tratamento dos sinais fisiológicos, incluindo identificação de leituras inválidas, perda de sinal, mau posicionamento do sensor e inconsistências nos dados. | 07/09/2026 a 18/09/2026 |
-| M5 | Implementação das regras de monitoramento fisiológico, alertas de segurança, recomendação de pausa e interrupção automática da sessão em casos críticos de SpO2. | 21/09/2026 a 02/10/2026 |
-| M6 | Atualização do backend, API e modelo de dados para registrar SpO2, eventos de alerta, pausas, interrupções e associação desses dados à sessão terapêutica. | 05/10/2026 a 16/10/2026 |
-| M7 | Integração dos dados fisiológicos ao módulo DeepDDA, permitindo que a IA utilize SpO2 como parâmetro adicional no ajuste dinâmico de dificuldade e nas decisões de segurança. | 19/10/2026 a 30/10/2026 |
-| M8 | Atualização do dashboard clínico Health InfoCharts para exibir dados de saturação sanguínea, eventos de pausa/interrupção, resumo fisiológico da sessão e histórico dos novos registros. | 02/11/2026 a 13/11/2026 |
-| M9 | Consolidação do MVP funcional da melhoria, integrando PITACO ampliado, módulo SpO2, jogo, backend, banco de dados, dashboard e registros de eventos da sessão. | 16/11/2026 a 20/11/2026 |
-| M10 | Testes funcionais, testes de integração, testes com dados simulados, verificação dos requisitos funcionais e não funcionais, correções e ajustes finais. | 23/11/2026 a 04/12/2026 |
-| M11 | Finalização da documentação técnica, revisão do RFC, organização dos resultados, preparação da apresentação e entrega final da melhoria. | 07/12/2026 a 11/12/2026 |
+| M1 | Setup do ambiente de desenvolvimento, análise do código existente do I Blue It, definição dos pontos de integração com o PITACO, Unity, backend, banco de dados e dashboard. | 27/07/2026 (segunda-feira) a 07/08/2026 (sexta-feira) |
+| M2 | Prova de conceito da leitura do sensor SpO2 integrado ao PITACO ampliado, incluindo captura inicial de saturação sanguínea, validação de contato e testes com dados simulados. | 10/08/2026 (segunda-feira) a 21/08/2026 (sexta-feira) |
+| M3 | Integração inicial entre o módulo SpO2 e o jogo I Blue It, permitindo que o Unity receba dados fisiológicos em tempo de execução sem comprometer a captura respiratória já existente. | 24/08/2026 (segunda-feira) a 04/09/2026 (sexta-feira) |
+| M4 | Implementação da validação, filtragem e tratamento dos sinais fisiológicos, incluindo identificação de leituras inválidas, perda de sinal, mau posicionamento do sensor e inconsistências nos dados. | 07/09/2026 (segunda-feira) a 18/09/2026 (sexta-feira) |
+| M5 | Implementação das regras de monitoramento fisiológico, alertas de segurança, recomendação de pausa e interrupção automática da sessão em casos críticos de SpO2. | 21/09/2026 (segunda-feira) a 02/10/2026 (sexta-feira) |
+| M6 | Atualização do backend, API e modelo de dados para registrar SpO2, eventos de alerta, pausas, interrupções e associação desses dados à sessão terapêutica. | 05/10/2026 (segunda-feira) a 16/10/2026 (sexta-feira) |
+| M7 | Integração dos dados fisiológicos ao módulo DeepDDA, permitindo que a IA utilize SpO2 como parâmetro adicional no ajuste dinâmico de dificuldade e nas decisões de segurança. | 19/10/2026 (segunda-feira) a 30/10/2026 (sexta-feira) |
+| M8 | Atualização do dashboard clínico Health InfoCharts para exibir dados de saturação sanguínea, eventos de pausa/interrupção, resumo fisiológico da sessão e histórico dos novos registros. | 02/11/2026 (segunda-feira) a 13/11/2026 (sexta-feira) |
+| M9 | Consolidação do MVP funcional da melhoria, integrando PITACO ampliado, módulo SpO2, jogo, backend, banco de dados, dashboard e registros de eventos da sessão. | 16/11/2026 (segunda-feira) a 20/11/2026 (sexta-feira) |
+| M10 | Testes funcionais, testes de integração, testes com dados simulados, verificação dos requisitos funcionais e não funcionais, correções e ajustes finais. | 23/11/2026 (segunda-feira) a 04/12/2026 (sexta-feira) |
+| M11 | Finalização da documentação técnica, revisão do RFC, organização dos resultados, preparação da apresentação e entrega final da melhoria. | 07/12/2026 (segunda-feira) a 11/12/2026 (sexta-feira) |
+
+O cronograma acima é a **linha de base histórica da v1.5**. As descrições e os períodos originais foram preservados, acrescentando-se apenas os dias da semana. O [modelo oficial de RFC do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md#7-planejamento-do-projeto) estabelece 30/11/2026 (segunda-feira) como prazo final de Portfólio. M10 e M11 ultrapassam esse limite; essa divergência histórica não constitui prorrogação autorizada.
+
+| Calendário institucional | Prazo oficial |
+|---|---|
+| Portfólio — 8º período | 30/11/2026 (segunda-feira) |
+| PAC Extensionista VIII | 30/11/2026 (segunda-feira) |
+| PAC Extensionista VII — NP3/RFC | 04/12/2026 (sexta-feira) |
+| PAC Extensionista VII — pareceres dos avaliadores | 11/12/2026 (sexta-feira) |
+
+Os calendários são independentes. Fontes: [Portfólio](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/Portfolio.md), [PAC VII](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/PAC%20Extensionista%20VII.md), [PAC VIII](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/PAC%20Extensionista%20VIII.md) e [calendário](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/calendario.md).
 
 ## 7.1 Entregas Esperadas por Etapa
 
-| Etapa | Entrega esperada |
-|---|---|
-| Setup e estudo do sistema | Ambiente configurado e pontos de integração identificados |
-| Prova de conceito do SpO2 | Leitura inicial do sensor validada com dados reais ou simulados |
-| Integração com o jogo | Unity recebendo dados fisiológicos durante a sessão |
-| Monitoramento fisiológico | Regras de alerta, pausa e interrupção implementadas |
-| Persistência dos dados | Banco de dados e backend preparados para armazenar os novos registros |
-| Integração com DeepDDA | IA considerando SpO2 e biossinais no ajuste da sessão |
-| Dashboard clínico | Dados de saturação sanguínea e eventos de segurança visíveis ao terapeuta |
-| MVP funcional | Fluxo completo da melhoria operando de forma integrada |
-| Testes e ajustes | Requisitos verificados e falhas corrigidas |
-| Entrega final | Documentação, apresentação e versão final da proposta concluídas |
+As expectativas originais são preservadas e confrontadas com o resultado da versão encerrada. Atendimento parcial ou experimental caracteriza limites da entrega, não desenvolvimento ainda em andamento.
+
+| Etapa | Entrega esperada originalmente | Entrega efetiva | Atendimento / limite |
+|---|---|---|---|
+| Setup e estudo do sistema | Ambiente configurado e pontos de integração identificados | Ambiente, estudo do ecossistema e pontos de integração identificados. | Realizado; data exata não confirmada. |
+| Prova de conceito do SpO2 | Leitura inicial do sensor validada com dados reais ou simulados | Aquisição RED/IR, protótipos ESP32/MAX30102 e estudo Arduino Uno. | Experimental; sem calibração fisiológica de SpO₂. |
+| Integração com o jogo | Unity recebendo dados fisiológicos durante a sessão | USB/JSONL, recepção e processamento Unity. | Implementado; regressão integral de cenas não demonstrada. |
+| Monitoramento fisiológico | Regras de alerta, pausa e interrupção implementadas | Contato, G1, elegibilidade, controle temporal, HUD e regras experimentais. | Parcial quanto ao objetivo clínico original. |
+| Persistência dos dados | Banco de dados e backend preparados para armazenar os novos registros | Quatro séries, contratos, idempotência, API e vínculo por execução. | Backend consolidado; gravação Unity na PR #14; eventos clínicos não demonstrados. |
+| Integração com DeepDDA | IA considerando SpO2 e biossinais no ajuste da sessão | Bridge/Mixer, regras e recompensas experimentais, ONNX legado. | Parcial; sem novas observações ONNX ou validação clínica. |
+| Dashboard clínico | Dados de saturação sanguínea e eventos de segurança visíveis ao terapeuta | Resultados e Comparativos, filtros e quatro modalidades. | Frontend consolidado; demais mockups clínicos não demonstrados. |
+| MVP funcional | Fluxo completo da melhoria operando de forma integrada | Fluxo Unity → API → Atlas demonstrado e visualização funcional relatada. | MVP experimental; PR #14 em draft, não release integrada em main. |
+| Testes e ajustes | Requisitos verificados e falhas corrigidas | Testes host/API/frontend, ensaios de bancada, CI/CD e análise estática documentados. | Testes no escopo registrado; verificação integral dos requisitos não demonstrada. |
+| Entrega final | Documentação, apresentação e versão final da proposta concluídas | Documentação central e revisão da RFC v1.6. | Desenvolvimento encerrado; consolidação documental em curso; aceite acadêmico não verificado. |
+
+## 7.2 Atendimento dos marcos originalmente previstos
+
+| Marco | Resultado da execução | Evidência temporal e limite |
+|---|---|---|
+| M1 | Setup, estudo e pontos de integração realizados. | Repositórios e protótipos documentados; datas exatas de início e conclusão não confirmadas. |
+| M2 | Aquisição física PPG e estudos de hardware realizados. | Estudos ESP32/MAX30102 e Arduino Uno; sem data exata de conclusão ou SpO₂ calibrada demonstrada. |
+| M3 | Integração USB/serial Unity consolidada. | PR Unity #4 em 09/11/2026 (segunda-feira), PR #5 em 13/11/2026 (sexta-feira). |
+| M4 | G1, contato, filas e validade temporal implementados experimentalmente. | Consolidação em 22/11/2026 (domingo); G2–G4 e validação fisiológica não concluídos. |
+| M5 | Monitoramento técnico, HUD e regras experimentais de adaptação/pausa. | Marco 03 em 22/11/2026 (domingo); alertas e intervenção clínica não demonstrados. |
+| M6 | Backend ampliado, quatro séries e vínculo por execução. | PRs #2–3 em 23/11/2026 (segunda-feira, UTC); eventos clínicos não persistidos integralmente. |
+| M7 | Bridge/Mixer e regras/recompensas experimentais. | PR Unity #13 em 22/11/2026 (domingo); ONNX preservado, sem novo treinamento demonstrado. |
+| M8 | Resultados e Comparativos ampliados e publicados. | PRs frontend #4–7 em 23/11/2026 (segunda-feira); atendimento parcial dos mockups originais. |
+| M9 | MVP de engenharia demonstrado, com quatro séries persistidas e visualização funcional relatada. | Registro de 23/11/2026 (segunda-feira, UTC), posterior ao prazo original de 20/11; PR #14 em draft. |
+| M10 | Testes e ajustes de engenharia realizados no escopo documentado. | Ensaios Marcos 03/04, testes automatizados e análise estática; não se comprova verificação integral dos RF, RNF ou KPIs. |
+| M11 | Desenvolvimento encerrado; documentação técnica produzida e revisão da RFC em curso. | PR #31 aberto em 01/12/2026 (terça-feira), após o prazo de Portfólio; apresentação e aceite acadêmico não verificados. |
+
+Datas de merge e registro de ensaio são marcos de consolidação, não datas presumidas de início ou término de todas as tarefas. Não se calcula atraso exato sem evidência de conclusão. Registros UTC são identificados como tais: o merge do PR backend #2 ocorreu em 23/11 UTC, ainda na noite de 22/11 no horário de Brasília.
+
+## 7.3 Marcos técnicos efetivamente executados
+
+A numeração M1–M11 pertence à proposta acadêmica. A numeração 0–4 abaixo pertence às iterações técnicas registradas nos repositórios, sem renumerar retroativamente o planejamento.
+
+| Marco técnico | Contribuição | Consolidação / evidência |
+|---|---|---|
+| Pesquisa e prototipação | Estudos PPG, ESP32, Arduino Uno, SQI hierárquico, 18 testes host e fault injection relatados na linha de estudo. | [Status SQI](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/IMPLEMENTATION_STATUS.md), [estudo Arduino](../../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino/README.md); datas exatas não confirmadas. |
+| Marco 0 | Descoberta serial, USB, respiração e telemetria. | [Unity PR #4](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/4), 09/11/2026 (segunda-feira). |
+| Marcos 0.5, 1 e 1.5 | BPM por autocorrelação IR, SpO₂ DEMO, contato, G1 e HUD inicial. | [Unity PR #5](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/5), 13/11/2026 (sexta-feira). |
+| Marco 2 | Bridge, elegibilidade, Mixer e regras/recompensas experimentais. | [Consolidação Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), 22/11/2026 (domingo). |
+| Marco 3 — firmware | Aquisição PPG e consolidação experimental dos limiares RED/IR do G1. | [Marco 03 firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), 22/11/2026 (domingo); binário físico do ensaio não identificado conclusivamente. |
+| Marco 3 — Unity | Diagnósticos, fila, relógio monotônico, frescor, HUD de 60 s e proteção DEMO. | [Unity PR #13](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/13), merge em 22/11/2026 (domingo). |
+| Marco 4 — backend | Quatro séries, contrato, idempotência, histórico, consultas e resumos. | [PR #2](https://github.com/PHV00/PITACO3.0-iblueit-server-side/pull/2), [PR #3](https://github.com/PHV00/PITACO3.0-iblueit-server-side/pull/3), [encerramento](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), 23/11/2026 (segunda-feira, UTC). |
+| Marco 4 — frontend | Resultados, Comparativos, filtros, referências, gráficos e desempenho. | [PR #4](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/pull/4), [PR #5](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/pull/5), [PR #6](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/pull/6), [PR #7](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/pull/7), [encerramento](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md), 23/11/2026 (segunda-feira). |
+| Marco 4 — Unity | Gravação local e envio por execução, quatro séries, identidade de reenvio. | [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta em 23/11/2026 (segunda-feira, UTC), ainda draft em 02/12/2026 (quarta-feira). Código em branch, não incorporado à main. |
+| Consolidação documental | Arquitetura, contribuições, evidências, conformidade IoT e revisão RFC. | [Evidências](../EVIDENCIAS.md), [Contribuições](../CONTRIBUICOES.md), [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), aberto em 01/12/2026 (terça-feira). |
+
+### Linha do tempo da consolidação
+
+```mermaid
+timeline
+    title Desenvolvimento e consolidação documental em 2026
+    09/11/2026 : Marco 0 - USB e telemetria Unity
+    13/11/2026 : Marco 1.5 - PPG, G1 e HUD
+    22/11/2026 : Marcos 2 e 3 - Mixer, firmware e processamento
+    23/11/2026 : Marco 4 - API, web e ensaio de persistência
+               : PR Unity 14 aberta em UTC
+    30/11/2026 : Prazo oficial de Portfólio
+    01/12/2026 : PR de revisão documental da RFC
+    02/12/2026 : Registro do encerramento do desenvolvimento
+```
+
+A linha do tempo representa eventos documentados, não um novo cronograma. O registro de encerramento em 02/12 corresponde à informação prestada pelo responsável nesta revisão, não necessariamente à data do último commit funcional.
+
+## 7.4 Consolidação da entrega e rastreabilidade
+
+As principais entregas técnicas foram documentadas antes de 30/11/2026 (segunda-feira), enquanto a revisão da RFC ocorre em dezembro. A versão encerrada compreende aquisição PPG, qualificação inicial, processamento Unity, HUD, integração experimental de adaptação, API, persistência e visualização. Isso não comprova cumprimento de todas as exigências acadêmicas ou release integrada de todos os componentes.
+
+| Frente | Evidência | Limite |
+|---|---|---|
+| Firmware e SQI | [Arquitetura](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md), [Marco 03](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md) | Integridade de bancada, não calibração clínica. |
+| Unity e IA | [Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) | Processamento e adaptação experimental, não validação integral. |
+| Persistência | [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14) | Ensaio HTTP 201 documentado, quatro séries; integração Unity em branch. |
+| Visualização | [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) | Funcionamento das duas telas relatado; não teste autenticado automatizado de todas as jornadas. |
+| Engenharia | [CI/CD backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/actions/runs/45204560332), [CI/CD frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/actions/runs/45227836897), [análise estática firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/STATIC_ANALYSIS.md) | Resultados históricos no escopo documentado. |
+| Documentação | [Arquitetura](../ARQUITETURA.md), [Execução](../EXECUCAO.md), [Conformidade IoT](../CONFORMIDADE_IOT.md), [Evidências](../EVIDENCIAS.md) | Referências de engenharia; revisão documental na PR #31. |
+
+Os indicadores e relatórios permanecem no capítulo 1 e nos documentos de evidência; não são repetidos nesta seção. A documentação de observabilidade apresenta o percurso real dos dados por camada, separadamente dos relatos de testes.
+
+### Encerramento e continuidade
+
+- **Desenvolvimento:** encerrado conforme declaração do responsável. Este capítulo não define nova etapa de implementação.
+- **Consolidação documental:** revisão da RFC, organização das evidências, substituição dos wireframes provisórios por capturas reais quando disponíveis e revisão humana do PR.
+- **Versionamento:** firmware, Unity Marco 03, backend e frontend possuem entregas consolidadas documentadas; PR Unity #14 permanece draft. Não se presume merge, release formal ou aceite institucional.
+- **Limitações da entrega e continuidade eventual da pesquisa:** calibração de SpO₂, avaliação ampliada do SQI, validação clínica de alertas/pausas, evolução e rastreabilidade do DeepDDA e condições de integração segura dos novos dados. São metas não atingidas ou condições de uso futuro, registradas nos capítulos 1–6 e em [Limitações](../LIMITACOES.md), não tarefas de um cronograma de desenvolvimento reaberto. Refatorações exclusivamente legadas permanecem fora do escopo.
+
+**Critério de fechamento:** conservar os compromissos originais, reconhecer o trabalho efetivamente entregue e explicitar os limites da versão encerrada. Não foram verificados a prova de autoria, as orientações, o aceite institucional ou a conclusão de todas as exigências acadêmicas nesta revisão.
 
 ---
 
