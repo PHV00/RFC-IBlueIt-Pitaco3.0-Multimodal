@@ -14,7 +14,8 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 |---|---|
 | Identificação e estado auditado | Versão/data atualizadas; estado histórico preservado e contextualizado |
 | Capítulo 1 — Visão do Produto e Impacto | Revisado; contexto, demanda, benchmark, objetivos específicos e KPIs reconciliados com os registros de implementação |
-| Capítulos 2 a 10 | Texto original integral preservado; revisão pendente |
+| Capítulo 2 — Engenharia de Requisitos | Revisado; 17 casos de uso, 39 RF, 27 RNF e 23 regras, com identificadores originais preservados e atendimento separado da especificação |
+| Capítulos 3 a 10 | Texto original integral preservado; revisão pendente |
 
 A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. As seções ainda não revisadas podem conter especificações divergentes do código atual.
 
