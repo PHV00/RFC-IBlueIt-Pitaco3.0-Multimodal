@@ -464,19 +464,19 @@ Abaixo pode-se ver o diagrama histórico com a melhoria proposta na v1.5. Ele pe
 
 ```mermaid
 flowchart LR
-    P[Paciente] --> UC13[UC13 Capturar fluxo e PPG]
-    UC13 --> UC14[UC14 Qualificar e processar]
-    UC14 --> UC08[UC08 Acompanhar no HUD]
-    UC14 --> UC15[UC15 Registrar séries por execução]
-    UC15 --> UC10[UC10 Histórico]
-    UC10 --> UC11[UC11 Consultar Resultados e Comparativos]
-    T[Profissional da saúde] --> UC08
+    P["Paciente"] --> UC13["UC13 Capturar fluxo e PPG"]
+    UC13 --> UC14["UC14 Qualificar e processar"]
+    UC14 --> UC08["UC08 Acompanhar no HUD"]
+    UC14 --> UC15["UC15 Registrar séries por execução"]
+    UC15 --> UC10["UC10 Histórico"]
+    UC10 --> UC11["UC11 Consultar Resultados e Comparativos"]
+    T["Profissional da saúde"] --> UC08
     T --> UC11
-    T --> UC12[UC12 Interromper manualmente]
-    UC14 --> UC16[UC16 Sinalização técnica]
-    UC14 -.-> M[Bridge e Mixer experimental]
-    M -.-> UC09[UC09 Ajuste dinâmico legado]
-    UC16 -.-> UC17[UC17 Política clínica condicionada]
+    T --> UC12["UC12 Interromper manualmente"]
+    UC14 --> UC16["UC16 Sinalização técnica"]
+    UC14 -.-> M["Bridge e Mixer experimental"]
+    M -.-> UC09["UC09 Ajuste dinâmico legado"]
+    UC16 -.-> UC17["UC17 Política clínica condicionada"]
     T -.-> UC17
 ```
 
@@ -685,7 +685,7 @@ sequenceDiagram
         Note over U,W: Etapa 03 — Registro e consulta
         P->>U: Finalizar fase e confirmar Borg
         U->>U: Consolidar execução e salvar JSON local
-        Note over U,A: Envio Unity na PR #14
+        Note over U,A: Envio Unity na PR 14
         U->>A: POST /api/plataforms
         A->>D: Validar e persistir execução e séries
         D-->>A: Resultado da gravação
@@ -754,7 +754,7 @@ sequenceDiagram
     participant R as Gravador de execução
     T->>U: Iniciar sessão
     U-->>P: Exibir fase
-    Note over U,R: Gravador das novas séries na PR #14
+    Note over U,R: Gravador das novas séries na PR 14
     loop Enquanto fase ativa e não finalizada
         P->>F: Executar manobras respiratórias
         F->>F: Capturar sinal respiratório e PPG RED/IR
@@ -803,7 +803,7 @@ sequenceDiagram
     P->>U: Finalizar fase e confirmar escala de Borg
     U->>U: Consolidar resultado, clientRunId e quatro séries
     U->>L: Salvar JSON da execução
-    Note over U,L: Gravação e envio Unity na PR #14
+    Note over U,L: Gravação e envio Unity na PR 14
     opt Envio remoto habilitado e configurado
         U->>A: POST /api/plataforms via HTTPS
         A->>A: Validar token, contrato e identidade da execução
@@ -812,18 +812,18 @@ sequenceDiagram
         A-->>U: HTTP 201 ou 200 com sucesso
     end
     T->>W: Selecionar paciente, fase, nível e execução
-    W->>A: GET /api/pacients/{pacientId}/plataforms
+    W->>A: GET /api/pacients/#123;pacientId#125;/plataforms
     A->>D: Consultar execuções no escopo da conta
     D-->>A: Overviews e identificadores
     A-->>W: Histórico de execuções
     alt Resultados
-        W->>A: GET /api/flowdata/{flowDataDeviceId}
+        W->>A: GET /api/flowdata/#123;flowDataDeviceId#125;
         A->>D: Consultar quatro séries
         D-->>A: Dados e metadados
         A-->>W: Séries da execução
         W-->>T: Apresentar gráficos selecionados
     else Comparativos
-        W->>A: GET /api/pacients/{pacientId}/plataforms/physiology-summary
+        W->>A: GET /api/pacients/#123;pacientId#125;/plataforms/physiology-summary
         A->>D: Consultar dados para resumos técnicos
         D-->>A: Registros
         A-->>W: Resumos por execução
@@ -1081,20 +1081,20 @@ A navegação existente foi preservada. A extensão incide sobre as telas Result
 
 ```mermaid
 flowchart TD
-    A[Acessar Health InfoCharts] --> B[Login]
-    B --> C[Selecionar paciente]
-    C --> D[Plataforma]
-    C --> L[Informações gerais e demais páginas legadas]
-    D --> R[Resultados]
-    D --> V[Comparativos]
-    R --> R1[Selecionar PITACO 3.0]
-    R1 --> R2[Filtrar período e selecionar execução]
-    R2 --> R3[Escolher sinais e qualidade das amostras]
-    R3 --> R4[Fluxo, BPM, SpO₂ DEMO e PPG RED/IR]
-    V --> V1[Selecionar PITACO 3.0]
-    V1 --> V2[Filtrar fase e nível]
-    V2 --> V3[Comparar]
-    V3 --> V4[Pico expiratório, BPM médio e SpO₂ média DEMO]
+    A["Acessar Health InfoCharts"] --> B["Login"]
+    B --> C["Selecionar paciente"]
+    C --> D["Plataforma"]
+    C --> L["Informações gerais e demais páginas legadas"]
+    D --> R["Resultados"]
+    D --> V["Comparativos"]
+    R --> R1["Selecionar PITACO 3.0"]
+    R1 --> R2["Filtrar período e selecionar execução"]
+    R2 --> R3["Escolher sinais e qualidade das amostras"]
+    R3 --> R4["Fluxo, BPM, SpO₂ DEMO e PPG RED/IR"]
+    V --> V1["Selecionar PITACO 3.0"]
+    V1 --> V2["Filtrar fase e nível"]
+    V2 --> V3["Comparar"]
+    V3 --> V4["Pico expiratório, BPM médio e SpO₂ média DEMO"]
 ```
 
 Em Resultados, a execução contém identificação de fase/nível; os filtros de fase e nível propriamente ditos pertencem à tela Comparativos. As faixas educativas podem ser exibidas ou ocultadas em ambos os painéis. A análise de sinais não equivale a aprovação clínica do paciente.
@@ -1105,18 +1105,18 @@ O monitoramento óptico é uma extensão da interface de execução, não uma no
 
 ```mermaid
 flowchart TD
-    A[Selecionar jogo e paciente] --> B[Configurar exercício]
-    B --> C[Preparação e calibração respiratória]
-    C --> D[Executar fase]
-    D --> E[HUD e feedback durante a fase]
-    E --> F{Disponibilidade do monitoramento óptico}
-    F -->|Estimativas disponíveis| G[BPM atual e SpO₂ DEMO com médias visuais]
-    F -->|Contato ou qualidade insuficientes| H[Estado técnico e orientação de reposicionamento]
+    A["Selecionar jogo e paciente"] --> B["Configurar exercício"]
+    B --> C["Preparação e calibração respiratória"]
+    C --> D["Executar fase"]
+    D --> E["HUD e feedback durante a fase"]
+    E --> F{"Disponibilidade do monitoramento óptico"}
+    F -->|"Estimativas disponíveis"| G["BPM atual e SpO₂ DEMO com médias visuais"]
+    F -->|"Contato ou qualidade insuficientes"| H["Estado técnico e orientação de reposicionamento"]
     G --> D
     H --> D
-    D --> I[Finalizar fase]
-    I --> J[Confirmar escala de Borg]
-    J --> K[Salvar resultado e séries na branch de gravação]
+    D --> I["Finalizar fase"]
+    I --> J["Confirmar escala de Borg"]
+    J --> K["Salvar resultado e séries na branch de gravação"]
 ```
 
 **Tela inicial do I Blue It**
@@ -1350,24 +1350,24 @@ O fluxo abaixo demonstra como o profissional consulta e analisa os dados obtidos
 
 ```mermaid
 flowchart TD
-    A[O usuário acessa o sistema] --> B[Realiza login]
-    B --> C[Entra no Health InfoCharts]
-    C --> D[Seleciona o paciente]
-    D --> E[Consulta informações gerais legadas]
-    D --> F[Plataforma — Resultados]
-    D --> G[Plataforma — Comparativos]
-    F --> F1[Seleciona PITACO 3.0 e período]
-    F1 --> F2[Aplica filtro e escolhe execução]
-    F2 --> F3[Seleciona sinais, qualidade e referências]
-    F3 --> F4[Analisa séries temporais]
-    G --> G1[Seleciona PITACO 3.0]
-    G1 --> G2[Escolhe fase e nível e clica Comparar]
-    G2 --> G3[Analisa evolução histórica e referências]
-    F4 --> H[Consulta concluída]
+    A["O usuário acessa o sistema"] --> B["Realiza login"]
+    B --> C["Entra no Health InfoCharts"]
+    C --> D["Seleciona o paciente"]
+    D --> E["Consulta informações gerais legadas"]
+    D --> F["Plataforma — Resultados"]
+    D --> G["Plataforma — Comparativos"]
+    F --> F1["Seleciona PITACO 3.0 e período"]
+    F1 --> F2["Aplica filtro e escolhe execução"]
+    F2 --> F3["Seleciona sinais, qualidade e referências"]
+    F3 --> F4["Analisa séries temporais"]
+    G --> G1["Seleciona PITACO 3.0"]
+    G1 --> G2["Escolhe fase e nível e clica Comparar"]
+    G2 --> G3["Analisa evolução histórica e referências"]
+    F4 --> H["Consulta concluída"]
     G3 --> H
-    E -.-> I[Operações legadas independentes]
-    I -.-> J[Configuração da sessão, quando aplicável]
-    I -.-> K[Exportação CSV legada]
+    E -.-> I["Operações legadas independentes"]
+    I -.-> J["Configuração da sessão, quando aplicável"]
+    I -.-> K["Exportação CSV legada"]
 ```
 
 ### Passos da interação atual
@@ -1498,10 +1498,10 @@ flowchart LR
     P["Paciente — pessoa"]
     T["Profissional da saúde — pessoa"]
     S["I Blue It — sistema biomédico<br/>Exergame respiratório com extensão de oximetria PITACO 3.0"]
-    P -->|Realiza exercício e fornece sinais| S
-    S -->|Feedback do jogo e estado técnico| P
-    T -->|Configura, supervisiona e consulta| S
-    S -->|Apresenta resultados e histórico| T
+    P -->|"Realiza exercício e fornece sinais"| S
+    S -->|"Feedback do jogo e estado técnico"| P
+    T -->|"Configura, supervisiona e consulta"| S
+    S -->|"Apresenta resultados e histórico"| T
 ```
 
 O valor entregue é a disponibilização de dados respiratórios e ópticos para acompanhamento e pesquisa, não diagnóstico automatizado. A finalidade de apoio à segurança fisiológica permanece condicionada a validação.
@@ -1518,21 +1518,21 @@ flowchart TB
     subgraph SYS["Sistema I Blue It"]
         F["PITACO 3.0 — firmware<br/>ESP32-C3 / Arduino C/C++<br/>Pressão, PPG, contato e G1"]
         U["I Blue It — aplicativo local / Unity C#<br/>Controle, estimadores, HUD, Mixer e DeepDDA"]
-        L[("Registro local de execução<br/>JSON — PR #14")]
+        L[("Registro local de execução<br/>JSON — PR 14")]
         A["API — Azure Functions / Node.js<br/>Endpoints HTTP, validação e acesso aos dados"]
         D[("MongoDB Atlas<br/>Documentos fisiológicos e legados")]
         W["Health InfoCharts — aplicação web<br/>React / MUI / Recharts"]
-        F -->|USB serial direto / JSONL| U
-        U -->|JSON local — PR #14| L
-        U -->|HTTPS / JSON POST — novas séries na PR #14| A
-        A -->|Driver MongoDB via Mongoose| D
-        W -->|HTTPS / JSON GET| A
+        F -->|"USB serial direto / JSONL"| U
+        U -->|"JSON local — PR 14"| L
+        U -->|"HTTPS / JSON POST — novas séries na PR 14"| A
+        A -->|"Driver MongoDB via Mongoose"| D
+        W -->|"HTTPS / JSON GET"| A
     end
-    P -->|Exercício e contato óptico| F
-    U -->|Feedback| P
-    T -->|Configuração e supervisão| U
-    T -->|Consulta em navegador| W
-    F -.->|USB ou BLE auxiliar| X["Utilitário Python independente<br/>Bancada, monitoramento e diagnóstico"]
+    P -->|"Exercício e contato óptico"| F
+    U -->|"Feedback"| P
+    T -->|"Configuração e supervisão"| U
+    T -->|"Consulta em navegador"| W
+    F -.->|"USB ou BLE auxiliar"| X["Utilitário Python independente<br/>Bancada, monitoramento e diagnóstico"]
 ```
 
 | Container | Responsabilidade | Tecnologia / limite |
@@ -1585,8 +1585,8 @@ flowchart TB
     end
     O --> D
     R --> A
-    T -->|USB JSONL| U["Unity"]
-    T -.->|USB ou BLE| X["Diagnóstico auxiliar"]
+    T -->|"USB JSONL"| U["Unity"]
+    T -.->|"USB ou BLE"| X["Diagnóstico auxiliar"]
 ```
 
 | Componente | Responsabilidade / localização |
@@ -1621,8 +1621,8 @@ flowchart TD
         X["MixerManager / regras e recompensas experimentais"]
         I["DeepDDAAgent — inferência ONNX legada"]
         G["Controle respiratório / jogo e desempenho"]
-        R["Gravação de execução e quatro séries — PR #14"]
-        D["DataManager / integração HTTP — PR #14"]
+        R["Gravação de execução e quatro séries — PR 14"]
+        D["DataManager / integração HTTP — PR 14"]
         M --> S
         S --> C
         S --> G
@@ -1632,16 +1632,16 @@ flowchart TD
         C --> B
         B --> X
         G --> I
-        X -.->|Integração indireta| I
-        I -->|Ações legadas| G
-        X -.->|Regras experimentais| G
+        X -.->|"Integração indireta"| I
+        I -->|"Ações legadas"| G
+        X -.->|"Regras experimentais"| G
         S --> R
         C --> R
         G --> R
         R --> D
     end
     F --> S
-    D -->|HTTPS / JSON| A["API Azure"]
+    D -->|"HTTPS / JSON"| A["API Azure"]
     R --> L[("JSON local")]
 ```
 
@@ -1721,7 +1721,7 @@ flowchart TD
     end
     T --> R
     T --> C
-    A -->|HTTPS / JSON| API["Azure Functions"]
+    A -->|"HTTPS / JSON"| API["Azure Functions"]
 ```
 
 Os painéis PITACO 3.0 reutilizam os seletores existentes e as rotas de Plataforma. Os adaptadores constroem séries e comparativos a partir de dados reais, preservando nulos, filtros e metadados; a camada gráfica compartilhada trata responsividade, referências educativas e redução da densidade visual. Resultados e Comparativos são as telas afetadas; Informações gerais permanece legada. A figura não representa cada componente visual do site.
@@ -1816,23 +1816,23 @@ erDiagram
     DEVICE_EMBEDDED ||--o{ SPO2_SAMPLE : "incorpora"
     DEVICE_EMBEDDED ||--o{ PPG_SAMPLE : "incorpora"
     PACIENT {
-        ObjectId _id
-        string _gameToken
+        ObjectId id PK "campo _id no MongoDB"
+        string gameToken "campo _gameToken no MongoDB"
     }
     PLAY_SESSION {
         string pacientId
         number sessionNumber
     }
     PLATAFORM_OVERVIEW {
-        ObjectId _id
+        ObjectId id PK "campo _id no MongoDB"
         string pacientId
-        string _gameToken
+        string gameToken "campo _gameToken no MongoDB"
         string clientRunId
         ObjectId flowDataDevicesId
     }
     FLOW_DATA_DEVICE {
-        ObjectId _id
-        string _gameToken
+        ObjectId id PK "campo _id no MongoDB"
+        string gameToken "campo _gameToken no MongoDB"
     }
     DEVICE_EMBEDDED {
         string deviceName
@@ -1877,14 +1877,14 @@ flowchart TD
     M["minigameoverviews — flowDataRounds"]
     F["flowdatadevices — documento com _gameToken"]
     D["flowDataDevices[] — Pitaco 3.0 / schemaVersion 1"]
-    P -->|pacientId lógico| C
-    P -->|pacientId lógico| G
-    P -->|pacientId lógico| S
-    P -->|pacientId lógico| O
-    P -->|pacientId lógico| M
-    U -.->|Escopo de conta / paciente opcional| P
-    O -->|ObjectId flowDataDevicesId| F
-    M -->|ObjectId por rodada| F
+    P -->|"pacientId lógico"| C
+    P -->|"pacientId lógico"| G
+    P -->|"pacientId lógico"| S
+    P -->|"pacientId lógico"| O
+    P -->|"pacientId lógico"| M
+    U -.->|"Escopo de conta / paciente opcional"| P
+    O -->|"ObjectId flowDataDevicesId"| F
+    M -->|"ObjectId por rodada"| F
     F --> D
     D --> A["flowData[] — fluxo e timestamp"]
     D --> B["bpmData[] — estimativas e qualidade"]
@@ -2969,7 +2969,7 @@ O cadastro, contas, parâmetros legados, calibração e demais registros existen
 flowchart TD
     F["PITACO — pressão, RED/IR, contato e G1"]
     U["Unity — processamento e HUD"]
-    L[("JSON local / pendências — PR #14")]
+    L[("JSON local / pendências — PR 14")]
     A["Azure Functions — validação e escrita"]
     D[("MongoDB Atlas — overview e quatro séries")]
     Q["API de consulta e resumos"]
@@ -2977,13 +2977,13 @@ flowchart TD
     T["Usuário autorizado"]
     X["Logs técnicos"]
     B["Backups / exportações quando existentes — política a verificar"]
-    F -->|USB / JSONL| U
-    U -->|Registro local na PR #14| L
-    U -->|HTTPS / JSON — PR #14| A
-    A -->|Persistência| D
-    Q -->|Consulta por escopo| D
-    Q -->|HTTPS / JSON| W
-    T -->|Consulta| W
+    F -->|"USB / JSONL"| U
+    U -->|"Registro local na PR 14"| L
+    U -->|"HTTPS / JSON — PR 14"| A
+    A -->|"Persistência"| D
+    Q -->|"Consulta por escopo"| D
+    Q -->|"HTTPS / JSON"| W
+    T -->|"Consulta"| W
     F -.-> X
     U -.-> X
     A -.-> X
@@ -3024,8 +3024,8 @@ flowchart TD
     H["Registrar resultado e comunicar ao titular"]
     I["Registrar falha, corrigir e verificar novamente"]
     A --> B --> C --> D --> E --> F --> G
-    G -->|Sim| H
-    G -->|Não| I
+    G -->|"Sim"| H
+    G -->|"Não"| I
     I --> D
 ```
 
@@ -3156,16 +3156,15 @@ A numeração M1–M11 pertence à proposta acadêmica. A numeração 0–4 abai
 ### Linha do tempo da consolidação
 
 ```mermaid
-timeline
-    title Desenvolvimento e consolidação documental em 2026
-    09/11/2026 : Marco 0 - USB e telemetria Unity
-    13/11/2026 : Marco 1.5 - PPG, G1 e HUD
-    22/11/2026 : Marcos 2 e 3 - Mixer, firmware e processamento
-    23/11/2026 : Marco 4 - API, web e ensaio de persistência
-               : PR Unity 14 aberta em UTC
-    30/11/2026 : Prazo oficial de Portfólio
-    01/12/2026 : PR de revisão documental da RFC
-    02/12/2026 : Registro do encerramento do desenvolvimento
+flowchart TD
+    M0["09/11/2026 — Marco 0: USB e telemetria Unity"]
+    M1["13/11/2026 — Marco 1.5: PPG, G1 e HUD"]
+    M23["22/11/2026 — Marcos 2 e 3: Mixer, firmware e processamento"]
+    M4["23/11/2026 — Marco 4: API, web e ensaio de persistência<br/>PR Unity 14 aberta em UTC"]
+    P["30/11/2026 — Prazo oficial de Portfólio"]
+    R["01/12/2026 — PR de revisão documental da RFC"]
+    E["02/12/2026 — Registro do encerramento do desenvolvimento"]
+    M0 --> M1 --> M23 --> M4 --> P --> R --> E
 ```
 
 A linha do tempo representa eventos documentados, não um novo cronograma. O registro de encerramento em 02/12 corresponde à informação prestada pelo responsável nesta revisão, não necessariamente à data do último commit funcional.
