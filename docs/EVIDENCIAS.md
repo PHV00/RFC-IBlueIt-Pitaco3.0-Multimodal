@@ -66,4 +66,8 @@ As referências são um **índice**, não um atestado de estado atual do merge. 
 - [ ] Verificação formal de acesso público ao código do firmware essencial.
 - [ ] Matriz requisito da RFC → commit → teste → status, após revisão da RFC.
 
+## 6. Evidências audiovisuais
+
+[Inventário de vídeos de demonstração](evidencias/videos/README.md) — registros do protótipo, aquisição, gameplay e dashboard (arquivos de vídeo pendentes de publicação).
+
 [Ver riscos correspondentes →](LIMITACOES.md)
