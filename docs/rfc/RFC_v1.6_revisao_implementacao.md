@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 4 foram revisados à luz dos Marcos 03 e 04; os capítulos 5 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 5 foram revisados à luz dos Marcos 03 e 04; os capítulos 6 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -1414,145 +1414,456 @@ O Playbook prevê feedback inicial de usuários como complemento opcional. Não 
 # 5. Arquitetura do Sistema
 ---
 
+A arquitetura preserva a finalidade do sistema biomédico I Blue It e a fundamentação do Flow Psicofisiológico de Dias (2024).[2] A arquitetura multimodal 123-SGR é o contexto preexistente; a contribuição desta pesquisa permanece a integração da oximetria no PITACO e no ecossistema. A implementação evoluiu por extensão incremental, preservando o jogo, a inferência ONNX, os serviços e o modelo documental legado quando possível.
+
+Esta revisão distingue **implementado em código**, **experimental**, **legado**, **integração em branch** e **planejado/pendente**, conforme capítulo 2. A API e o frontend encontram-se consolidados em main; a gravação das novas séries pela Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta em rascunho em 02/12/2026. A SpO₂ é DEMO não calibrada; a integridade do PPG não comprova segurança fisiológica.
+
+Os diagramas originais, inclusive os modelos de dados planejados, permanecem na [RFC v1.5, capítulo 5](RFC_v1.5_original.md#5-arquitetura-do-sistema). Os diagramas Mermaid desta revisão são representações arquiteturais editáveis, não capturas ou provas de execução.
+
 ## 5.1 Diagrama C4
 
 ### 5.1.1 Nível 1 — Diagrama de Contexto
 
-O diagrama de contexto apresenta o sistema biomédico I Blue It com a melhoria proposta como uma caixa preta central. Neste nível, tratamos todos os componentes internos do sistema, como jogo, backend, banco de dados, dashboard e sensores como um único ecossistema. O objetivo é mostrar apenas como o sistema se relaciona com os principais atores externos.
+O sistema biomédico I Blue It com a melhoria proposta é representado como uma caixa preta. Os dispositivos, jogo, serviços e dashboard integram a mesma fronteira conceitual. Os atores permanecem os mesmos: paciente que realiza exercícios respiratórios e recebe feedback, e profissional da saúde que configura, supervisiona e consulta resultados. Serviços de hospedagem utilizados pelo sistema são detalhados no nível 2; não se presume nova integração externa com prontuário ou identidade.
 
-Os principais atores são: 
 
-- Paciente, que realiza os exercícios respiratórios e recebe feedback durante a sessão,
-- Profissional da saúde, que configura os parâmetros terapêuticos, acompanha os dados registrados e analisa os resultados.
+```mermaid
+flowchart LR
+    P["Paciente — pessoa"]
+    T["Profissional da saúde — pessoa"]
+    S["I Blue It — sistema biomédico<br/>Exergame respiratório com extensão de oximetria PITACO 3.0"]
+    P -->|Realiza exercício e fornece sinais| S
+    S -->|Feedback do jogo e estado técnico| P
+    T -->|Configura, supervisiona e consulta| S
+    S -->|Apresenta resultados e histórico| T
+```
 
-<img width="5208" height="1048" alt="image" src="https://github.com/user-attachments/assets/cb25a766-02ff-4838-9c78-b2bc4d4f6532" />
+O valor entregue é a disponibilização de dados respiratórios e ópticos para acompanhamento e pesquisa, não diagnóstico automatizado. A finalidade de apoio à segurança fisiológica permanece condicionada a validação.
 
----
 ### 5.1.2 Nível 2 — Diagrama de Containers
 
-Neste nível, mostramos quais são os seus principais componentes, stacks e protocolos de comunicação, tendo um resumo em forma de tabela logo abaixo e abaixo deste o diagrama referente: 
+Neste nível decompõe-se o sistema em unidades de execução e armazenamento. As aplicações estão distribuídas em quatro repositórios de implementação; o repositório central reúne documentação e artefatos de pesquisa. A Unity executa localmente e atua como **gateway de aplicação IoT**, estabelecendo conexão direta com o dispositivo e comunicação pela internet com a API. Não há exigência de acesso direto do ESP32 à internet.
 
-| Container | Função no sistema |
-|---|---|
-| **Jogo I Blue It** | Executa a sessão de reabilitação, controla o personagem, ajusta dinamicamente a dificuldade, interpreta os sinais respiratórios e aplica as regras de pausa ou interrupção da sessão.|
-| **Dispositivos biomédicos** | Capturam sinais respiratórios e fisiológicos do paciente, como fluxo respiratório, pressão, expansão torácica e saturação sanguínea. |
-| **Back-end / API** | Recebe os dados gerados pelo jogo, processa requisições do dashboard e centraliza a comunicação com o banco de dados. |
-| **Banco de Dados** | Armazena pacientes, sessões, medições, histórico de uso, eventos de pausa, eventos de interrupção e dados de segurança. |
-| **Health InfoCharts** | Interface web utilizada pelo profissional da saúde para visualizar gráficos, histórico, estatísticas e eventos relevantes da sessão. |
-| **Módulo de Exportação** | Permite gerar arquivos ou relatórios com os dados registrados, facilitando análises externas ou documentação clínica. |
-<!-- <img width="7040" height="2228" alt="image" src="https://github.com/user-attachments/assets/61d7fb7f-51ac-4984-8dc9-f0c608b36c23" /> -->
 
-<img width="7040" height="2768" alt="image" src="https://github.com/user-attachments/assets/2999079d-73b7-4ad7-8fb0-7623eb79ec14" />
+```mermaid
+flowchart TB
+    P["Paciente"]
+    T["Profissional da saúde"]
+    subgraph SYS["Sistema I Blue It"]
+        F["PITACO 3.0 — firmware<br/>ESP32-C3 / Arduino C/C++<br/>Pressão, PPG, contato e G1"]
+        U["I Blue It — aplicativo local / Unity C#<br/>Controle, estimadores, HUD, Mixer e DeepDDA"]
+        L[("Registro local de execução<br/>JSON — PR #14")]
+        A["API — Azure Functions / Node.js<br/>Endpoints HTTP, validação e acesso aos dados"]
+        D[("MongoDB Atlas<br/>Documentos fisiológicos e legados")]
+        W["Health InfoCharts — aplicação web<br/>React / MUI / Recharts"]
+        F -->|USB serial direto / JSONL| U
+        U -->|JSON local — PR #14| L
+        U -->|HTTPS / JSON POST — novas séries na PR #14| A
+        A -->|Driver MongoDB via Mongoose| D
+        W -->|HTTPS / JSON GET| A
+    end
+    P -->|Exercício e contato óptico| F
+    U -->|Feedback| P
+    T -->|Configuração e supervisão| U
+    T -->|Consulta em navegador| W
+    F -.->|USB ou BLE auxiliar| X["Utilitário Python independente<br/>Bancada, monitoramento e diagnóstico"]
+```
 
----
+| Container | Responsabilidade | Tecnologia / limite |
+|---|---|---|
+| Dispositivo PITACO | Captura respiratória e óptica, contato, G1, BPM auxiliar e transmissão de telemetria. | ESP32-C3; MPX5010DP e MAX30105 no firmware canônico; MAX30102 em variantes de bancada. |
+| Jogo I Blue It | Controle respiratório, processamento PPG, estimativas, HUD, adaptação e gateway IoT. | Unity/C#; ONNX legado; integração Mixer experimental. |
+| Registro local | Armazenamento de resultado/séries e preparação de pendência de envio. | JSON local na PR #14, não serviço remoto independente. |
+| Backend/API | Validação de contratos, escrita e leitura, idempotência, resumos técnicos. | Azure Functions/Node.js; Function-per-Endpoint, utilitários e modelos compartilhados. |
+| Banco de dados | Documentos legados e séries por execução; associação por identificadores. | MongoDB Atlas/Mongoose; eventos clínicos e decisões completas não persistidos conforme proposta original. |
+| Health InfoCharts | Consulta e visualização de resultados e comparativos. | Aplicação React/MUI/Recharts/Axios; não acessa diretamente o banco. |
+
+O módulo de exportação do RFC original é uma funcionalidade do ecossistema, não uma unidade de execução independente comprovada; a exportação completa das novas séries ainda não foi demonstrada. MANO-BD/manovacuômetro e cinta pertencem ao ecossistema legado, preservado; o recorte detalhado é o PITACO. BLE/GATT e OTA existem no firmware como recursos auxiliares, mas não são o transporte principal da Unity. O bridge Python é independente, não intermediário obrigatório; evitar consumidores simultâneos da mesma porta serial.
 
 ### 5.1.3 Nível 3 — Diagrama de Componentes
 
-Neste nível selecionamos para o aprofundamento e detalhamento sobre a estrutura e organização do software do novo sensor ao PITACO, o SpO2(oxímetro), presente abaixo:
+O detalhamento original do sensor é preservado em finalidade e ampliado para representar cada container separadamente. As setas indicam dependências ou fluxo lógico, não necessariamente chamadas síncronas, classes isoladas ou processos independentes.
 
-<img width="6448" height="3760" alt="image" src="https://github.com/user-attachments/assets/54b82195-488a-4a96-861f-ce4b1a23e57e" />
-
----
-## 5.2 Modelo de Dados
-
-O modelo abaixo contempla uma abstração DER (diagrama entidade-relacionamento) das principais entidades presentes no banco de dados NoSQL MongoDB do sistema biomédico I Blue It atualmente.
-
-<img width="4156" height="2920" alt="image" src="https://github.com/user-attachments/assets/6a4cd675-c584-4966-bcbd-578d2f8a035c" />
-
-A melhoria utiliza-se de todo o escopo demonstrado no DER, porém estende os atributos das entidades e suas conexões para suportar o Flow Psicofisiológico com DeepDDA. Dessa forma, o modelo passa a registrar não apenas os dados da sessão, dos dispositivos e dos resultados do jogo, mas também os dados psicofisiológicos observados pela IA, as decisões tomadas pelo agente, as ações aplicadas no jogo, as recompensas calculadas e os parâmetros antes e depois dos ajustes dinâmicos. Tais mudanças podem ser vistas abaixo, junto às suas explicações.
-
-Vale resltar que como o DeepDDA opera por ciclos de observação, decisão, ação e recompensa, o modelo de dados precisa registrar não apenas os dados fisiológicos e de desempenho, mas também o estado observado pela IA, a ação escolhida, os parâmetros alterados, a recompensa atribuída e o resultado da decisão. Essa rastreabilidade é necessária para analisar se a integração com dados reais está reproduzindo corretamente o comportamento previsto na prova de conceito de Dias (2024).[2]
+#### C4-C01 — Firmware PITACO
 
 
-<img width="11472" height="13528" alt="image" src="https://github.com/user-attachments/assets/00151e1e-1dde-4abc-9d5b-adb594d2bb4b" />
-
-Segue abaixo uma lista das alterações que a melhoria realiza no banco de dados atual:
-
-#### Renomear FLOW_DATA_DEVICE para SESSION_DEVICE_DATA
-- A estrutura deixa de representar apenas dados de fluxo respiratório. Isso foi feito porque agora a sessão também pode receber dados de outros dispositivos, como o oxímetro, além dos dispositivos respiratórios já utilizados no sistema.
-
-#### Renomear DEVICE_FLOW para DEVICE_SIGNAL
-- O dispositivo passa a registrar diferentes tipos de sinais, não apenas fluxo. Isso foi feito para permitir sinais como flowValue, SpO2 e respiratoryRate.
-
-#### Renomear FLOW_SAMPLE para DEVICE_SAMPLE
-- Cada amostra passa a representar qualquer leitura de dispositivo. Isso foi feito porque uma amostra pode ser de fluxo respiratório, SpO2 ou outro sinal fisiológico usado no Flow Psicofisiológico.
-
-#### Adicionar oxímetro como dispositivo da sessão
-- O oxímetro passa a ser tratado junto aos demais dispositivos usados durante o jogo. Isso foi feito para incluir o monitoramento fisiológico sem criar uma estrutura paralela ao modelo atual.
-
-#### Adicionar campos de status em PLAY_SESSION
-- A sessão passa a armazenar estados como iniciada, em andamento, pausada, finalizada, interrompida ou com erro. Isso foi feito para registrar corretamente sessões que não terminam de forma normal.
-
-#### Adicionar dados de pausa e interrupção em PLAY_SESSION
-- A sessão passa a guardar informações como quantidade de pausas, momento da interrupção, origem da interrupção e motivo. Isso foi feito para explicar por que uma sessão foi pausada ou encerrada antes do previsto.
-
-#### Adicionar limites fisiológicos da sessão
-- A sessão passa a armazenar valores usados para monitoramento, como limite mínimo de SpO2, ação em caso de SpO2 baixa e demais parâmetros de segurança. Isso foi feito para deixar claro quais regras foram usadas pelo sistema durante a execução da sessão.
-
-#### Adicionar eventos da sessão em PLAY_SESSION
-- A sessão passa a guardar eventos como pausa por SpO2 baixa, retomada, interrupção, alerta fisiológico ou ação gerada pela IA. Isso foi feito para manter um histórico do que aconteceu durante a execução do jogo.
-
-#### Adicionar playSessionId em PLATAFORM_OVERVIEW e MINIGAME_OVERVIEW
-- Os resultados da plataforma e dos minigames passam a estar ligados diretamente a uma sessão. Isso foi feito para saber em qual sessão cada resultado ocorreu, especialmente quando houver pausa, interrupção ou ajuste dinâmico durante o uso do jogo.
-
-#### Adicionar suporte ao Flow Psicofisiológico com DeepDDA
-- O modelo passa a registrar se a sessão utilizou o módulo DeepDDA, qual modelo de IA foi usado, quais observações foram feitas, quais ações foram tomadas e quais recompensas foram calculadas. Isso foi feito porque o Flow Psicofisiológico considera dados multimodais, multidados e inteligência artificial para ajustar o esforço exigido ao estado do paciente.
-
-#### Adicionar registro de decisões do DeepDDA
-- Cada decisão tomada pela IA passa a ser registrada com os dados observados, a ação escolhida, o estado resultante e a recompensa recebida. Isso foi feito para garantir rastreabilidade e permitir análise posterior das decisões tomadas pelo agente.
-
-#### Adicionar snapshots dos parâmetros do jogo
-- Os parâmetros do jogo passam a ser registrados antes e depois de ajustes realizados pela IA. Isso foi feito para saber quais configurações estavam ativas no momento da decisão e quais alterações foram aplicadas.
-
-#### Adicionar elementos de ajuste dinâmico de dificuldade
-- O modelo passa a incluir alteração de fase, nível, velocidade, tamanho, posição, repetição ou outros parâmetros do jogo, quando definidos pelo DeepDDA. Isso foi feito porque a melhoria proposta implementa o Flow Psicofisiológico, e não apenas pausa ou interrupção da sessão.
-
----
-
-Como já citado, o banco de dados da aplicação será o NoSQL MongoDB. Segue abaixo a lista de coleções, diagrama NoSQL/documental e, por fim, os JSONs de exemplificação.
-
----
-
-```text
-MongoDB
- ├── pacients
- ├── userAccounts
- ├── calibrationOverviews
- ├── gameParameters
- ├── playSessions
- ├── plataformOverviews
- ├── minigameOverviews
- ├── sessionDeviceData
- ├── deepDdaModels
- ├── deepDdaDecisions
- └── gameParameterSnapshots
+```mermaid
+flowchart TB
+    O["Sensor MAX3010x — I2C"]
+    R["MPX5010DP — entrada analógica"]
+    subgraph F["Container firmware ESP32-C3"]
+        M["Orquestrador — frimeware2.4.ino"]
+        D["Driver SparkFun local — FIFO64"]
+        P["Aquisição PPG — pitaco_ppg_sensor.ino"]
+        A["Aquisição respiratória — pitaco_respiration.ino"]
+        C["Contato / SQI — pitaco_ppg_contact_sqi.ino"]
+        B["BPM auxiliar — pitaco_ppg_bpm.ino"]
+        G["Gate 01 — gate_01_integrity.ino"]
+        J["Serialização — pitaco_ppg_json.ino"]
+        K["Comandos — pitaco_commands.ino"]
+        T["Transporte USB / BLE / OTA — pitaco_ble_ota.ino"]
+        M --> P
+        M --> A
+        M --> K
+        D --> P
+        P --> C
+        P --> B
+        P --> G
+        C --> J
+        B --> J
+        G --> J
+        P --> J
+        A --> J
+        J --> T
+        K --> T
+    end
+    O --> D
+    R --> A
+    T -->|USB JSONL| U["Unity"]
+    T -.->|USB ou BLE| X["Diagnóstico auxiliar"]
 ```
 
-### Suas conexões:
+| Componente | Responsabilidade / localização |
+|---|---|
+| Orquestrador | `frimeware2.4/frimeware2.4.ino`: setup, loop, estado compartilhado e inclusão explícita dos módulos. |
+| Aquisição respiratória | `sensors/pitaco_respiration.ino`: leitura e processamento de pressão, mantendo o fluxo legado. |
+| Aquisição PPG | `sensors/pitaco_ppg_sensor.ino`: inicialização, polling, FIFO, pares RED/IR, timestamps, diagnóstico de falhas. |
+| Driver | `src/vendor_sparkfun_max3010x/`: biblioteca SparkFun local, com proteção FIFO64 e licença preservada. |
+| Contato | `processing/pitaco_ppg_contact_sqi.ino`: presença óptica e qualificação por janela. |
+| BPM auxiliar | `processing/pitaco_ppg_bpm.ino`: detecção de batimentos e indicação de validade; não é o estimador principal da Unity. |
+| SQI | `sqi/gate_01_integrity.ino`: avaliação inicial de integridade RED/IR, sem reconstrução da forma de onda. |
+| Serialização | `communication/pitaco_ppg_json.ino`: mensagens sample e g1 com valores e estados. |
+| Comunicação | `communication/pitaco_commands.ino` e `pitaco_ble_ota.ino`: comandos legados, USB serial, BLE e OTA. |
 
-<img width="4976" height="1972" alt="image" src="https://github.com/user-attachments/assets/2d7cde95-61d9-42c8-a823-301e7e90630c" />
+O sketch mantém módulos .ino incluídos textualmente e estado global compartilhado. Isso separa responsabilidades no código, mas não equivale a módulos C++ independentes encapsulados. O firmware canônico usa MAX30105; estudos MAX30102/Uno e o ensaio registrado no Marco 04 representam variantes, cuja associação ao binário físico precisa ser rastreada. A nomenclatura histórica 2.4 em diretórios, handshake e classes não redefine o produto PITACO 3.0.
 
-## Estrutura dos dados em JSON:
+Fonte: [arquitetura do firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md) e [sketch](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/frimeware2.4).
+
+#### C4-C02 — Aplicação Unity
+
+
+```mermaid
+flowchart TD
+    F["PITACO — telemetria USB"]
+    subgraph U["Container I Blue It / Unity"]
+        M["PitacoConnectionManager"]
+        S["SerialControllerPitaco24 — parser e filas"]
+        C["PpgProcessingCoordinator — contato, G1, tempo e janela"]
+        E["Estimadores BPM IR e SpO₂ DEMO RED/IR"]
+        H["OximetryHudPresenter — apresentação"]
+        B["OximetryDataBridge — origem e elegibilidade"]
+        X["MixerManager / regras e recompensas experimentais"]
+        I["DeepDDAAgent — inferência ONNX legada"]
+        G["Controle respiratório / jogo e desempenho"]
+        R["Gravação de execução e quatro séries — PR #14"]
+        D["DataManager / integração HTTP — PR #14"]
+        M --> S
+        S --> C
+        S --> G
+        C --> E
+        E --> C
+        C --> H
+        C --> B
+        B --> X
+        G --> I
+        X -.->|Integração indireta| I
+        I -->|Ações legadas| G
+        X -.->|Regras experimentais| G
+        S --> R
+        C --> R
+        G --> R
+        R --> D
+    end
+    F --> S
+    D -->|HTTPS / JSON| A["API Azure"]
+    R --> L[("JSON local")]
+```
+
+| Componente | Responsabilidade |
+|---|---|
+| PitacoConnectionManager / SerialControllerPitaco24 | Identificar protocolo, receber e interpretar JSONL, distribuir amostras e estados, acompanhar fila e tempos. |
+| PpgProcessingCoordinator | Orquestrar elegibilidade técnica, contato, G1, continuidade, reset/recuperação e publicação. |
+| Estimadores | BPM por autocorrelação do IR; SpO₂ demonstrativa por relação RED/IR; valores indisponíveis permanecem nulos. |
+| OximetryHudPresenter | Estado técnico, estimativas atuais e médias móveis de até 60 s; retenções visuais delimitadas. |
+| OximetryDataBridge | Snapshot de origem, frescor, validade e elegibilidade; não consome HOLD visual como medida nova. |
+| Mixer e DeepDDAAgent | Regras/recompensas experimentais e adaptação legada; ONNX de 16 observações preservado. |
+| Captura / DataManager | Gravação por execução, JSON local e envio remoto na branch PR #14; não comprova persistência integral de decisões. |
+
+O jogo não depende de um serviço Python para interpretar os sinais. O coordenador respeita o G1 decidido no firmware; diagnósticos shadow não o substituem. Ver [consolidação Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) e [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14).
+
+#### C4-C03 — Backend
+
+
+```mermaid
+flowchart TD
+    U["Unity — POST"]
+    W["Health InfoCharts — GET"]
+    subgraph A["Container Azure Functions"]
+        S["SendPlataformOverview — escrita"]
+        Q["GetPacientPlataformOverview / GetFlowDataDevice<br/>GetPacientPlataformPhysiologySummary — leitura"]
+        V["Utilitários de autenticação / GameToken e validações"]
+        C["Pitaco3Contract — contrato e identidade"]
+        R["Pitaco3Read — filtros e resumos"]
+        P["PlataformOverview — schema Mongoose"]
+        F["FlowDataDevice — schema Mongoose"]
+        S --> V
+        Q --> V
+        S --> C
+        Q --> R
+        S --> P
+        S --> F
+        Q --> P
+        Q --> F
+    end
+    U --> S
+    W --> Q
+    P --> D[("MongoDB Atlas")]
+    F --> D
+```
+
+O padrão preservado é Function-per-Endpoint, com funções HTTP e módulos compartilhados. Não implica microsserviços independentes. O contrato puro valida séries sem depender de MongoDB; a função de escrita calcula resumo respiratório, verifica identidade, grava documentos e tenta limpeza compensatória em falha. Não se afirma transação multi-documento. Os endpoints de leitura aplicam escopo por token e produzem resumos técnicos. O índice parcial único por token/run está declarado no schema; sua existência no Atlas precisa de verificação.
+
+Fonte: [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [SendPlataformOverview](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/SendPlataformOverview/index.js), [Pitaco3Contract](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Contract.js) e [Pitaco3Read](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Read.js).
+
+#### C4-C04 — Frontend
+
+
+```mermaid
+flowchart TD
+    T["Profissional da saúde"]
+    subgraph W["Container Health InfoCharts"]
+        R["Página Resultados"]
+        C["Página Comparativos"]
+        P["Pitaco3ResultsPanel"]
+        Q["Pitaco3ComparativePanel"]
+        A["services/api/pitaco3.js — Axios"]
+        D["services/pitaco3Data.js — adaptadores"]
+        F["services/pitaco3References.js"]
+        S["SignalChart"]
+        L["SharedLineChart — Recharts"]
+        R --> P
+        C --> Q
+        P --> A
+        Q --> A
+        P --> D
+        Q --> D
+        P --> S
+        Q --> L
+        S --> L
+        F --> S
+        F --> L
+    end
+    T --> R
+    T --> C
+    A -->|HTTPS / JSON| API["Azure Functions"]
+```
+
+Os painéis PITACO 3.0 reutilizam os seletores existentes e as rotas de Plataforma. Os adaptadores constroem séries e comparativos a partir de dados reais, preservando nulos, filtros e metadados; a camada gráfica compartilhada trata responsividade, referências educativas e redução da densidade visual. Resultados e Comparativos são as telas afetadas; Informações gerais permanece legada. A figura não representa cada componente visual do site.
+
+Fonte: [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) e [referências e UX](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/PITACO3_FRONTEND_REFERENCES.md).
+
+### Contratos e integração entre containers
+
+| Caminho | Contrato e protocolo |
+|---|---|
+| Sensor óptico → firmware | I²C, driver SparkFun, FIFO de amostras RED/IR. |
+| Sensor respiratório → firmware | Leitura analógica e processamento de pressão MPX5010DP. |
+| Firmware → Unity | USB/serial 115200, identificação histórica `i` → `echo2.4p`, mensagens JSONL e comandos legados. |
+| Firmware → utilitário auxiliar | USB ou BLE/GATT, notificações JSONL fragmentadas em 20 bytes; OTA é auxiliar. |
+| Unity → API | HTTPS / JSON POST, GameToken, identidade de execução e quatro séries na PR #14. |
+| API → MongoDB | Modelos Mongoose e driver MongoDB, persistência e consultas documentais. |
+| Web → API | HTTPS / JSON GET, escopo GameToken e filtros de consulta. |
+
+Exemplos **ilustrativos**, não logs capturados, do protocolo firmware (cada objeto é uma linha; abaixo formatado para leitura):
+
+
+```json
+{
+  "type": "sample",
+  "seq": 120,
+  "t_ms": 6000,
+  "ppg": {
+    "red": 54000,
+    "ir": 68000,
+    "bpm": null,
+    "bpm_valid": false
+  },
+  "mpx5010dp": {
+    "pressure_pa": 125,
+    "valid": true
+  },
+  "sqi": {
+    "g1": true,
+    "reason": 0,
+    "contact": true
+  }
+}
+```
+
+```json
+{
+  "type": "g1",
+  "t_ms": 5000,
+  "window": 1,
+  "sqi": {
+    "g1": true,
+    "reason": 0,
+    "samples": 125
+  }
+}
+```
+
+Os tempos do dispositivo são relativos em milissegundos; `seq` é sequência do firmware, não identificador global. O BPM auxiliar pode ser nulo mesmo com G1 aprovado. O código diferencia ausência de contato por reason 10 no sample. A Unity mantém controle temporal próprio; não confundir timestamp de recepção, deviceTimeMs e horário persistido.
+
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| POST | `/api/plataforms` | Gravar resultado e séries por execução; 201 novo, 200 reenvio idempotente, 409 conflito. |
+| GET | `/api/pacients/{pacientId}/plataforms` | Histórico com filtros e paginação conforme contrato. |
+| GET | `/api/flowdata/{flowDataDeviceId}` | Documento de sinais. |
+| GET | `/api/pacients/{pacientId}/plataforms/physiology-summary` | Resumos técnicos por execução. |
+
+A API rejeita contrato inválido (400), token inválido (403), payload acima do limite (413) e falha interna (500). O detalhe dos fluxos de erro está em D09; não se pressupõe reenvio automático universal. As rotas legadas permanecem. A descrição dos formatos não substitui a documentação de observabilidade com exemplos reais de logs.
+
+---
+
+## 5.2 Modelo de Dados
+
+O banco é NoSQL MongoDB. A proposta original contemplava reorganização genérica de sinais, rastreabilidade completa das decisões DeepDDA e estados clínicos da sessão. A implementação preservou as coleções e referências existentes, acrescentando campos e séries específicos para compatibilidade com o legado. A justificativa científica permanece: como o DeepDDA opera por ciclos de observação, decisão, ação e recompensa, o registro desses elementos é necessário para avaliar a reprodução do Flow Psicofisiológico de Dias (2024).[2] A persistência integral desse ciclo não foi concluída.
+
+### 5.2.1 Modelo lógico e legado preservado
+
+
+```mermaid
+erDiagram
+    PACIENT ||--o{ PLAY_SESSION : "pacientId lógico"
+    PACIENT ||--o{ CALIBRATION_OVERVIEW : "pacientId lógico"
+    PACIENT ||--o{ GAME_PARAMETER : "pacientId lógico"
+    PACIENT ||--o{ PLATAFORM_OVERVIEW : "pacientId lógico"
+    PACIENT ||--o{ MINIGAME_OVERVIEW : "pacientId lógico"
+    PACIENT o|--o{ USER_ACCOUNT : "pacientId opcional"
+    PLATAFORM_OVERVIEW }o--o| FLOW_DATA_DEVICE : "flowDataDevicesId"
+    MINIGAME_OVERVIEW ||--o{ ROUND_EMBEDDED : "incorpora rodadas"
+    ROUND_EMBEDDED }o--o| FLOW_DATA_DEVICE : "flowDataDevicesId"
+    FLOW_DATA_DEVICE ||--o{ DEVICE_EMBEDDED : "incorpora dispositivos"
+    DEVICE_EMBEDDED ||--o{ FLOW_SAMPLE : "incorpora"
+    DEVICE_EMBEDDED ||--o{ BPM_SAMPLE : "incorpora"
+    DEVICE_EMBEDDED ||--o{ SPO2_SAMPLE : "incorpora"
+    DEVICE_EMBEDDED ||--o{ PPG_SAMPLE : "incorpora"
+    PACIENT {
+        ObjectId _id
+        string _gameToken
+    }
+    PLAY_SESSION {
+        string pacientId
+        number sessionNumber
+    }
+    PLATAFORM_OVERVIEW {
+        ObjectId _id
+        string pacientId
+        string _gameToken
+        string clientRunId
+        ObjectId flowDataDevicesId
+    }
+    FLOW_DATA_DEVICE {
+        ObjectId _id
+        string _gameToken
+    }
+    DEVICE_EMBEDDED {
+        string deviceName
+        number schemaVersion
+        number rawSamplesOmitted
+    }
+```
+
+O DER é uma abstração lógica, não um schema relacional executado: as associações por `pacientId` usam string e as referências a FlowDataDevice usam ObjectId; MongoDB não impõe chaves estrangeiras como em banco relacional. As cardinalidades expressam estrutura pretendida/possível conforme campos do schema, não restrições de integridade referencial garantidas. Não há associação direta por `playSessionId` nos resultados observados. Os documentos incorporados não são coleções independentes.
+
+### 5.2.2 Alterações previstas na v1.5 e decisão atual
+
+| Alteração originalmente prevista | Revisão de arquitetura e estado |
+|---|---|
+| Renomear FLOW_DATA_DEVICE para SESSION_DEVICE_DATA | **Alterada:** manter FlowDataDevice; extensão aditiva sem migração de nome. |
+| Renomear DEVICE_FLOW para DEVICE_SIGNAL | **Alterada:** manter flowDataDevices[] e usar arrays específicos de sinais. |
+| Renomear FLOW_SAMPLE para DEVICE_SAMPLE | **Alterada:** manter amostra respiratória legada e definir campos próprios para BPM, SpO₂ e RAW. |
+| Adicionar oxímetro como dispositivo da sessão | **Alterada:** sensor incorporado ao PITACO 3.0, não um documento separado obrigatório. |
+| Adicionar status em PLAY_SESSION | **Pendente:** schema permanece pacientId/sessionNumber, sem estados clínicos ampliados. |
+| Adicionar dados de pausa e interrupção em PLAY_SESSION | **Pendente:** preservação local por execução não demonstra registro completo de pausa e retomada. |
+| Adicionar limites fisiológicos da sessão | **Pendente:** limites individuais do terapeuta não implementados no schema; referências educativas não equivalem a limites. |
+| Adicionar eventos da sessão em PLAY_SESSION | **Pendente:** logs técnicos e metadados não equivalem a eventos clínicos persistidos. |
+| Adicionar playSessionId em PLATAFORM_OVERVIEW e MINIGAME_OVERVIEW | **Alterada/parcial:** vínculo por pacientId e flowDataDevicesId; clientRunId na plataforma. Associação clínica integral pendente. |
+| Adicionar suporte ao Flow Psicofisiológico com DeepDDA | **Parcial:** integração experimental do Mixer, modelo ONNX legado; modelo documental ampliado não demonstrado. |
+| Adicionar registro de decisões do DeepDDA | **Parcial:** instrumentação, sem coleção de decisões e persistência integral por decisão. |
+| Adicionar snapshots dos parâmetros do jogo | **Pendente:** parâmetros existentes não equivalem a snapshots antes/depois vinculados à decisão. |
+| Adicionar elementos de ajuste dinâmico de dificuldade | **Parcial:** ações/recompensas legadas e regras experimentais; trilha persistente completa não concluída. |
+
+As alterações não eliminam os requisitos pendentes. Os objetivos e os esquemas propostos de sessão, limites, decisões e snapshots continuam rastreáveis na v1.5 e no capítulo 2. A estrutura genérica de documentos foi substituída na entrega atual por um contrato versionado e compatível com os consumidores existentes.
+
+### 5.2.3 Modelo documental implementado
+
+
+```mermaid
+flowchart TD
+    P["pacients — perfil e capacidades"]
+    U["useraccounts — conta e gameToken"]
+    C["calibrationoverviews — calibração"]
+    G["gameparameters — parâmetros"]
+    S["playsessions — contador de sessões"]
+    O["plataformoverviews — execução, clientRunId, pacientId, flowDataDevicesId"]
+    M["minigameoverviews — flowDataRounds"]
+    F["flowdatadevices — documento com _gameToken"]
+    D["flowDataDevices[] — Pitaco 3.0 / schemaVersion 1"]
+    P -->|pacientId lógico| C
+    P -->|pacientId lógico| G
+    P -->|pacientId lógico| S
+    P -->|pacientId lógico| O
+    P -->|pacientId lógico| M
+    U -.->|Escopo de conta / paciente opcional| P
+    O -->|ObjectId flowDataDevicesId| F
+    M -->|ObjectId por rodada| F
+    F --> D
+    D --> A["flowData[] — fluxo e timestamp"]
+    D --> B["bpmData[] — estimativas e qualidade"]
+    D --> E["spo2Data[] — DEMO e qualidade"]
+    D --> R["ppgRawData[] — RED / IR e metadados"]
+```
+
+O recorte relevante contém oito modelos/coleções correspondentes aos schemas consultados, não um inventário exaustivo de toda a base Atlas. As denominações camelCase usadas neste RFC são nomes lógicos históricos; Mongoose utiliza nomes de coleção pluralizados em minúsculas por padrão, como `plataformoverviews` e `flowdatadevices`.
+
+A execução possui `clientRunId` (GUID de 32 caracteres hexadecimais, obrigatório para Pitaco 3.0), escopo `_gameToken` e referência `flowDataDevicesId`. O backend valida identidade por paciente, stageId, fase, nível, início e fim; reenvio idêntico retorna o registro existente, conflito retorna 409. O índice parcial único `unique_plataform_stage_run_by_token` é declarado em Mongoose, sem confirmação de aplicação no Atlas. O índice ignora históricos sem clientRunId. Não se afirma que reenvio com mesma identidade compara byte a byte todas as séries.
+
+| Limite contratual | Valor |
+|---|---:|
+| Dispositivos por payload | 1 a 4 |
+| Amostras de fluxo por dispositivo | até 100.000 |
+| Estimativas BPM por dispositivo | até 30.000 |
+| Estimativas SpO₂ por dispositivo | até 30.000 |
+| Pares RAW RED/IR por dispositivo | até 12.000 |
+| Payload JSON | até 9 MiB |
+
+As séries ópticas opcionais são compatíveis com registros antigos; `rawSamplesOmitted` explicita omissões quando informado. O contrato valida tipos, timestamps e intervalos numéricos, não a precisão fisiológica. A SpO₂ da entrega é DEMO; `isDemonstration` é booleano no contrato, não certificado de calibração para valores futuros. Os limites são regras de validação, não capacidade de produção comprovada.
+
+### 5.2.4 Estrutura dos dados em JSON — schemas atuais
+
+Os exemplos seguintes são **mapas de campos/tipos** do schema Mongoose, não payloads de produção, registros reais ou indicação de obrigatoriedade de todos os campos. Date é BSON Date na persistência e normalmente ISO 8601 na comunicação JSON; ObjectId é identificador BSON, distinto dos campos string. Subdocumentos podem conter _id gerado pelo Mongoose e documentos podem conter metadados automáticos como __v, omitidos nos mapas por clareza. Os campos de timestamps seguem a configuração observada: created_at, updated_at, updated_At ou updatedAt conforme o modelo.
 
 <details>
-<summary><strong>pacients</strong></summary>
+<summary><strong>pacients — schema atual</strong></summary>
 
 #### pacients
+
+Perfil e capacidades respiratórias existentes. Não contém defaultMinSpo2 ou defaultSpo2Action no schema observado.
+
+Fonte: [Pacient.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pacient.js).
 
 ```json
 {
   "_id": "ObjectId",
   "_gameToken": "string",
-
   "name": "string",
-  "birthday": "Date",
   "sex": "string",
-  "height": "number",
-  "weight": "number",
+  "observations": "string",
   "condition": "string",
   "ethnicity": "string",
-  "observations": "string",
-
+  "birthday": "Date",
   "capacitiesPitaco": {
     "insPeakFlow": "number",
     "expPeakFlow": "number",
@@ -1560,7 +1871,6 @@ MongoDB
     "expFlowDuration": "number",
     "respiratoryRate": "number"
   },
-
   "capacitiesMano": {
     "insPeakFlow": "number",
     "expPeakFlow": "number",
@@ -1568,7 +1878,6 @@ MongoDB
     "expFlowDuration": "number",
     "respiratoryRate": "number"
   },
-
   "capacitiesCinta": {
     "insPeakFlow": "number",
     "expPeakFlow": "number",
@@ -1576,23 +1885,20 @@ MongoDB
     "expFlowDuration": "number",
     "respiratoryRate": "number"
   },
-
   "unlockedLevels": "number",
   "accumulatedScore": "number",
   "playSessionsDone": "number",
-
+  "currentPerformance": "number",
+  "currentBorgScale": "number",
+  "weight": "number",
+  "height": "number",
+  "pitacoThreshold": "number",
+  "manoThreshold": "number",
+  "cintaThreshold": "number",
   "calibrationPitacoDone": "boolean",
   "calibrationManoDone": "boolean",
   "calibrationCintaDone": "boolean",
   "howToPlayDone": "boolean",
-
-  "pitacoThreshold": "number",
-  "manoThreshold": "number",
-  "cintaThreshold": "number",
-
-  "defaultMinSpo2": "number",
-  "defaultSpo2Action": "string",
-
   "created_at": "Date",
   "updated_at": "Date"
 }
@@ -1601,92 +1907,83 @@ MongoDB
 </details>
 
 <details>
-<summary><strong>userAccounts</strong></summary>
+<summary><strong>userAccounts — schema atual</strong></summary>
 
 #### userAccounts
+
+Conta e escopo de acesso. password identifica o campo do schema, não um valor real ou afirmação sobre proteção criptográfica; política de autorização e armazenamento de credenciais serão examinadas no capítulo 6.
+
+Fonte: [UserAccount.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/UserAccount.js).
 
 ```json
 {
   "_id": "ObjectId",
-
   "fullname": "string",
   "username": "string",
   "password": "string",
   "email": "string",
   "role": "string",
-
-  "pacientId": "ObjectId",
-
+  "pacientId": "string",
   "gameToken": {
     "token": "string",
-    "description": "string"
+    "description": "string",
+    "createdAt": "Date"
   },
-
   "created_at": "Date",
-  "updated_at": "Date"
+  "updated_At": "Date"
 }
 ```
 
 </details>
 
 <details>
-<summary><strong>calibrationOverviews</strong></summary>
+<summary><strong>calibrationOverviews — schema atual</strong></summary>
 
 #### calibrationOverviews
+
+Registros legados de calibração respiratória, sem calibração fisiológica de SpO₂ demonstrada.
+
+Fonte: [CalibrationOverview.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/CalibrationOverview.js).
 
 ```json
 {
   "_id": "ObjectId",
   "_gameToken": "string",
-
-  "pacientId": "ObjectId",
+  "pacientId": "string",
   "gameDevice": "string",
   "calibrationExercise": "string",
   "calibrationValue": "number",
-
-  "created_at": "Date"
+  "created_at": "Date",
+  "updatedAt": "Date"
 }
 ```
 
 </details>
 
 <details>
-<summary><strong>gameParameters</strong></summary>
+<summary><strong>gameParameters — schema atual</strong></summary>
 
 #### gameParameters
+
+Parâmetros existentes. gameScript, source, basedOnParameterId, appliedDuringSessionId e changeReason não fazem parte deste schema; não confundir a configuração em memória na Unity com a persistência.
+
+Fonte: [GameParameter.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/GameParameter.js).
 
 ```json
 {
   "_id": "ObjectId",
-
-  "pacientId": "ObjectId",
+  "pacientId": "string",
   "stageId": "number",
   "phase": "number",
   "level": "number",
-
   "ObjectSpeedFactor": "number",
+  "Loops": "number",
   "HeightIncrement": "number",
   "HeightUpThreshold": "number",
   "HeightDownThreshold": "number",
   "SizeIncrement": "number",
   "SizeUpThreshold": "number",
   "SizeDownThreshold": "number",
-  "Loops": "number",
-
-  "gameScript": [
-    {
-      "ObjectType": "string",
-      "DifficultyFactor": "number",
-      "PositionYFactor": "number",
-      "PositionXSpacing": "number"
-    }
-  ],
-
-  "source": "string",
-  "basedOnParameterId": "ObjectId",
-  "appliedDuringSessionId": "ObjectId",
-  "changeReason": "string",
-
   "created_at": "Date",
   "updated_at": "Date"
 }
@@ -1695,116 +1992,65 @@ MongoDB
 </details>
 
 <details>
-<summary><strong>playSessions</strong></summary>
+<summary><strong>playSessions — schema atual</strong></summary>
 
 #### playSessions
+
+Associação e contagem legadas de sessões. Estados clínicos, eventos, limites e snapshots previstos não estão neste schema.
+
+Fonte: [PlaySession.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/PlaySession.js).
 
 ```json
 {
   "_id": "ObjectId",
-
-  "pacientId": "ObjectId",
+  "pacientId": "string",
   "sessionNumber": "number",
-
-  "startedAt": "Date",
-  "finishedAt": "Date",
-  "status": "string",
-
-  "wasPaused": "boolean",
-  "pauseCount": "number",
-  "totalPausedDuration": "number",
-  "lastPauseAt": "Date",
-  "lastResumeAt": "Date",
-
-  "wasInterrupted": "boolean",
-  "interruptedAt": "Date",
-  "interruptionReason": "string",
-  "interruptionDescription": "string",
-  "interruptionSource": "string",
-
-  "minSpo2Allowed": "number",
-  "actionOnLowSpo2": "string",
-
-  "deepDdaEnabled": "boolean",
-  "deepDdaModelId": "ObjectId",
-  "initialGameParameterId": "ObjectId",
-  "finalGameParameterId": "ObjectId",
-
-  "flowPsychophysiologicalSummary": {
-    "avgPsychicFlow": "number",
-    "avgPhysiologicalFlow": "number",
-    "minSpo2": "number",
-    "avgSpo2": "number",
-    "avgRespiratoryRate": "number",
-    "totalDdaAdjustments": "number",
-    "totalSafetyEvents": "number"
-  },
-
-  "sessionEvents": [
-    {
-      "eventType": "string",
-      "reason": "string",
-      "timestamp": "Date",
-      "source": "string",
-
-      "signal": "string",
-      "measuredValue": "number",
-      "thresholdValue": "number",
-      "unit": "string",
-
-      "actionTaken": "string",
-      "description": "string"
-    }
-  ],
-
   "created_at": "Date",
-  "updated_at": "Date"
+  "updatedAt": "Date"
 }
 ```
 
 </details>
 
 <details>
-<summary><strong>plataformOverviews</strong></summary>
+<summary><strong>plataformOverviews — schema atual</strong></summary>
 
 #### plataformOverviews
+
+Resultado por execução da fase. O clientRunId identifica o envio moderno; flowDataDevicesId referencia o documento de séries. Não contém playSessionId, sessionDeviceDataId ou os campos de decisões planejados.
+
+Fonte: [PlataformOverview.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/PlataformOverview.js).
 
 ```json
 {
   "_id": "ObjectId",
   "_gameToken": "string",
-
-  "pacientId": "ObjectId",
-  "playSessionId": "ObjectId",
-  "sessionDeviceDataId": "ObjectId",
-
+  "clientRunId": "string",
+  "pacientId": "string",
   "gameDevice": "string",
-  "devices": ["string"],
-
+  "devices": [
+    "string"
+  ],
+  "flowDataDevicesId": "ObjectId",
+  "flowDataDevicesValues": [
+    {
+      "deviceName": "string",
+      "maxFlowValue": "number | null",
+      "minFlowValue": "number | null",
+      "meanFlowValue": "number | null"
+    }
+  ],
   "playStart": "Date",
   "playFinish": "Date",
   "duration": "number",
   "result": "string",
-
-  "sessionStatus": "string",
-  "finishReason": "string",
-
   "stageId": "number",
   "phase": "number",
   "level": "number",
   "relaxTimeSpawned": "boolean",
-
-  "deepDdaUsed": "boolean",
-  "initialPhase": "number",
-  "initialLevel": "number",
-  "finalPhase": "number",
-  "finalLevel": "number",
-  "ddaAdjustmentsCount": "number",
-
   "score": "number",
   "maxScore": "number",
   "scoreRatio": "number",
-
   "TargetsSpawned": "number",
   "TargetsSuccess": "number",
   "TargetsInsSuccess": "number",
@@ -1812,7 +2058,6 @@ MongoDB
   "TargetsFails": "number",
   "TargetsInsFail": "number",
   "TargetsExpFail": "number",
-
   "ObstaclesSpawned": "number",
   "ObstaclesSuccess": "number",
   "ObstaclesInsSuccess": "number",
@@ -1820,69 +2065,200 @@ MongoDB
   "ObstaclesFail": "number",
   "ObstaclesInsFail": "number",
   "ObstaclesExpFail": "number",
-
   "PlayerHp": "number",
   "BorgScale": "number",
-
-  "deviceDataSummary": {
-    "minSpo2": "number",
-    "avgSpo2": "number",
-    "respiratoryFlowPeak": "number"
-  },
-
-  "created_at": "Date"
+  "created_at": "Date",
+  "updatedAt": "Date"
 }
 ```
 
 </details>
 
 <details>
-<summary><strong>minigameOverviews</strong></summary>
+<summary><strong>minigameOverviews — schema atual</strong></summary>
 
 #### minigameOverviews
+
+Modelo legado por rodada. A existência da referência a FlowDataDevice não comprova a captura/envio moderno em todos os minigames.
+
+Fonte: [MinigameOverview.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/MinigameOverview.js).
 
 ```json
 {
   "_id": "ObjectId",
   "_gameToken": "string",
-
-  "pacientId": "ObjectId",
-  "playSessionId": "ObjectId",
-
+  "pacientId": "string",
   "gameDevice": "string",
-  "minigameName": "string",
   "respiratoryExercise": "string",
-  "devices": ["string"],
-
-  "sessionStatus": "string",
-  "finishReason": "string",
-
-  "deepDdaUsed": "boolean",
-  "ddaAdjustmentsCount": "number",
-  "initialDifficulty": "number",
-  "finalDifficulty": "number",
-
+  "minigameName": "string",
+  "devices": [
+    "string"
+  ],
   "flowDataRounds": [
     {
       "minigameRound": "number",
       "roundScore": "number",
       "roundFlowScore": "number",
-      "sessionDeviceDataId": "ObjectId",
-      "roundStatus": "string",
-      "finishReason": "string"
+      "flowDataDevicesId": "ObjectId"
     }
   ],
-
-  "created_at": "Date"
+  "created_at": "Date",
+  "updatedAt": "Date"
 }
 ```
 
 </details>
 
 <details>
-<summary><strong>sessionDeviceData</strong></summary>
+<summary><strong>flowDataDevices — schema atual</strong></summary>
+
+#### flowDataDevices
+
+Documento de séries por execução, contendo dispositivos incorporados. Os arrays novos são opcionais no schema para compatibilidade; o contrato moderno exige schemaVersion 1 e clientRunId no payload da execução, não neste documento.
+
+Fonte: [FlowDataDevice.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/FlowDataDevice.js).
+
+```json
+{
+  "_id": "ObjectId",
+  "_gameToken": "string",
+  "flowDataDevices": [
+    {
+      "deviceName": "Pitaco 3.0",
+      "schemaVersion": 1,
+      "rawSamplesOmitted": "number (opcional)",
+      "flowData": [
+        {
+          "flowValue": "number",
+          "timestamp": "Date"
+        }
+      ],
+      "bpmData": [
+        {
+          "timestamp": "Date",
+          "deviceTimeMs": "number",
+          "bpm": "number | null",
+          "autocorrelation": "number | null (opcional)",
+          "status": "string",
+          "contactConfirmed": "boolean",
+          "g1Approved": "boolean",
+          "queueLagMs": "number"
+        }
+      ],
+      "spo2Data": [
+        {
+          "timestamp": "Date",
+          "deviceTimeMs": "number",
+          "spo2Percent": "number | null",
+          "ratioOfRatios": "number | null (opcional)",
+          "isDemonstration": "boolean",
+          "status": "string",
+          "contactConfirmed": "boolean",
+          "g1Approved": "boolean",
+          "queueLagMs": "number"
+        }
+      ],
+      "ppgRawData": [
+        {
+          "timestamp": "Date",
+          "deviceTimeMs": "number",
+          "seq": "number",
+          "red": "number",
+          "ir": "number",
+          "contact": "boolean | null",
+          "sqiReason": "number | null (opcional)",
+          "queueLagMs": "number"
+        }
+      ]
+    }
+  ],
+  "created_at": "Date",
+  "updatedAt": "Date"
+}
+```
+
+</details>
+
+### 5.2.5 Exemplo de envio moderno e vínculo persistido
+
+Exemplo sintético mínimo do corpo POST, recortado para explicar o contrato, não um payload completo para execução de teste. No envio real são incluídos os campos legados exigidos pelo validador do resultado.
+
+
+```json
+{
+  "clientRunId": "0123456789abcdef0123456789abcdef",
+  "pacientId": "000000000000000000000001",
+  "gameDevice": "Pitaco 3.0",
+  "stageId": 1,
+  "phase": 1,
+  "level": 1,
+  "playStart": "2026-11-23T13:00:00.000Z",
+  "playFinish": "2026-11-23T13:01:00.000Z",
+  "flowDataDevices": [
+    {
+      "deviceName": "Pitaco 3.0",
+      "schemaVersion": 1,
+      "rawSamplesOmitted": 0,
+      "flowData": [
+        {
+          "timestamp": "2026-11-23T13:00:05.000Z",
+          "flowValue": 12.3
+        }
+      ],
+      "bpmData": [
+        {
+          "timestamp": "2026-11-23T13:00:09.000Z",
+          "deviceTimeMs": 9000,
+          "bpm": null,
+          "autocorrelation": null,
+          "status": "EXEMPLO_ILUSTRATIVO",
+          "contactConfirmed": true,
+          "g1Approved": true,
+          "queueLagMs": 15
+        }
+      ],
+      "spo2Data": [
+        {
+          "timestamp": "2026-11-23T13:00:09.000Z",
+          "deviceTimeMs": 9000,
+          "spo2Percent": null,
+          "ratioOfRatios": null,
+          "isDemonstration": true,
+          "status": "EXEMPLO_ILUSTRATIVO",
+          "contactConfirmed": true,
+          "g1Approved": true,
+          "queueLagMs": 15
+        }
+      ],
+      "ppgRawData": [
+        {
+          "timestamp": "2026-11-23T13:00:09.000Z",
+          "deviceTimeMs": 9000,
+          "seq": 225,
+          "red": 54000,
+          "ir": 68000,
+          "contact": true,
+          "sqiReason": 0,
+          "queueLagMs": 15
+        }
+      ]
+    }
+  ]
+}
+```
+
+O token é transmitido no cabeçalho gametoken; o backend define `_gameToken` e deriva `devices` e `flowDataDevicesValues` do payload, separa `flowDataDevices` do overview, grava o documento de séries e associa seu _id a `flowDataDevicesId`. Os resumos de BPM/SpO₂ são calculados nas consultas de fisiologia; não se presume persistência de campos de resumo clínico no PlaySession. O exemplo contém valores e status sintéticos para ilustrar a nulabilidade, não enumeração oficial de status.
+
+### 5.2.6 Estruturas originalmente planejadas — não implementadas
+
+A seguir preservam-se os exemplos de estrutura propostos para o modelo genérico de sinais e para a rastreabilidade de IA, como referência de planejamento, não coleção existente. Os demais campos propostos de perfil, sessões, resultados e parâmetros (incluindo limites, eventos e ligação por playSessionId) permanecem integralmente na [v1.5, seção 5.2](RFC_v1.5_original.md#52-modelo-de-dados).
+
+<details>
+<summary><strong>sessionDeviceData — proposta histórica, não implementada</strong></summary>
 
 #### sessionDeviceData
+
+**Planejado na v1.5.** Não corresponde ao schema operacional atual. Mantido para rastrear a decisão de arquitetura e os requisitos ainda não concluídos.
 
 ```json
 {
@@ -1941,9 +2317,11 @@ MongoDB
 </details>
 
 <details>
-<summary><strong>deepDdaModels</strong></summary>
+<summary><strong>deepDdaModels — proposta histórica, não implementada</strong></summary>
 
 #### deepDdaModels
+
+**Planejado na v1.5.** Não corresponde ao schema operacional atual. Mantido para rastrear a decisão de arquitetura e os requisitos ainda não concluídos.
 
 ```json
 {
@@ -1984,9 +2362,11 @@ MongoDB
 </details>
 
 <details>
-<summary><strong>deepDdaDecisions</strong></summary>
+<summary><strong>deepDdaDecisions — proposta histórica, não implementada</strong></summary>
 
 #### deepDdaDecisions
+
+**Planejado na v1.5.** Não corresponde ao schema operacional atual. Mantido para rastrear a decisão de arquitetura e os requisitos ainda não concluídos.
 
 ```json
 {
@@ -2040,9 +2420,11 @@ MongoDB
 </details>
 
 <details>
-<summary><strong>gameParameterSnapshots</strong></summary>
+<summary><strong>gameParameterSnapshots — proposta histórica, não implementada</strong></summary>
 
 #### gameParameterSnapshots
+
+**Planejado na v1.5.** Não corresponde ao schema operacional atual. Mantido para rastrear a decisão de arquitetura e os requisitos ainda não concluídos.
 
 ```json
 {
@@ -2082,328 +2464,315 @@ MongoDB
 ```
 
 </details>
+As observações e ações desses exemplos não correspondem ao contrato de 16 entradas ONNX atual. Valores exemplificativos de SpO₂ e ações clínicas representam hipóteses de pesquisa, não prescrições, validação fisiológica ou política operacional.
 
 ---
 
-#### 5.3 Principais Componentes
+## 5.3 Principais Componentes
 
-A melhoria proposta para o I Blue It mantém a estrutura principal do sistema biomédico atual, mas adiciona componentes voltados ao Flow Psicofisiológico com DeepDDA, permitindo que o sistema utilize dados do jogo, dados respiratórios, biossinais e percepção de esforço para apoiar o ajuste dinâmico de dificuldade durante a sessão terapêutica.
+A melhoria mantém a estrutura principal do sistema biomédico atual e desenvolve a integração prática da oximetria ao Flow Psicofisiológico, dando continuidade à tese de Dias (2024).[2] O objetivo é ampliar a disponibilidade de sinais físicos no lugar de depender apenas de dados emulados. O uso de PPG físico não comprova SpO₂ fisiologicamente calibrada nem a reprodução integral da prova de conceito. Os componentes abaixo distinguem responsabilidade, entradas, saídas e atendimento, preservando a divisão original.
 
-Nesse sentido este trabalho dá continuidade à tese de Dias (2024), implementando no sistema I Blue It a integração prática do Flow Psicofisiológico com DeepDDA, substituindo dados emulados por dados coletados durante a sessão e ajustando o modelo de dados, o fluxo da sessão, o registro de decisões da IA e a visualização dos resultados.[2]
-
-Nesse escopo, o sistema atual já possui componentes como cadastro de jogador, calibração respiratória, histórico de uso, registros de dados da plataforma e dos minigames, além de dashboards para acompanhamento do quadro por parte dos profissionais da saúde. A melhoria amplia esse sistema ao incorporar o monitoramento fisiológico, o registro das decisões da IA, o controle de segurança e os ajustes dinâmicos de dificuldade realizados pelo DeepDDA.
-
-Abaixo consta, em duas partes, uma lista com os componentes do sistema e suas respectivas funções ou alterações feitas pela melhoria, consistindo na primeira parte os componentes já presentes no ecossistema atual e, na segunda, os novos módulos adicionados ou aprofundados pela melhoria.
-
----
-
-#### 5.3.1 - Componentes já presentes no ecossistema atual
-
-Os componentes desta subseção são descritos a partir dos repositórios e trabalhos do ecossistema I Blue It. Eles não estão contidos nem foram executados no checkout de firmware auditado. Para uma alegação de integração, cada componente deverá ser fixado por repositório/commit e coberto por teste ponta a ponta.
+### 5.3.1 Componentes já presentes no ecossistema atual
 
 #### Jogo / Plataforma I Blue It
 
-A plataforma é o componente principal do jogo. Nela, o paciente controla o personagem Blue por meio da respiração, realizando ações como alcançar alvos e desviar de obstáculos.
-
-Na melhoria proposta, esse componente é mantido, mas passa a se comunicar com o módulo DeepDDA. Dessa forma, além de executar a sessão terapêutica, o jogo passa a fornecer dados de desempenho, fase, nível, pontuação, acertos, erros, alvos, obstáculos e estado atual da sessão para que a IA possa avaliar o desempenho psicofisiológico do paciente.
-
-Além disso, o jogo pode receber ações da IA relacionadas ao ajuste dinâmico de dificuldade, como manter, aumentar ou reduzir o desafio, alterar parâmetros do exergame, pausar a sessão ou interrompê-la em caso de risco fisiológico.
-
----
+O paciente controla o personagem Blue por meio da respiração, alcançando alvos e desviando de obstáculos. A mecânica e o ajuste dinâmico existentes são preservados. Entradas: sinais respiratórios, parâmetros da fase/nível e desempenho. Saídas: feedback visual/sonoro, resultados, estado utilizado pela IA legada. A extensão acrescenta monitoramento óptico e integração experimental indireta. Pausa/interrupção por risco com o novo sensor permanece condicionada à validação (D03, D06 e D07).
 
 #### Cadastro e Perfil do Jogador
 
-O sistema atual já possui cadastro de jogador e carregamento dos dados do paciente. Esse componente permite identificar o jogador e associar suas sessões ao seu histórico de uso.
-
-Na melhoria, esse componente passa a associar o perfil do jogador também aos dados psicofisiológicos usados pelo DeepDDA. Assim, o histórico do paciente pode ser utilizado para análise de desempenho, recomendação de parâmetros, acompanhamento da evolução terapêutica e registro das decisões tomadas pela IA durante as sessões.
-
----
+Identifica o paciente e associa seu histórico ao cadastro. Entradas: perfil, capacidades respiratórias e seleção pelo usuário. Saídas: identificação para consulta, configuração e registros. O vínculo das novas séries ocorre por execução/pacientId e referência ao resultado. Não foi implementado um perfil clínico ampliado de SpO₂ ou associação persistida de todas as decisões da IA. A autorização por conta não comprova isolamento individual.
 
 #### Calibração Respiratória
 
-O I Blue It já possui calibração respiratória antes da execução da plataforma e dos minigames. Essa calibração permite ajustar os parâmetros respiratórios do jogo conforme a capacidade do paciente.
-
-Na melhoria, a calibração respiratória não é substituída. Ela passa a compor o conjunto de dados iniciais utilizados pelo Flow Psicofisiológico, servindo como base para o setup inicial do exergame e para a avaliação do desempenho fisiológico durante a sessão.
-
-Além dos dados respiratórios já existentes, a sessão passa a considerar também biossinais, como SpO2, quando disponíveis, para que o DeepDDA tenha uma visão mais completa do estado do paciente.
-
----
+Procedimento legado anterior à plataforma e minigames, usado para adequar parâmetros respiratórios à capacidade do paciente. Entradas: manobras e medidas respiratórias. Saídas: picos, durações e capacidades utilizados pelo setup e lógica existente. A extensão preserva esse procedimento. Contato, G1 e estimadores ópticos não constituem calibração fisiológica da SpO₂.
 
 #### Histórico e Persistência de Dados
 
-O sistema atual já registra dados como histórico, calibração, dados da plataforma e minigames. Esses dados podem ser usados pelos profissionais como base de acompanhamento do desempenho do paciente.
+Mantém registros de calibração, plataforma, minigames e sessões legadas. A extensão adiciona quatro séries por execução, vínculo ao overview e identificação idempotente. O backend está consolidado; captura e envio Unity na PR #14.
 
-A melhoria se apoia nesse componente, mas amplia o tipo de informação registrada. Além dos dados de desempenho, o sistema passa a registrar dados psicofisiológicos, decisões da IA, ações aplicadas no jogo, recompensas calculadas e parâmetros antes e depois dos ajustes realizados pelo DeepDDA.
-
-| Novo dado registrado | Finalidade |
+| Informação prevista no RFC original | Atendimento atual |
 |---|---|
-| Status da sessão | Identificar se a sessão foi concluída, pausada ou interrompida |
-| Dados de biossinais | Registrar SpO2 e outros sinais fisiológicos |
-| Observações do DeepDDA | Armazenar o estado analisado pela IA |
-| Ação escolhida pela IA | Registrar se a dificuldade foi mantida, aumentada, reduzida, pausada ou interrompida |
-| Recompensa calculada | Registrar a avaliação usada no aprendizado por reforço |
-| Parâmetros anteriores | Saber qual configuração estava ativa antes da decisão |
-| Parâmetros novos | Registrar o ajuste aplicado pela IA |
-| Motivo da decisão | Justificar a ação tomada pelo agente |
-| Momento da decisão | Identificar em qual fase, nível ou instante ocorreu o ajuste |
-| Observação do terapeuta | Permitir registro clínico complementar |
-
----
+| Status da sessão | Modelo clínico ampliado pendente; resultado por execução existente. |
+| Biossinais | Fluxo, BPM, SpO₂ DEMO e PPG RAW; integração de envio Unity em branch. |
+| Observações do DeepDDA | Vetor legado em execução; persistência por decisão pendente. |
+| Ação escolhida | Lógica e instrumentação, sem trilha persistente completa. |
+| Recompensa | Lógica legada e experimentação; persistência integral pendente. |
+| Parâmetros anteriores e novos | Configuração legada; snapshots persistentes pendentes. |
+| Motivo e momento da decisão | Diagnósticos técnicos parciais, sem modelo completo de eventos/decisões. |
+| Observação do terapeuta | Perfil e registros existentes; registro clínico específico de evento não demonstrado. |
 
 #### Dashboards / Relatórios de Acompanhamento
 
-O ecossistema do I Blue It também possui recursos voltados à visualização de dados e acompanhamento profissional, como dashboards, gráficos e relatórios.
-
-Na melhoria, esse componente pode ser aproveitado para destacar não apenas os dados de desempenho, mas também os dados relacionados ao Flow Psicofisiológico. Assim, os dashboards passam a apresentar informações sobre biossinais, ajustes dinâmicos, decisões do DeepDDA, evolução da dificuldade, pausas, interrupções e tolerância fisiológica do paciente durante a atividade.
-
----
+Entradas: histórico e séries da API. Saídas: gráficos por execução, comparativos por fase/nível, metadados e referências educativas. As telas Resultados e Comparativos foram ampliadas; Informações gerais não foi alterada. Não exibem a trilha integral de decisões, recompensas, pausas e interrupções planejada. Ver capítulo 4.
 
 #### IA / Ajuste Dinâmico de Dificuldade
 
-No escopo da melhoria, a IA deixa de ser tratada como um recurso separado e passa a ser o núcleo do Flow Psicofisiológico. O DeepDDA atua durante a sessão, analisando dados do jogo, dados respiratórios, biossinais e percepção de esforço para ajustar dinamicamente a dificuldade do exergame.
+O Flow Psicofisiológico relaciona desafio, conforto físico, motivação e desempenho, buscando evitar fadiga, frustração, marasmo e tédio. Esse fundamento permanece. O DeepDDA já existe no ecossistema; a melhoria fornece dados ópticos a um caminho experimental de regras/recompensas do Mixer, sem novo treinamento ou alteração do vetor ONNX. Segurança clínica não pode ser inferida das regras experimentais.
 
-Esse componente tem como objetivo manter o equilíbrio entre desafio, segurança, conforto físico, conforto motivacional e diversão, evitando que o paciente fique em um estado de fadiga, marasmo, frustração ou tédio.
-
----
-
-#### 5.3.2 - Componentes adicionados ou aprofundados pela melhoria
+### 5.3.2 Componentes adicionados ou aprofundados pela melhoria
 
 #### Módulo de Monitoramento Psicofisiológico
 
-Este é um dos principais componentes da melhoria. Ele recebe os dados fisiológicos e respiratórios do paciente durante a sessão, principalmente fluxo respiratório, a saturação sanguínea e a frequência respiratória.
+Integra aquisição respiratória e óptica, qualificação inicial, processamento e apresentação. Entradas: fluxo/pressão, RED/IR, contato, qualidade, tempos e sequência. Saídas: estimativas disponíveis de BPM e SpO₂ DEMO, estados técnicos e dados para HUD, captura e Bridge. A frequência respiratória e percepção de esforço pertencem aos dados legados/contextuais; não se afirma um novo estimador respiratório implantado pela oximetria. A finalidade de apoio ao ajuste e segurança permanece experimental.
 
-Sua função é fornecer ao DeepDDA uma visão do estado atual do paciente. Esses dados são utilizados para avaliar se o desafio do jogo está adequado à condição fisiológica e psíquica do paciente durante a sessão.
+#### Aquisição respiratória e óptica — PITACO
 
----
+O MPX5010DP fornece sinal respiratório e o MAX3010x os canais RED/IR. O firmware canônico ESP32-C3 usa MAX30105, SparkFun local e FIFO64. A aquisição respiratória ocorre em torno de 20 Hz e PPG em torno de 25 Hz efetivos conforme implementação. O firmware mantém timestamps, sequência, contato, contadores de overflow/atraso e BPM auxiliar. Os valores de frequência são nominais/observados no código, não uma garantia de taxa em toda condição. O Marco 04 documenta variante MAX30102; identificar montagem e binário em cada ensaio.
+
+#### Qualificação de sinal — SQI Gate 01
+
+O G1 avalia integridade inicial do RAW, sem melhorar ou reconstruir a forma de onda. A hierarquia de gates estudada na fundamentação não está integralmente implementada; a entrega utiliza G1. A janela é de aproximadamente 5 s, com os seguintes critérios atuais de bancada:
+
+| Parâmetro | Valor no código |
+|---|---:|
+| Média mínima RED e IR | 5.000 contagens |
+| Amplitude mínima RED | 350 contagens |
+| Amplitude mínima IR | 500 contagens |
+| Mínimo de amostras por janela | 50 |
+| Início de clipping | 260.095 contagens (262.143 − 2.048) |
+
+| Reason | Significado |
+|---|---|
+| 0 | PASS |
+| 1 | Ausência de amostras |
+| 2–3 | Média RED/IR abaixo do limiar |
+| 4–5 | Amplitude RED/IR insuficiente |
+| 6–7 | Clipping RED/IR |
+| 8 | Número insuficiente de amostras |
+| 9 | Descontinuidade de aquisição |
+| 10 | Ausência de contato no JSON de sample, não código de avaliação da janela G1 |
+
+Os limiares são experimentais e requerem reavaliação conforme sensor/montagem; a fonte normativa desta descrição é o [código Gate 01](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/frimeware2.4/sqi/gate_01_integrity.ino). PASS não certifica BPM/SpO₂ clinicamente válidos. Os sinais RAW adquiridos são preservados conforme os limites efetivos da captura e contrato.
+
+#### Comunicação e filas Unity
+
+O PitacoConnectionManager e SerialControllerPitaco24 identificam e recebem o dispositivo moderno por USB serial, interpretando JSONL e mantendo informações de recepção/atraso. Entradas: mensagens sample/g1 e comandos. Saídas: amostras e estados para controle respiratório, coordenador PPG e captura. O protocolo BLE e a ferramenta Python não são intermediários obrigatórios do jogo. Falhas, perda de mensagens e atrasos devem ser diagnosticados sem interpretar dado antigo como atual.
+
+#### Processamento temporal e estimadores
+
+PpgProcessingCoordinator acompanha contato, G1 e validade temporal, forma janela PPG de aproximadamente 8 s e orquestra o BPM por autocorrelação do IR e a SpO₂ DEMO por razão de razões RED/IR. Os algoritmos possuem critérios próprios de aceitação; aprovação G1 não garante publicação de ambas as estimativas.
+
+| Parâmetro de engenharia observado | Valor |
+|---|---:|
+| Período de recálculo | 400 ms |
+| Vigência máxima G1 | 6.500 ms |
+| Mínimo de amostras G1 | 50 |
+| Timeout de telemetria | 3 s |
+| Confirmação de perda de contato | 3 amostras |
+| Atraso máximo de fila para publicação atual | 2.000 ms |
+| Retenção visual aplicável | até 2 s |
+| Média móvel visual | até 60 s |
+
+A janela de estimativa, a periodicidade de cálculo e a latência de comunicação são diferentes; esses parâmetros não comprovam cumprimento dos KPIs temporais de 800 ms. As medidas são experimentais e os nulos indicam indisponibilidade, não valor zero. A recuperação depende de novos dados elegíveis.
 
 #### Módulo DeepDDA
 
-O módulo DeepDDA é o agente de Inteligência Artificial responsável por realizar o ajuste dinâmico de dificuldade no I Blue It. Ele observa o estado atual da sessão, interpreta os dados do paciente e decide qual ação deve ser tomada no jogo.
-
-Esse módulo utiliza dados como desempenho no jogo, fase, nível, pontuação, acertos, erros, saturação sanguínea e frequência respiratória, escala de Borg e demais informações psicofisiológicas disponíveis.
-
-| Entrada analisada | Finalidade |
-|---|---|
-| Pontuação | Avaliar desempenho geral no jogo |
-| Acertos e erros | Medir sucesso nas tarefas propostas |
-| Fase e nível | Identificar o desafio atual |
-| Dados respiratórios | Avaliar execução do exercício terapêutico |
-| SpO2 | Verificar segurança fisiológica |
-| Escala de Borg | Considerar percepção subjetiva de esforço |
-| Histórico do paciente | Apoiar decisões mais personalizadas |
-
----
+O agente ML-Agents utiliza o modelo ONNX legado. Recebe o estado observado existente e produz ações de adaptação. O objetivo de incorporar oximetria permanece; nesta implementação o caminho é indireto, por OximetryDataBridge/Mixer, com regras e recompensas experimentais, sem alterar a dimensão do vetor ONNX ou afirmar novo treinamento.
 
 #### Módulo de Observação do Estado
 
-Esse módulo organiza os dados que serão enviados ao DeepDDA em cada momento da sessão. Ele transforma os dados coletados pelo jogo e pelos dispositivos em um estado observável pela IA.
+O método CollectObservations de DeepDDAAgent mantém as 16 observações abaixo, na ordem do código.
 
-Esse estado pode conter dados de desempenho, dados fisiológicos, dados respiratórios e dados subjetivos do paciente. A partir dessa observação, o DeepDDA decide se deve manter, aumentar ou reduzir a dificuldade, ou se deve acionar uma pausa/interrupção por segurança.
+| Nº | Entrada real | Finalidade |
+|---:|---|---|
+| 1 | consecutiveTargetsMiss | Erros consecutivos em alvos |
+| 2 | consecutiveObstacleHit | Colisões consecutivas com obstáculos |
+| 3 | consecutiveTargetsHit | Acertos consecutivos em alvos |
+| 4 | consecutiveObstacleMiss | Desvios consecutivos de obstáculos |
+| 5 | ObjectSpeedFactor | Fator de velocidade |
+| 6 | TargetsSucceeded | Alvos alcançados |
+| 7 | TargetsFailed | Alvos não alcançados |
+| 8 | currentPerformance | Desempenho atual |
+| 9 | flowState | Estado de Flow |
+| 10 | scaleBorgDelta | Variação da escala de Borg |
+| 11 | performanceDelta | Variação de desempenho |
+| 12 | episodePerformanceDelta | Variação de desempenho do episódio |
+| 13 | InsPeakFlow | Pico inspiratório, com sinal/multiplicador conforme código |
+| 14 | ExpPeakFlow | Pico expiratório, com multiplicador |
+| 15 | InsFlowDuration | Duração inspiratória, com sinal/multiplicador |
+| 16 | ExpFlowDuration | Duração expiratória, com multiplicador |
 
-Exemplo de estado observado:
+As últimas quatro entradas são zero quando não se satisfaz a condição do estado da sessão/perfil; a dimensão permanece fixa. Não incluem diretamente RED, IR, BPM ou SpO₂. O estado multimodal ampliado proposto na v1.5 (fase, nível, desempenho, SpO₂, Borg, alvos e obstáculos) permanece como referência de pesquisa, não o vetor atual. Fonte: [DeepDDAAgent.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Core/Agents/DeepDDAAgent.cs).
 
-| Dado observado | Exemplo |
+#### Bridge de oximetria e elegibilidade
+
+OximetryDataBridge utiliza LastMeasurement e mantém origem, idade, disponibilidade, natureza demonstrativa e elegibilidade para regras. O flag allowUncalibratedSpo2GameRulesForTesting pode estar ativo no Editor/Development; o uso da DEMO nas regras é bloqueado em builds comuns. A retenção visual e a média do HUD não alimentam decisões como novas medidas. O caminho legado é preservado; não confundir fallback de fonte elegível com substituição silenciosa de valores do HUD.
+
+#### Módulo de Decisão do DeepDDA e Mixer
+
+A decisão legada utiliza o estado observado e a lógica existente. A extensão trabalha regras experimentais pelo Mixer; não constitui nova política clínica ou modelo treinado. As ações abaixo mantêm a finalidade da proposta e delimitam o atendimento.
+
+| Condição / ação prevista | Situação |
 |---|---|
-| Fase atual | Fase 2 |
-| Nível atual | Nível 3 |
-| Desempenho | 78% |
-| SpO2 | 93% |
-| Escala de Borg | 4 |
-| Erros em obstáculos | 3 |
-| Acertos em alvos | 12 |
-
----
-
-#### Módulo de Decisão do DeepDDA
-
-Esse módulo representa a etapa em que a IA escolhe uma ação com base no estado observado. A decisão pode envolver a manutenção da dificuldade, o aumento do desafio, a redução do desafio, a pausa da sessão ou a interrupção por segurança.
-
-| Condição identificada | Ação possível do sistema |
-|---|---|
-| Desempenho adequado e sinais estáveis | Mantém a dificuldade |
-| Desempenho alto e sinais estáveis | Aumenta gradualmente a dificuldade |
-| Desempenho baixo ou sinais de esforço elevado | Reduz a dificuldade |
-| SpO2 abaixo do limite de alerta | Pausa a sessão ou reduz o desafio |
-| SpO2 abaixo do limite crítico | Interrompe a sessão |
-| Sinal fisiológico inválido ou desconectado | Pausa a sessão e solicita verificação |
-
----
+| Manter dificuldade em desempenho adequado | Lógica legada preservada. |
+| Aumentar desafio em desempenho alto | Lógica legada preservada. |
+| Reduzir desafio em desempenho baixo ou esforço | Lógica legada e experimentação; efeito da nova SpO₂ não validado clinicamente. |
+| Reduzir ou pausar por limite de SpO₂ | Regra experimental, não limite individual aprovado. |
+| Interromper por condição crítica | Política clínica planejada; depende de medição e critérios validados. |
+| Sinal inválido ou desconectado | Suspender estimativas e sinalizar estado; não inferir risco nem pausa obrigatória. |
 
 #### Módulo de Ação no Jogo
 
-Esse módulo aplica no jogo a decisão tomada pelo DeepDDA. Ele é responsável por transformar a ação da IA em alterações concretas na sessão.
-
-As ações podem envolver ajustes de dificuldade, alteração de parâmetros do jogo ou controle da sessão.
-
-| Ação da IA | Efeito no jogo |
-|---|---|
-| Manter dificuldade | O jogo continua com a configuração atual |
-| Aumentar dificuldade | A fase, nível, velocidade ou desafio pode ser elevado |
-| Reduzir dificuldade | A fase, nível, velocidade ou desafio pode ser reduzido |
-| Pausar sessão | O jogo é temporariamente interrompido |
-| Interromper sessão | A sessão é encerrada antes do previsto |
-
----
+Transforma ações em alterações do exergame. Manter, aumentar e reduzir dificuldade pertencem à lógica legada; alterações podem afetar velocidade, parâmetros de objetos e dificuldade. Pausar e interromper por risco são finalidades planejadas, não ações clínicas comprovadas do novo sensor. O estado de monitoramento é independente do estado terapêutico.
 
 #### Módulo de Recompensa
 
-Esse módulo calcula a recompensa usada pelo aprendizado por reforço. A recompensa indica se a ação tomada pela IA foi adequada ou não para o estado do paciente.
+A recompensa representa avaliação da ação em relação ao objetivo do aprendizado por reforço. O Flow Psicofisiológico fundamenta equilíbrio entre desempenho, desafio, conforto físico/motivacional e diversão. Recompensas e diagnósticos experimentais foram trabalhados sem comprovar novo treinamento, aprendizado online ou efetividade clínica.
 
-A recompensa pode considerar desempenho, segurança, conforto físico, conforto motivacional e equilíbrio da dificuldade. Assim, o DeepDDA aprende a buscar ações que mantenham o paciente em um estado adequado de Flow Psicofisiológico.
-
-| Situação | Tipo de recompensa |
+| Situação originalmente planejada | Recompensa conceitual / atendimento |
 |---|---|
-| Bom desempenho com sinais estáveis | Recompensa positiva |
-| Desafio adequado à capacidade do paciente | Recompensa positiva |
-| SpO2 em queda | Penalidade |
-| Excesso de esforço percebido | Penalidade |
-| Dificuldade muito baixa | Penalidade por marasmo/tédio |
-| Dificuldade muito alta | Penalidade por fadiga/frustração |
+| Bom desempenho e desafio adequado | Positiva na proposta; lógica de desempenho legada. |
+| SpO₂ em queda | Penalidade experimental; depende de validação da medição para uso clínico. |
+| Esforço elevado | Penalidade conceitual conforme política do Flow; integração completa não demonstrada. |
+| Dificuldade muito baixa ou alta | Penalidade conceitual por marasmo/tédio ou fadiga/frustração; não comprova estado clínico. |
 
----
+#### HUD de monitoramento
+
+Recebe estado técnico e medidas do coordenador. Exibe conexão, contato, qualidade, BPM atual, O2 DEMO atual e médias móveis de até 60 s. Retenções marcadas visualmente são temporárias e não alimentam a IA. A nomenclatura histórica PITACO 2.4 permanece no texto atual do HUD; não implica alteração da denominação PITACO 3.0. Ver wireframe e estados no capítulo 4.
 
 #### Módulo de Snapshots de Parâmetros
 
-Esse módulo registra os parâmetros do jogo antes e depois das decisões tomadas pela IA. Ele permite rastrear como o DeepDDA modificou a sessão durante o uso.
-
-Esse registro é importante porque o sistema precisa saber qual configuração estava ativa antes da decisão, qual nova configuração foi aplicada e por qual motivo o ajuste ocorreu.
-
-| Dado registrado | Finalidade |
-|---|---|
-| Parâmetro anterior | Saber como o jogo estava configurado |
-| Novo parâmetro | Saber o que foi alterado |
-| Motivo da alteração | Justificar a decisão da IA |
-| Momento da alteração | Identificar quando o ajuste ocorreu |
-| Sessão associada | Relacionar o ajuste ao histórico do paciente |
-
----
+**Planejado, não concluído.** Deve registrar parâmetro anterior, novo parâmetro, motivo, instante e sessão/execução associada. Configuração em memória e GameParameter legado não equivalem a snapshots vinculados a decisões. Preserva-se o modelo proposto em 5.2.6 e RF32.
 
 #### Módulo de Controle de Estado da Sessão
 
-Esse módulo controla a situação atual da sessão terapêutica. Ele permite que o sistema diferencie uma sessão concluída normalmente de uma sessão pausada, retomada ou interrompida.
-
-No escopo do Flow Psicofisiológico, esse módulo não substitui o DeepDDA. Ele apenas registra e controla o estado da sessão conforme as decisões tomadas pelo sistema ou pelo terapeuta.
-
-| Estado da sessão | Descrição |
-|---|---|
-| Em andamento | Sessão ocorrendo normalmente |
-| Pausada | Sessão temporariamente parada |
-| Retomada | Sessão reiniciada após uma pausa |
-| Interrompida | Sessão encerrada antes do previsto |
-| Finalizada | Sessão concluída normalmente |
-
----
+**Parcial/planejado.** O legado controla início e finalização de execução; a extensão controla disponibilidade técnica da oximetria, suspensão e recuperação de estimativas. A máquina clínica originalmente proposta distingue em andamento, pausada, retomada, interrompida e finalizada. A persistência e retomada completa desses estados por risco fisiológico não foram demonstradas; ver D06. O profissional mantém autoridade de intervenção.
 
 #### Módulo de Registro de Decisões e Eventos
 
-Esse módulo registra os eventos importantes ocorridos durante a sessão. Ele armazena tanto eventos de segurança, como pausas e interrupções, quanto decisões do DeepDDA relacionadas ao ajuste dinâmico de dificuldade.
-
-| Dado | Exemplo |
-|---|---|
-| Tipo do evento | Ajuste de dificuldade, pausa, retomada, interrupção |
-| Motivo | Queda de SpO2, baixo desempenho, esforço elevado |
-| Horário do evento | 10:35 |
-| Fase e nível | Fase 2, Nível 3 |
-| SpO2 registrada | 88% |
-| Ação da IA | Reduzir dificuldade |
-| Recompensa | -0.5 |
-| Observação | Paciente relatou cansaço |
-
----
+**Parcial.** Diagnósticos do firmware, Unity/Mixer e API registram estados e informações técnicas. O registro completo planejado inclui tipo de evento, motivo, instante, fase/nível, medição validada, ação, recompensa e observação profissional. Os logs atuais não equivalem à persistência individual de decisões, nem estabelecem história clínica completa. As coleções deepDdaDecisions e gameParameterSnapshots permanecem propostas. Exemplos clínicos da v1.5 não são registros reais.
 
 #### Módulo de Setup Terapêutico e Parâmetros do Exergame
 
-Esse módulo permite definir os parâmetros iniciais da sessão antes do início do jogo. Ele pode utilizar dados de calibração respiratória, histórico do paciente, perfil clínico e recomendações do sistema para configurar o setup inicial.
+Configuração inicial usa parâmetros de fase/nível, capacidades respiratórias e velocidade conforme legado. O profissional define a sessão. A proposta prevê também limite mínimo individual de SpO₂, tempo máximo, Borg inicial e permissões de ajuste; a extensão clínica de limites e regras não foi demonstrada. Faixas do dashboard não são configuráveis para tratamento.
 
-Esses parâmetros servem como ponto de partida para o DeepDDA, que poderá ajustá-los dinamicamente durante a sessão.
+#### Captura e persistência por execução
 
-| Parâmetro | Exemplo |
-|---|---|
-| Fase inicial | Fase 1 |
-| Nível inicial | Nível 2 |
-| Velocidade dos objetos | 1.0 |
-| Limite mínimo de SpO2 | 90% |
-| Tempo máximo de sessão | 10 minutos |
-| Escala de Borg inicial | 3 |
-| Permitir ajustes automáticos | Sim |
+**Integração em branch PR #14.** A captura associa resultado da fase a fluxo, BPM, SpO₂ DEMO e PPG RAW; consolida os dados após finalização e confirmação da Borg, produz JSON local e envio HTTPS quando habilitado. Preserva identidade clientRunId para reenvio; prepara pendência em falha. A recuperação integral de pausa/cancelamento e todas as cenas/minigames ainda deve ser demonstrada. O Marco 04 registra uma execução de engenharia, não uma taxa geral de sucesso.
 
----
+#### Validação de contrato e idempotência
+
+**Implementado no backend.** Pitaco3Contract valida estrutura, dispositivos, limites e tipos; SendPlataformOverview verifica identidade, deriva resumo respiratório e vincula documento de séries ao overview. Reenvio com mesma identidade retorna 200, nova gravação 201, conflito 409. Limpeza compensatória reduz risco de órfãos, não constitui garantia transacional. Índice parcial único declarado, implantação efetiva no Atlas ainda não conferida.
+
+#### API de consulta e resumos técnicos
+
+**Implementado no backend.** As funções de leitura consultam histórico, documento de sinais e resumos de fisiologia. Pitaco3Read estrutura filtros e estatísticas de estimativas; o resumo de SpO₂ é demonstrativo e a cobertura técnica mede disponibilidade, não acurácia. O GameToken delimita conta/grupo; autorização granular e exclusão integral são pontos de revisão do capítulo 6.
 
 #### Módulo de Relatório Psicofisiológico da Sessão
 
-Esse módulo organiza os dados da sessão em uma visualização útil para o profissional. Ele complementa os relatórios já existentes, acrescentando informações sobre Flow Psicofisiológico, decisões da IA, ajustes de dificuldade, segurança e tolerância fisiológica do paciente durante a atividade.
+**Parcial.** A proposta previa relatório integrado de desempenho, ajustes, motivos, recompensas, pausas, tolerância fisiológica e observações do terapeuta. A entrega apresenta séries e resumos técnicos por execução no Health InfoCharts, com filtros e histórico comparativo. Não exibe trilha integral de decisões, estado clínico ou validade fisiológica. A ausência de dado não representa normalidade.
 
-| Informação | Utilidade |
-|---|---|
-| Sessão finalizada ou interrompida | Saber se o exercício foi concluído |
-| Quantidade de ajustes da IA | Identificar quanto o jogo precisou se adaptar |
-| Motivos dos ajustes | Apoiar decisão terapêutica |
-| Menor SpO2 registrada | Avaliar segurança fisiológica |
-| Evolução da dificuldade | Observar progressão ou redução do desafio |
-| Recompensas calculadas | Avaliar resposta do agente |
-| Observações do terapeuta | Registrar contexto clínico |
+#### Visualização e tratamento de séries no frontend
 
----
+**Implementado em código.** Pitaco3ResultsPanel consulta e seleciona execução por período, sinais e qualidade; Pitaco3ComparativePanel filtra fase/nível e apresenta pico expiratório, BPM médio e SpO₂ média DEMO. Adaptadores preservam lacunas, referências educativas são opcionais e não afetam dados, redução visual de fluxo/PPG até 1.200 pontos não modifica MongoDB ou resposta HTTP. Cache de até cinco documentos por paciente reduz requisições repetidas; não resolve todo o custo de transferência ou escala. Ver capítulo 4.
 
 #### Resumo dos componentes e alterações
 
 | Componente | Situação | Papel na melhoria |
 |---|---|---|
-| Jogo / Plataforma | Já existente | Passa a enviar dados ao DeepDDA e receber ações de ajuste |
-| Cadastro e Perfil | Já existente | Associa paciente, histórico, sessões e decisões da IA |
-| Calibração Respiratória | Já existente | Continua sendo usada como base respiratória e entrada do setup |
-| Histórico e Persistência | Já existente | É ampliado para registrar biossinais, decisões, recompensas e parâmetros |
-| Dashboards / Relatórios | Já existente no ecossistema | Passa a exibir dados psicofisiológicos, ajustes e decisões da IA |
-| IA / Ajuste Dinâmico de Dificuldade | Aprofundado pela melhoria | Torna-se o núcleo do Flow Psicofisiológico com DeepDDA |
-| Monitoramento Psicofisiológico | Adicionado/aprofundado | Captura SpO2, frequência respiratória e percepção de esforço |
-| Módulo DeepDDA | Novo/aprofundado | Observa o estado da sessão e decide ações de dificuldade ou segurança |
-| Observação do Estado | Novo | Organiza os dados que serão analisados pela IA |
-| Decisão do DeepDDA | Novo | Define manter, aumentar, reduzir, pausar ou interromper |
-| Ação no Jogo | Novo | Aplica no jogo a ação decidida pela IA |
-| Recompensa | Novo | Avalia se a ação tomada foi adequada ao estado do paciente |
-| Snapshots de Parâmetros | Novo | Registra parâmetros antes e depois dos ajustes |
-| Controle de Estado da Sessão | Novo/aprofundado | Registra sessão em andamento, pausada, retomada, interrompida ou finalizada |
-| Registro de Decisões e Eventos | Novo | Salva decisões da IA, eventos, motivos e contexto |
-| Setup Terapêutico e Parâmetros | Novo/aprofundado | Define configuração inicial para a sessão e para o DeepDDA |
-| Relatório Psicofisiológico | Novo/aprofundado | Exibe desempenho, biossinais, ajustes e segurança da sessão |
+| Jogo / Plataforma | Legado ampliado | Controle respiratório, feedback, integração local. |
+| Cadastro e Perfil | Legado | Identificação e vínculo por paciente/execução. |
+| Calibração Respiratória | Legado | Setup respiratório preservado. |
+| Histórico e Persistência | Parcial / branch | Quatro séries e vínculo de resultado; decisões pendentes. |
+| Dashboard / Relatórios | Implementado técnico | Resultados e Comparativos. |
+| IA / Ajuste Dinâmico | Legado / experimental | Modelo ONNX preservado, regras Mixer. |
+| Monitoramento Psicofisiológico | Experimental | Aquisição, qualificação e estimativas. |
+| DeepDDA / Observação | Legado | 16 observações; oximetria direta pendente. |
+| Decisão / Ação / Recompensa | Legado / experimental | Regras e recompensas, sem validação clínica. |
+| Snapshots | Planejado | Parâmetros antes/depois vinculados à decisão. |
+| Controle de Estado | Parcial | Estados técnicos; política clínica pendente. |
+| Registro de Decisões e Eventos | Parcial | Diagnósticos, sem registro integral. |
+| Setup Terapêutico | Legado / pendente | Parâmetros respiratórios, limites individuais pendentes. |
+| Relatório Psicofisiológico | Parcial | Séries e resumos técnicos, relatório ampliado pendente. |
+| Aquisição e SQI | Implementado experimental | MPX5010DP, PPG, FIFO, contato e G1. |
+| Comunicação e filas | Implementado | USB serial, JSONL, recepção temporal. |
+| Coordenador e estimadores | Experimental | BPM e SpO₂ DEMO, qualidade e frescor. |
+| Bridge | Experimental | Elegibilidade e origem do dado. |
+| HUD | Experimental | Estado, medidas atuais e médias visuais. |
+| Gravação local/remota | Branch Unity #14 | Execução, quatro séries, identidade e pendência. |
+| Contrato / API | Implementado | Escrita, idempotência, leitura e resumos. |
+| Adaptadores/gráficos | Implementado | Seleção, filtros, lacunas, decimação e cache. |
 
 ---
+
 ## 5.4 Stack Tecnológica
 
-O sistema I Blue It é composto por diferentes camadas tecnológicas: o jogo sério, os dispositivos biomédicos, a comunicação entre hardware e software, o back-end, o banco de dados, o painel web e os módulos de inteligência artificial. Abaixo consta uma lista simplificada das stacks no sistema atual sem a melhoria.
+As escolhas preservam a compatibilidade com o ecossistema I Blue It e reduzem mudanças desnecessárias de arquitetura. A proposta histórica ESP-IDF foi substituída no firmware canônico por Arduino Core ESP32; a extensão reutiliza a infraestrutura de jogo e serviços existentes. As justificativas abaixo são técnicas, baseadas na implementação e no contexto de compatibilidade, não resultado de benchmark formal entre alternativas.
 
-#### Stack atual do sistema
+### Stack atual por camada e justificativas
 
-“Stack atual do sistema” refere-se ao ecossistema I Blue It documentado nas fontes externas. Neste repositório, foram verificados somente C, ESP-IDF, FreeRTOS, CMake, ESP32-C3, I2C e serial. As demais tecnologias abaixo não constituem implementação confirmada neste checkout.
-
-| Camada | Tecnologias contempladas |
-|---|---|
-| Jogo sério | Unity, C# |
-| Dispositivos biomédicos | PITACO, MANO-BD, Arduino/microcontroladores |
-| Comunicação | USB/Serial |
-| Arquitetura multimodal | 123-SGR |
-| Inteligência Artificial | DeepDDA, ML-Agents, TensorFlow, PyTorch |
-| Back-end/API | Node.js, Microsoft Azure Functions |
-| Banco de dados | MongoDB Atlas, Mongoose |
-| Dashboard web | React, Material UI, Recharts, Axios |
-| Infraestrutura | Docker, Nginx |
-
-A melhoria, por sua vez, adiciona novo componente de hardware, novas funções e ajustes, porém tendo sempre em mente o ecossistema em que está inserida, sendo assim priorizamos e não alteramos as stacks já presentes no sistema. Tendo isso em mente, abaixo está a lista de componentes adicionados, suas stacks e justificativas.
-
-#### Stack adicionada pela melhoria proposta
-
-| Componente adicionado | Stack / tecnologia utilizada | Justificativa |
+| Tecnologia | Camada | Justificativa / uso |
 |---|---|---|
-| Oxímetro de pulso | Sensor biomédico / hardware de monitoramento | Adicionado para capturar dados fisiológicos do paciente durante a sessão, principalmente SpO2. |
-| Leitura do oxímetro | Firmware em C/C++ com ESP-IDF | Utilizado para programar o microcontrolador responsável pela leitura dos dados do oxímetro. |
-| Integração com o jogo | Unity e C# | Utilizada para receber os dados do oxímetro dentro do jogo e acionar ações como pausa, retomada ou interrupção da sessão. |
-| Registro de eventos da sessão | Node.js e Azure Functions | Adicionado para permitir que a API registre eventos como pausa, retomada, interrupção, motivo da interrupção e horário da ocorrência. |
-| Módulo de monitoramento fisiológico | C# | Adicionado para interpretar os dados de SpO2, comparando-os com limites de segurança definidos para o paciente. |
-| Controle de estado da sessão | C# | Adicionado para registrar e controlar os estados da sessão, como em andamento, pausada, retomada, interrompida ou finalizada. |
-| Regras de pausa e interrupção | C# | Utilizadas para pausar ou interromper a sessão quando os sinais fisiológicos indicarem risco, sem alterar diretamente a mecânica principal do jogo. |
-| Persistência dos novos dados | MongoDB Atlas e Mongoose | Utilizada para armazenar os novos dados da melhoria, como valores fisiológicos, estado da sessão e eventos de segurança. |
-| Atualização do dashboard | React, Material UI, Recharts e Axios | Adicionada para permitir que o profissional visualize pausas, interrupções e dados fisiológicos coletados durante a sessão. |
-| Logs de segurança | Node.js, MongoDB Atlas e Mongoose | Adicionados para garantir rastreabilidade dos eventos críticos, permitindo análise posterior pelo profissional ou equipe técnica. |
+| ESP32-C3 | Hardware | Preserva o microcontrolador do PITACO e os periféricos para aquisição e comunicação. |
+| MPX5010DP | Hardware | Mantém a aquisição respiratória por pressão do legado. |
+| MAX30105 / família MAX3010x | Hardware | Disponibiliza canais RED/IR necessários ao PPG. MAX30102 foi utilizado em variantes de estudo; não presumir equivalência de montagem ou calibração. |
+| Arduino Core ESP32 | Firmware | Reutiliza a estrutura de sketches, bibliotecas e interfaces de periféricos da integração canônica. |
+| C/C++ | Firmware | Controle de aquisição, buffers, comunicação e recursos embarcados. |
+| SparkFun MAX3010x | Firmware | Abstração da leitura óptica e FIFO; driver local ajustado, licença preservada. |
+| I²C | Comunicação local | Interface entre ESP32-C3 e sensor óptico. |
+| USB/serial | Comunicação | Integração direta ao computador que executa o jogo e compatibilidade com o protocolo legado. |
+| JSONL | Comunicação | Delimitação por linha de amostras e eventos G1, com campos explícitos e nulos. |
+| BLE/GATT | Comunicação auxiliar | Preserva recursos sem fio e notificações de diagnóstico; não caminho principal Unity. |
+| OTA / Update | Firmware auxiliar | Suporte de atualização do firmware existente, sem afirmar segurança ou validação integral do processo. |
+| Unity 2022.3.4f1 | Jogo | Preserva o motor do I Blue It, cenas, física e interface. |
+| C# | Jogo | Compatibilidade com módulos existentes e implementação de processamento e interface local. |
+| ML-Agents release_21 | IA | Reutilização da infraestrutura de agentes já presente no ecossistema. |
+| ONNX | IA | Preserva o formato e contrato de inferência do modelo existente; não houve novo treinamento demonstrado. |
+| Newtonsoft.Json para Unity | Serialização | Dependência do projeto para representação JSON e integração aos contratos existentes. |
+| JavaScript / Node.js | Backend | Preserva o runtime e os contratos dos endpoints; validação modular das séries. CI documentada em Node 22. |
+| Azure Functions | Backend | Preserva o padrão Function-per-Endpoint e publicação HTTP existente. |
+| HTTPS / JSON | Integração remota | Transporte do contrato de escrita/leitura via internet; TLS não implica autorização granular. |
+| MongoDB Atlas | Banco | Continuidade do modelo documental, com arrays incorporados e extensão aditiva. |
+| Mongoose | Banco | Modelagem de documentos, validação estrutural e consultas no ecossistema existente. |
+| React 16 | Web | Reutiliza a aplicação e seus fluxos de navegação. |
+| Material UI 5 | Web | Componentes de interface e padronização de seletores, formulários e acessibilidade visual. |
+| Recharts 2 | Web | Gráficos temporais e comparativos, com lacunas, legendas e faixas opcionais. |
+| Axios | Web/API | Consumo das rotas HTTP existentes. |
+| Azure App Service | Hospedagem web | Publicação da aplicação web documentada no Marco 04. |
+| 123-SGR | Referencial arquitetural | Contextualiza multimodalidade e integração do ecossistema; não é biblioteca ou runtime novo. |
+
+ESP-IDF continua como tecnologia subjacente do Arduino Core ESP32 e como stack da PoC histórica, não ambiente autoral principal do sketch atual. TensorFlow, PyTorch, Docker e Nginx são tecnologias citadas no contexto histórico; não foram confirmadas como dependências operacionais da extensão atual. Não se presume novo treinamento da IA. As dependências de conta/serviços legados não são enumeradas exaustivamente; manifests são a fonte de versões.
+
+### Ferramentas de engenharia e diagnóstico
+
+| Ferramenta | Justificativa / limite |
+|---|---|
+| Arduino CLI | Compilar sketch ESP32-C3 e validar dependências embarcadas em CI. |
+| C++ host | Testar lógica G1 independente do hardware. |
+| Python | Testes, coleta e diagnóstico USB/BLE independente do jogo. |
+| Cppcheck | Análise estática de firmware com escopo documentado. |
+| Clang-Tidy | Análise estática da rotina G1/host, não cobertura integral de todos os arquivos Arduino. |
+| Unity Test Framework | Infraestrutura de testes Unity; execução integral de cenas não verificada. |
+| Node.js e mocks | Testes de contrato, endpoint e leitura sem dependência de Atlas real. |
+| Jest / React Testing Library | Testes de adaptadores, referências e componentes aplicáveis. |
+| SonarCloud | Análise estática backend/frontend no escopo do portfólio; resultado mais recente não verificado nesta revisão. |
+| GitHub Actions | Automação de build/testes e implantação aplicável a firmware, backend e frontend. |
+| Azure OIDC | Autenticação de workflows de deploy documentada, sem substituir gestão de acesso da aplicação. |
+
+Os pipelines e logs dão suporte aos requisitos de engenharia; não comprovam cobertura integral, validação física ou aprovação clínica. Os resultados de análise estática, testes e evidências permanecem na documentação técnica e serão vinculados ao planejamento e apêndices.
+
+### Repositórios e rastreabilidade
+
+| Repositório | Responsabilidade |
+|---|---|
+| [RFC-IBlueIt-Pitaco3.0-Multimodal](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal) | RFC, decisões, evidências e documentação central. |
+| [PITACO-V3.0-FRIMEWARE](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE) | Firmware, driver, ferramentas de bancada e testes. |
+| [PITACO3.0-iblueit-psychophysiological-flow](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow) | Unity, processamento, HUD, Mixer/DeepDDA e integração de gravação PR #14. |
+| [PITACO3.0-iblueit-server-side](https://github.com/PHV00/PITACO3.0-iblueit-server-side) | API, schemas, contratos, consultas e testes. |
+| [PITACO3.0-iblueit-health-Infocharts](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts) | Aplicação web, gráficos e comparativos. |
+
+A separação em repositórios conserva ciclos de release e responsabilidades. Contratos compartilhados e documentação central evitam acoplamento desnecessário. Para reprodução de ensaio, identificar montagem física, firmware/binário, commit Unity, payload e deploy correspondente. Não atribuir o mesmo sensor físico ou hash a todos os registros.
+
+| Área arquitetural | Requisitos / fluxos relacionados |
+|---|---|
+| Firmware e qualificação | RF01–06, RF35–37, RNF02–03, RNF06–07; D02, D03, D05, D08 |
+| Unity, HUD e temporalidade | RF07, RF11–12, RF20–21, RF36, RNF04, RNF10–11, RNF20, RNF25, RN23; D03, D05, D08 |
+| Mixer / DeepDDA | RF25, RF27–34, RNF08–09, RN22; D06–07 |
+| Persistência e contratos | RF13–16, RF23, RF26, RF37–38, RNF12–15; D04, D09 |
+| Consulta e frontend | RF21–24, RF39, RNF10–11, RNF26–27; D04 |
+| Engenharia | RNF16–19, RNF21–24; testes, documentação, CI/CD e observabilidade |
+
+**Fontes da revisão:** [arquitetura central](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [evidências](../EVIDENCIAS.md), [limitações](../LIMITACOES.md), [firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/frimeware2.4), [Unity / manifest](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Packages/manifest.json), [backend / package.json](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/package.json), [frontend / package.json](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/package.json) e [modelo oficial do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md). Os diagramas e mapas JSON foram reconciliados com código e documentos consultados; não houve novo teste físico, consulta direta ao Atlas, verificação de todos os caminhos legados ou validação clínica nesta revisão.
 
 ---
 
