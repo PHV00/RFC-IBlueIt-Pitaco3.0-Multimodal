@@ -1119,6 +1119,12 @@ flowchart TD
     J --> K[Salvar resultado e séries na branch de gravação]
 ```
 
+**Tela inicial do I Blue It**
+
+![Tela inicial do I Blue It versão 5.0 com indicador histórico Pitaco 2.4](capturas/unity/tela-inicial-dispositivo.webp)
+
+*Figura — Tela inicial do jogo com o indicador do dispositivo identificado historicamente como Pitaco 2.4. O registro mostra a versão 5.0 na interface e não comprova um release 6.0.*
+
 O caminho de gravação das novas séries pertence à PR Unity #14, aberta e em draft na data de revisão. O retorno ao exercício após sinalização técnica não significa autorização para continuar uma sessão em condição clínica inadequada: a autoridade profissional e o fluxo clínico planejado permanecem descritos nos capítulos 2 e 3.
 
 ---
@@ -1292,7 +1298,15 @@ Fontes: [OximetryHudPresenter.cs](https://github.com/PHV00/PITACO3.0-iblueit-psy
 
 *Figura — Orientação técnica de reposicionamento: cobrir corretamente a área óptica do sensor.*
 
-O aviso evidencia feedback visual para o ajuste físico do sensor, não diagnóstico de dessaturação nem confirmação de pausa terapêutica obrigatória.
+![Alerta vermelho Atenção verifique o sensor durante o jogo](capturas/unity/alerta-verificar-sensor.webp)
+
+*Figura — Alerta técnico de ausência de contato óptico, orientando o ajuste do dedo e sua manutenção imóvel.*
+
+<p align="center"><img src="capturas/unity/confirmacao-contato.webp" alt="Aviso de confirmação de contato, solicitando manter o dedo estável por dois segundos" width="355"></p>
+
+*Figura — Recorte do aviso de confirmação do contato: manter o dedo estável por dois segundos. O recorte documenta um estado distinto, sem inferir que a estimativa fisiológica já esteja disponível.*
+
+Os três avisos evidenciam feedback visual para ajuste físico e recuperação do contato do sensor, não diagnóstico de dessaturação nem confirmação de pausa terapêutica obrigatória.
 
 #### Complementação das evidências visuais
 
@@ -1302,7 +1316,7 @@ O aviso evidencia feedback visual para o ajuste físico do sensor, não diagnós
 | Comparativos — evolução fisiológica e pico expiratório | 2 | Wireframe de Comparativos |
 | Unity — HUD ativo, G1 reprovado, aguardando estimativas e sem contato | 4 | Publicadas nesta seção |
 | Unity — orientação de reposicionamento | 1 | Publicada nesta seção |
-| Unity — alerta do sensor, confirmação de contato e tela inicial | 3 | Lote seguinte |
+| Unity — alerta do sensor, confirmação de contato e tela inicial | 3 | Publicadas em 4.1 e 4.2.4 |
 
 As capturas devem ser obtidas com paciente de teste ou dados anonimizados, sem tokens, identificadores pessoais ou informações clínicas identificáveis. Os wireframes web ainda são provisórios; o wireframe HUD permanece como referência conceitual no Apêndice A.
 
@@ -3256,7 +3270,7 @@ Referências [1]–[17] preservam a numeração histórica. O inventário biblio
 - [Mockups e interfaces — capítulo 4](#4-mockups-e-experiência-do-usuário-ux).
 - Wireframes provisórios: [Resultados](wireframes/resultados-conceitual.svg), [Comparativos](wireframes/comparativos-conceitual.svg) e [HUD Unity](wireframes/hud-unity-conceitual.svg).
 
-As capturas reais do HUD e do aviso de reposicionamento estão publicadas na seção 4.2.4. Os SVG permanecem identificados como conceituais, não evidências de execução; as demais capturas serão incorporadas nos próximos lotes. Usar dados de teste ou anonimizados e identificar contexto, montagem e versão quando pertinentes.
+As oito capturas reais da Unity estão publicadas nas seções 4.1 e 4.2.4, incluindo HUD, avisos técnicos e tela inicial. Os SVG permanecem identificados como conceituais, não evidências de execução; as demais capturas serão incorporadas nos próximos lotes. Usar dados de teste ou anonimizados e identificar contexto, montagem e versão quando pertinentes.
 
 ## Apêndice B — Hardware e prototipação
 
