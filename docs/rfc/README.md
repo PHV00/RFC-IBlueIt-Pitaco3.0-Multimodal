@@ -17,7 +17,8 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 | Capítulo 2 — Engenharia de Requisitos | Revisado; 17 casos de uso, 39 RF, 27 RNF e 23 regras, com identificadores originais preservados e atendimento separado da especificação |
 | Capítulo 3 — Fluxos e Comportamento do Sistema | Revisado; nove diagramas de sequência Mermaid, três etapas preservadas, fluxos alternativos e rastreabilidade com os requisitos; seis diagramas históricos preservados na v1.5 |
 | Capítulo 4 — Mockups e Experiência do Usuário | Revisado; 18 imagens históricas preservadas, três fluxos Mermaid e três wireframes conceituais provisórios, com atendimento dos mockups e interação atual |
-| Capítulos 5 a 10 | Texto original integral preservado; revisão pendente |
+| Capítulo 5 — Arquitetura do Sistema | Revisado; C4 em três níveis (seis diagramas), dois diagramas de dados, oito schemas atuais, quatro modelos históricos planejados, contratos, componentes e stack justificada |
+| Capítulos 6 a 10 | Texto original integral preservado; revisão pendente |
 
 A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. As seções ainda não revisadas podem conter especificações divergentes do código atual.
 
