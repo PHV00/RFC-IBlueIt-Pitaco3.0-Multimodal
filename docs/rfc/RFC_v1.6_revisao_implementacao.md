@@ -32,7 +32,7 @@ O código presente neste repositório, no commit `a74986d93098367b9e0b2085ed6d11
 
 Unity, DeepDDA, backend, MongoDB, dashboard, regras clínicas, override e persistência descritos neste RFC pertencem ao ecossistema externo ou ao escopo planejado; sua integração não está demonstrada pelo código deste checkout. Não foram localizados testes automatizados/HIL do firmware. Essas pendências representavam o estado da implementação na revisão v1.5.
 
-**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 3 foram revisados à luz dos Marcos 03 e 04; os capítulos 4 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
+**Estado da revisão v1.6 (02/12/2026):** esta candidata preserva o título, a finalidade e a estrutura da [RFC v1.5 original](RFC_v1.5_original.md). Os capítulos 1 a 4 foram revisados à luz dos Marcos 03 e 04; os capítulos 5 a 10 permanecem com o texto histórico, aguardando revisão individual, e ainda podem conter especificações divergentes do código. A implementação atual contempla aquisição PPG no PITACO, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. A integração de gravação da Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte. A SpO₂ é demonstrativa e não calibrada; os registros de engenharia não caracterizam validação clínica. Para o estado operacional e as evidências, consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
@@ -1058,95 +1058,267 @@ A vinculação identifica o comportamento a que cada requisito se aplica; não c
 ---
 
 # 4. Mockups e Experiência do Usuário (UX)
+
+Este capítulo preserva a concepção visual da proposta original e identifica o atendimento dos mockups após a implementação da melhoria. Os fluxos de navegação foram atualizados conforme os Marcos 03 e 04; os mockups históricos permanecem como registro de planejamento, não como comprovação da entrega. As interfaces efetivamente desenvolvidas são descritas em 4.2.3 e 4.2.4, com wireframes conceituais provisórios baseados no código, a substituir por capturas reais anonimizadas. Não se assume que o protótipo tenha eficácia clínica validada.
+
 ---
 
 ## 4.1 Fluxo de Navegação
 
 O sistema biomédico I Blue It é composto por várias camadas, indo desde o IoT físico, frontend e backend até ao jogo em Unity. Sendo assim, nesta etapa, descreveremos os fluxos visuais, os quais a melhoria interfere, sendo eles o de execução do jogo e o de dashboard clínico.
 
-Abaixo, o fluxo do dashboard clínico:
+**Fluxo do dashboard clínico — diagrama original (referência histórica):**
 <img width="8684" height="1724" alt="image" src="https://github.com/user-attachments/assets/7f6d979d-83b9-4b8e-a35a-a33c07e57b24" />
 
-Abaixo, o fluxo do jogo:
+**Fluxo do jogo — diagrama original (referência histórica):**
 
 <img width="15004" height="1604" alt="image" src="https://github.com/user-attachments/assets/9ff6dcf1-4c9c-4e93-a5c1-475e148ede3c" />
 
 [17]
 
+### Navegação atualizada — Health InfoCharts
+
+A navegação existente foi preservada. A extensão incide sobre as telas Resultados e Comparativos da Plataforma; Informações gerais, calibração e demais páginas legadas não foram ampliadas por esta entrega. O diagrama apresenta o recorte afetado, sem pretensão de substituir todo o mapa de navegação original.
+
+```mermaid
+flowchart TD
+    A[Acessar Health InfoCharts] --> B[Login]
+    B --> C[Selecionar paciente]
+    C --> D[Plataforma]
+    C --> L[Informações gerais e demais páginas legadas]
+    D --> R[Resultados]
+    D --> V[Comparativos]
+    R --> R1[Selecionar PITACO 3.0]
+    R1 --> R2[Filtrar período e selecionar execução]
+    R2 --> R3[Escolher sinais e qualidade das amostras]
+    R3 --> R4[Fluxo, BPM, SpO₂ DEMO e PPG RED/IR]
+    V --> V1[Selecionar PITACO 3.0]
+    V1 --> V2[Filtrar fase e nível]
+    V2 --> V3[Comparar]
+    V3 --> V4[Pico expiratório, BPM médio e SpO₂ média DEMO]
+```
+
+Em Resultados, a execução contém identificação de fase/nível; os filtros de fase e nível propriamente ditos pertencem à tela Comparativos. As faixas educativas podem ser exibidas ou ocultadas em ambos os painéis. A análise de sinais não equivale a aprovação clínica do paciente.
+
+### Navegação atualizada — I Blue It / Unity
+
+O monitoramento óptico é uma extensão da interface de execução, não uma nova tela que substitui a jogabilidade. O estado do HUD varia com a disponibilidade das medidas. O fluxo de configuração, calibração respiratória e execução permanece preservado.
+
+```mermaid
+flowchart TD
+    A[Selecionar jogo e paciente] --> B[Configurar exercício]
+    B --> C[Preparação e calibração respiratória]
+    C --> D[Executar fase]
+    D --> E[HUD e feedback durante a fase]
+    E --> F{Disponibilidade do monitoramento óptico}
+    F -->|Estimativas disponíveis| G[BPM atual e SpO₂ DEMO com médias visuais]
+    F -->|Contato ou qualidade insuficientes| H[Estado técnico e orientação de reposicionamento]
+    G --> D
+    H --> D
+    D --> I[Finalizar fase]
+    I --> J[Confirmar escala de Borg]
+    J --> K[Salvar resultado e séries na branch de gravação]
+```
+
+O caminho de gravação das novas séries pertence à PR Unity #14, aberta e em draft na data de revisão. O retorno ao exercício após sinalização técnica não significa autorização para continuar uma sessão em condição clínica inadequada: a autoridade profissional e o fluxo clínico planejado permanecem descritos nos capítulos 2 e 3.
+
 ---
 
 ## 4.2 Wireframes ou Mockups das Telas
 
-Os mockups foram divididos em dois fluxos, o primeiro mostra as alterações feitas nas telas já existentes no dashboard clínico, enquanto o segundo mostra os modals de erro e alertas do sistema de monitoramento proposto pela melhoria durante a sessão. O sistema de dashboards pode ser acessado pelo terapeuta, que, por sua vez, pode acessar os dados de todos os seus pacientes, enquanto os pacientes apenas podem visualizar os seus próprios. 
+Os mockups originais foram divididos em dois fluxos: alterações propostas às telas existentes no dashboard e modais de erro/alerta durante a sessão. As subseções 4.2.1 e 4.2.2 preservam os oito mockups de planejamento e registram sua correspondência com a entrega. As subseções 4.2.3 e 4.2.4 apresentam as interfaces atuais.
 
-#### 4.2.1 - Dashboard Clínico
+A política original prevê acesso aos dados de pacientes autorizados pelo profissional e acesso individual do paciente aos próprios registros. Essa política permanece como requisito (RN09 e RNF15), mas o GameToken atual delimita conta/grupo e não comprova autorização individual por paciente e profissional. Não se deve confundir o seletor de paciente da interface com um controle de autorização no servidor.
+
+### 4.2.1 — Dashboard clínico: mockups originalmente planejados
 
 ---
 #### Adição à tela inicial da taxa de saturação sanguínea média do paciente
 
 <img width="2880" height="1344" alt="image" src="https://github.com/user-attachments/assets/f6d8b151-46bc-4662-9f2c-5b41177ab4eb" />
 
-Esta é a tela inicial do sistema, a qual apresenta os dados resumidamente ao usuário, na qual foi adicionado um novo componente aos demais do dashboard padrão, sendo este o dado de saturação sanguínea média do paciente.
+**Planejado:** a tela inicial apresenta um novo componente de saturação sanguínea média, juntamente com os resumos existentes. **Ação do usuário:** consultar a visão geral do paciente.
+
+**Atendimento:** não implementado nessa tela. Informações gerais foi preservada; a SpO₂ média DEMO é apresentada no contexto de Comparativos por execução, sem equivalência com um indicador clínico geral.
 
 ---
 #### Adição na tela de calibração do dado de saturação sanguínea do paciente
 <img width="1356" height="635" alt="image" src="https://github.com/user-attachments/assets/05ee743c-3213-4464-ab51-e49854f1cd41" />
 
-Esta tela mostra os dados da leitura basal dos sensores, ao qual foi adicionado um dado de calibração referente à saturação sanguínea do paciente.
+**Planejado:** acrescentar à leitura basal dos sensores o dado de calibração da saturação sanguínea. **Ação do usuário:** consultar os dados de calibração.
+
+**Atendimento:** não concluído. Foram desenvolvidos mecanismos de contato, integridade G1 e processamento óptico, mas a SpO₂ permanece DEMO, sem calibração fisiológica. A calibração respiratória legada não substitui essa validação.
 
 
 ---
 <img width="2880" height="1344" alt="image" src="https://github.com/user-attachments/assets/45281218-707a-4d38-a404-7acbb33d99d4" />
 
-Esta tela adiciona um botão de acesso ao novo gráfico, que possui as estatísticas obtidas nos minijogos sobre a saturação sanguínea do paciente ao longo das sessões.
+**Planejado:** adicionar acesso ao gráfico de saturação obtida nos minijogos. **Ação do usuário:** selecionar e consultar o indicador ao longo das sessões.
+
+**Atendimento:** implementado por estratégia diferente. Resultados e Comparativos da Plataforma foram ampliados para os sinais do PITACO 3.0, por execução de fase; não se afirma que o botão específico do mockup ou a gravação em todos os minijogos tenham sido implementados.
 
 ---
 <img width="2880" height="1344" alt="image" src="https://github.com/user-attachments/assets/de172724-b3b9-4398-8b23-71e2841cc5ae" />
 
-Esta tela mostra a configuração feita apenas pelo terapeuta das sessões que ele aplicará ao paciente, na qual foi adicionado um campo para definir a taxa mínima de saturação sanguínea do paciente, dado este utilizado pelo sistema para definir os parâmetros de avisos e parada de sessões. 
+**Planejado:** configuração pelo terapeuta do limite mínimo individual de saturação para avisos e intervenção. **Ação do usuário:** definir parâmetros da sessão.
 
-#### 4.2.2 - Modals Jogo
+**Atendimento:** não concluído. O dashboard contém referências educativas fixas, opcionais e não editáveis; a Unity possui regras experimentais em ambiente autorizado. Nenhum deles equivale à configuração clínica individualizada do RF08/RN01/RN16.
+
+### 4.2.2 — Modais do jogo: mockups originalmente planejados
 ---
 <img width="743" height="480" alt="image" src="https://github.com/user-attachments/assets/ef362ddb-2468-4426-9d22-da609cbd92b6" />
 
-Modal de alerta com parada da sessão ao paciente e terapeuta, para o terapeuta analisar e reposicionar o dispositivo de maneira que a captura de dados se normalize.
+**Planejado:** modal de mau posicionamento com parada da sessão e orientação de reposicionamento. **Ação do usuário:** ajustar o sensor sob supervisão.
+
+**Atendimento parcial:** HUD e sinalização técnica de contato/reposicionamento desenvolvidos; a suspensão de estimativas não é uma pausa terapêutica obrigatória. O modal e a política integral de pausa não foram demonstrados.
 
 ---
 <img width="743" height="480" alt="image" src="https://github.com/user-attachments/assets/db1a5e84-db50-45b8-9649-059310092135" />
 
-Modal de alerta para saturação sanguínea do paciente em estado crítico, com parada do sistema, ao qual permite ao terapeuta analisar o paciente e decidir ou pelo encerramento da sessão ou pela continuidade.
+**Planejado:** modal de alerta crítico, com pausa, avaliação pelo terapeuta e decisão de encerrar ou retomar. **Ação do usuário:** avaliar a condição e autorizar a ação conforme política clínica.
+
+**Atendimento experimental/pendente:** mecanismos de painéis, regras e pausa foram trabalhados no Mixer, sem comprovar esse modal como intervenção clínica validada com a nova oximetria. A DEMO não autoriza o fluxo assistencial.
 
 ---
 <img width="743" height="480" alt="image" src="https://github.com/user-attachments/assets/b4002980-6968-4f3b-a6d2-c643bf9f618d" />
 
-Modal de aviso de iminente saturação sanguínea do paciente em estado anormal, sem parada do sistema, ao qual permite ao terapeuta analisar o paciente e decidir ou pelo fechamento do alerta ou pausa da sessão.
+**Planejado:** modal de aviso fisiológico sem parada imediata, permitindo fechar o aviso ou pausar. **Ação do usuário:** avaliar a situação e decidir sobre a continuidade.
+
+**Atendimento experimental/pendente:** regras e painéis de teste não comprovam detecção clínica de saturação anormal ou previsão de risco com o PITACO ampliado.
 
 ---
 
 <img width="1472" height="952" alt="image" src="https://github.com/user-attachments/assets/d33e9db5-aa88-463c-87b0-954ab8200727" />
 
-Modal de informativo de parada, ao qual o terapeuta preenche o motivo pelo qual ele pausou ou encerrou prematuramente a sessão.
+**Planejado:** modal de registro da motivação de pausa ou encerramento antecipado. **Ação do usuário:** informar o motivo da interrupção.
+
+**Atendimento:** implementação específica não demonstrada. O registro integral dos eventos clínicos, decisões e recuperação da sessão permanece pendente, conforme RF15, RF26, RF30 e RN19.
+
+---
+
+
+### 4.2.3 — Interfaces implementadas: Resultados e Comparativos
+
+As duas telas preservam o site React/MUI e o padrão de visualização Recharts. Os wireframes a seguir são **representações conceituais provisórias** da organização e dos controles localizados no código. Não são capturas autenticadas, nem incluem dados reais de pacientes. O formato, dimensões, posicionamento e estilo são aproximações editoriais e devem ser substituídos por evidências reais quando disponíveis.
+
+#### Resultados — sinais da execução
+
+![Wireframe conceitual da página Resultados, com seleção de dispositivo, período, execução, sinais, qualidade e gráficos](wireframes/resultados-conceitual.svg)
+
+**Funcionalidade:** consultar o histórico de execuções do PITACO 3.0 para o paciente selecionado e visualizar as séries temporais de fluxo respiratório, frequência cardíaca, SpO₂ (DEMO) e PPG (RED/IR).
+
+**Ações principais:** selecionar PITACO 3.0, definir período e aplicar o filtro, escolher execução identificada por data/fase/nível, marcar ou desmarcar sinais, usar Mostrar todos/Limpar, selecionar a qualidade das amostras e ativar/desativar faixas de referência. Resultado, pontuação, Borg e duração são apresentados quando disponíveis. Não existem filtros independentes de fase e nível nesse painel.
+
+**Estados de interface:** carregamento de histórico/sinais, paciente não selecionado, execução indisponível, erro da API e ausência de execuções no período. Leituras nulas permanecem lacunas. O filtro de qualidade é técnico e não representa validade clínica. A redução visual do PPG é informada quando aplicável.
+
+**Página publicada:** [Resultados](https://iblueit-health-infocharts-cqcfckepc9cma7fq.switzerlandnorth-01.azurewebsites.net/plataforma/resultados). [Componente implementado](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/src/components/pitaco3/Pitaco3ResultsPanel.jsx).
+
+#### Comparativos — evolução histórica por execução
+
+![Wireframe conceitual da página Comparativos, com filtros de fase e nível e três gráficos históricos](wireframes/comparativos-conceitual.svg)
+
+**Funcionalidade:** comparar execuções do paciente por fase e nível, apresentando pico expiratório, frequência cardíaca média e SpO₂ média (DEMO), com uma medição resumida por execução.
+
+**Ações principais:** selecionar PITACO 3.0, escolher fase e nível, clicar em Comparar, consultar os gráficos, inspecionar valores e cobertura técnica no tooltip quando aplicável e controlar a exibição das referências educativas. Os três indicadores são exibidos juntos quando há dados; não há seletor independente de indicador nesse painel.
+
+**Estados de interface:** instrução para selecionar filtros e comparar, carregamento, ausência de estimativas reais disponíveis e erro de consulta. A evolução histórica não demonstra por si só ganho terapêutico.
+
+**Página publicada:** [Comparativos](https://iblueit-health-infocharts-cqcfckepc9cma7fq.switzerlandnorth-01.azurewebsites.net/plataforma/comparativo). [Componente implementado](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/src/components/pitaco3/Pitaco3ComparativePanel.jsx).
+
+#### Decisões de experiência e desempenho
+
+| Aspecto | Implementação atual e finalidade |
+|---|---|
+| Controles e contraste | Seletores e entradas de data reutilizam padrões existentes, com texto escuro e opções legíveis em superfícies claras. |
+| Identificação de métricas | Títulos identificam cada métrica; legenda de curvas quando há múltiplas séries; tooltip e eixos no componente compartilhado. |
+| SpO₂ DEMO | Rotulagem explícita de estimativa não calibrada, em vez de apresentação como medida clínica validada. |
+| Referências educativas | Faixas fixas, inicialmente habilitadas e ocultáveis, exclusivamente nos gráficos de BPM e SpO₂. BPM 60–100 bpm refere-se ao repouso de muitos adultos; 95–100% de SpO₂ refere-se a oxímetro validado. Não são metas individuais, critérios de aprovação, alertas ou prescrição. |
+| Ausência de dados | Valores nulos permanecem lacunas; não preencher com valores artificiais. O comparativo legado passou a usar dados retornados pela API em vez de valores aleatórios. |
+| Densidade de séries | Fluxo e PPG usam redução de pontos apenas na visualização, até 1.200 pontos, buscando preservar extremos, limites e lacunas. Não altera dados persistidos nem o retorno HTTP. |
+| Animação | Gráficos compartilhados de até 500 pontos usam transição de 320 ms; séries maiores não recebem animação. |
+| Cache | Até cinco documentos fisiológicos consultados por paciente na tela Resultados; troca de paciente invalida o cache. A primeira abertura ainda requer transferência dos dados completos. |
+
+Essas decisões descrevem a implementação e suas limitações, não um benchmark de desempenho ou uma avaliação formal de usabilidade. Ver [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) e [referências didáticas e UX](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/PITACO3_FRONTEND_REFERENCES.md).
+
+### 4.2.4 — Interface implementada: HUD de monitoramento Unity
+
+![Wireframe conceitual do HUD com estados ativo, sem contato, G1 reprovado e retenção visual](wireframes/hud-unity-conceitual.svg)
+
+**Funcionalidade:** apresentar a disponibilidade do monitoramento óptico, estimativas atuais de BPM e SpO₂ DEMO e médias móveis exclusivamente visuais de até 60 segundos, durante o exercício. O HUD não substitui a interface de controle respiratório do jogo.
+
+**Ações principais:** acompanhar os estados do monitoramento; observar a orientação de reposicionamento quando indicada; aguardar recuperação do contato e da qualidade do sinal. O terapeuta mantém a autoridade sobre o exercício. Não se apresentam botões clínicos novos como se estivessem implementados.
+
+O texto do HUD atual utiliza a identificação histórica `PITACO 2.4` para o protocolo moderno. A denominação da extensão é PITACO 3.0; a coexistência desses nomes permanece documentada em RNF19. A figura utiliza o exemplo de valores do log de 22/11/2026 no estado ativo, não uma captura da tela; os demais estados são ilustrações conceituais.
+
+| Estado | Comportamento visual |
+|---|---|
+| Conectado e estimativas disponíveis | Três linhas: identificação/estado, BPM atual e média 60 s, O2 DEMO atual e média 60 s. |
+| Aguardando dados | Indicação de ausência/espera de PPG ou JSON, ou espera de BPM/O2. |
+| Sem contato / reposicionamento | Indicação técnica e estimativas indisponíveis; recuperação exige nova elegibilidade. |
+| Aguardando G1 / G1 reprovado | Indicação de qualidade insuficiente ou pendente; publicação bloqueada conforme critérios. |
+| Contato instável ou BPM reavaliando | Retenção visual autorizada em condições específicas, marcada com asterisco, por até 2 s. Não é nova medida para o Mixer ou DeepDDA. |
+| Ausência de estimativa | Valor atual mostrado como `--`, sem preenchimento artificial pela média. A média pode permanecer enquanto sua janela válida existir, conforme o estado; o histórico é reiniciado em nova sessão, descontinuidade ou perda confirmada de contato. |
+
+As médias são independentes por métrica, não alimentam a IA e não substituem a medida atual. O caminho experimental pelo Bridge/Mixer permanece separado da apresentação visual. A interface não classifica o paciente como clinicamente seguro a partir de G1 ou SpO₂ DEMO. A validação visual em diferentes resoluções e cenas ainda deve ser realizada.
+
+Fontes: [OximetryHudPresenter.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Shared/UI/OximetryHudPresenter.cs) e [consolidação Unity — Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
+
+#### Substituição posterior dos wireframes por capturas reais
+
+| Evidência visual a coletar | Quantidade sugerida | Substituição |
+|---|---:|---|
+| Resultados — fluxo, BPM, SpO₂ DEMO e RED/IR | 4 | Wireframe de Resultados |
+| Comparativos — evolução fisiológica e pico expiratório | 2 | Wireframe de Comparativos |
+| Unity — HUD ativo | 1 | Wireframe HUD |
+| Unity — HUD sem contato ou qualidade insuficiente | 1 | Wireframe HUD |
+
+As capturas devem ser obtidas com paciente de teste ou dados anonimizados, sem tokens, identificadores pessoais ou informações clínicas identificáveis. As imagens provisórias devem permanecer rotuladas até a substituição; não são evidências de execução.
 
 ---
 
 ## 4.3 Fluxo de Interação do Usuário
 
-O fluxo abaixo demonstra o fluxo que o terapeuta realiza para analisar os dados obtidos, em forma de dashboards e posteriormente, exportar tais dados dos pacientes em uma planilha CSV.
+O fluxo abaixo demonstra como o profissional consulta e analisa os dados obtidos. A versão revisada diferencia a consulta individual em Resultados da comparação histórica em Comparativos, preservando a sequência legada de acesso ao sistema. Alterar parâmetros terapêuticos e exportar CSV são operações distintas da consulta fisiológica, não etapas obrigatórias do fluxo. A exportação CSV legada é preservada como referência histórica; não foi demonstrada a inclusão integral das novas séries nessa exportação.
 
 ### Fluxo de acesso e análise no sistema
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 25}} }%%
 flowchart TD
     A[O usuário acessa o sistema] --> B[Realiza login]
-    B --> C[Entra no dashboard / InfoChart]
+    B --> C[Entra no Health InfoCharts]
     C --> D[Seleciona o paciente]
-    D --> E[Visualiza o resumo dos dados do paciente]
-    E --> F[Acessa a análise detalhada do terapeuta]
-    F --> G[Filtra sessões, período ou indicadores]
-    G --> H[Registra alterações na sessão, se necessário]
-    H --> I[Exporta os dados]
+    D --> E[Consulta informações gerais legadas]
+    D --> F[Plataforma — Resultados]
+    D --> G[Plataforma — Comparativos]
+    F --> F1[Seleciona PITACO 3.0 e período]
+    F1 --> F2[Aplica filtro e escolhe execução]
+    F2 --> F3[Seleciona sinais, qualidade e referências]
+    F3 --> F4[Analisa séries temporais]
+    G --> G1[Seleciona PITACO 3.0]
+    G1 --> G2[Escolhe fase e nível e clica Comparar]
+    G2 --> G3[Analisa evolução histórica e referências]
+    F4 --> H[Consulta concluída]
+    G3 --> H
+    E -.-> I[Operações legadas independentes]
+    I -.-> J[Configuração da sessão, quando aplicável]
+    I -.-> K[Exportação CSV legada]
 ```
+
+### Passos da interação atual
+
+| Passo | Resultados | Comparativos |
+|---|---|---|
+| 1–3 | Acessar, autenticar e selecionar paciente. | Acessar, autenticar e selecionar paciente. |
+| 4 | Abrir Plataforma — Resultados e selecionar PITACO 3.0. | Abrir Plataforma — Comparativos e selecionar PITACO 3.0. |
+| 5 | Definir intervalo de datas, aplicar Filtrar e escolher execução. | Selecionar fase/nível e clicar Comparar. |
+| 6 | Marcar séries, qualidade técnica e referências conforme necessidade. | Consultar pico expiratório, BPM médio e SpO₂ média DEMO; ajustar exibição de referências. |
+| 7 | Analisar curvas, lacunas e metadados da execução. | Analisar evolução e cobertura técnica disponível. |
+
+Em caso de ausência de registros, falhas de acesso ou estimativas indisponíveis, a interface deve apresentar estado correspondente, sem inventar valores. Os controles de navegação não comprovam isolamento individual de dados (RN09/RNF15). O acesso depende do backend e dos limites atuais do GameToken.
+
+### Sequência de telas legadas — referência histórica
+
+As oito imagens abaixo são mantidas como documentação da navegação original. As etapas de resumo geral, alteração de parâmetros e exportação não representam automaticamente funcionalidades novas do PITACO 3.0. Para as telas ampliadas, consultar os wireframes provisórios de 4.2.3.
 
 <details>
 <summary><strong>O usuário acessa o sistema</strong></summary>
@@ -1219,6 +1391,23 @@ flowchart TD
 <img width="5464" height="2544" alt="image" src="https://github.com/user-attachments/assets/b5e8b6ac-99cc-453b-9763-f462f7fa86c4" />
 
 </details>
+
+---
+
+## 4.4 Feedback Inicial de Usuários (Opcional)
+
+O Playbook prevê feedback inicial de usuários como complemento opcional. Não foi acrescentada uma avaliação formal de usabilidade sem evidências específicas. O encerramento técnico do Marco 04 registra confirmação funcional das duas telas pelo responsável em 23/11/2026; isso não equivale a entrevista, teste com pacientes, avaliação de acessibilidade ou aceite clínico. Caso haja feedback documentado do LARVA, orientador ou profissionais, acrescentar contexto, data, sugestões, decisões e evidências correspondentes.
+
+### Rastreabilidade com requisitos e fluxos
+
+| Elemento de UX | Requisitos relacionados | Fluxos do capítulo 3 |
+|---|---|---|
+| Resultados e Comparativos | RF13–14, RF21–24, RF35–39, RNF10–15, RNF26 | D04, D09 |
+| HUD e reposicionamento | RF04–07, RF11–12, RF20–21, RF36, RNF06–07, RNF10–11, RNF20, RNF25, RN13–15, RN20, RN22–23 | D02, D03, D05, D08 |
+| Modais clínicos e limite individual (planejados) | RF08–10, RF15, RF17–19, RN01–04, RN11–12, RN16, RN19 | D06, D07 |
+| Navegação e registros autorizados | RF23–24, RN09–10, RN21, RNF15 | D01, D04 |
+
+**Fontes e limites da revisão:** [mockups originais da RFC v1.5](RFC_v1.5_original.md#4-mockups-e-experi%C3%AAncia-do-usu%C3%A1rio-ux), código dos painéis e do HUD, registros de encerramento dos Marcos 03/04, [Playbook — modelo de RFC](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md) e [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14). As imagens originais não foram inspecionadas individualmente em nova renderização, e os wireframes conceituais não constituem capturas reais ou evidência de usabilidade. Não foram realizados novos ensaios nem acesso autenticado às telas publicadas.
 
 ---
 
