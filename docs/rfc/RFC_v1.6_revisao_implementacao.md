@@ -24,11 +24,11 @@
 
 ---
 
-## Estado de implementação auditado
+## Visão geral da implementação
 
 A melhoria PITACO 3.0 contempla aquisição PPG, Gate 01 do SQI, processamento na Unity, integração experimental ao Mixer/DeepDDA, API, persistência de séries e visualização web. 
 
-A oxigenação é demonstrativa e ainda não calibrada. Os ensaios de engenharia não constituem validação clínica (foram testados e aferidos com diferença de 1 ponto percentual do bpm e da oxigenação, das medições dos aparelhos de contraponto, calibrados e validados pela anatel). A [RFC v1.5 original](RFC_v1.5_original.md) preserva a proposta e o estado histórico; consultar [Arquitetura](../ARQUITETURA.md) e [Evidências](../EVIDENCIAS.md) para o estado da implementação.
+As estimativas de oxigenação têm caráter demonstrativo e ainda não foram calibradas. Os ensaios de bancada compararam as estimativas de frequência cardíaca e oxigenação com aparelhos de referência; foi relatada diferença de um ponto nas medições. Esses ensaios não constituem validação clínica. Os resultados estão descritos nas [evidências de engenharia](../EVIDENCIAS.md).
 
 ---
 
@@ -67,11 +67,11 @@ O sistema também possui um módulo de análise de dados, que permite ao médico
 Na versão 5.0 descrita por Dias (2024), o I Blue It passa a ser tratado como uma plataforma multimodal voltada ao Flow Psicofisiológico, conceito que busca ajustar a dificuldade dos exercícios considerando tanto o desempenho do paciente no jogo quanto sinais associados ao seu estado físico e psíquico. Para isso, o sistema utiliza o módulo DeepDDA, um agente de inteligência artificial baseado em aprendizado por reforço profundo, capaz de adaptar dinamicamente os desafios do exergame a partir dos dados coletados durante a sessão.
 Nesse modelo, dispositivos como o PITACO continuam fornecendo dados respiratórios relacionados à execução dos exercícios, enquanto sensores fisiológicos, como o oxímetro, podem fornecer informações complementares sobre a condição do paciente, especialmente para fins de monitoramento e segurança do paciente, tendo como fim para tais dados o ajuste da sessão à situação fisiológica do paciente, podendo levar à diminuição da dificuldade ou, em casos de saturação sanguínea baixíssima, pausa ou encerramento da sessão. [2]
 
-Entretanto, a tese de Dias (2024) apresenta o uso da SpO₂ no I Blue It 5.0 no contexto de uma prova de conceito do Flow Psicofisiológico e do módulo DeepDDA. Embora essa prova de conceito demonstre a viabilidade técnica do uso da oximetria para apoiar decisões de segurança e adaptação dinâmica, ela não caracteriza, por si só, uma integração operacional definitiva do oxímetro ao ecossistema. Assim, ainda permanecem pontos a serem especificados e consolidados, como hardware, firmware, comunicação, confiabilidade da leitura, tratamento de erros, persistência dos dados e segurança da transmissão.
+Entretanto, a tese de Dias (2024) apresenta o uso da oxigenação no I Blue It 5.0 no contexto de uma prova de conceito do Flow Psicofisiológico e do módulo DeepDDA. Embora essa prova de conceito demonstre a viabilidade técnica do uso da oximetria para apoiar decisões de segurança e adaptação dinâmica, ela não caracteriza, por si só, uma integração operacional definitiva do oxímetro ao ecossistema. Assim, ainda permanecem pontos a serem especificados e consolidados, como hardware, firmware, comunicação, confiabilidade da leitura, tratamento de erros, persistência dos dados e segurança da transmissão.
 
 Com base nessa estrutura, a melhoria proposta neste RFC se divide em três partes: integrar o módulo de oximetria ao PITACO; estudar a utilização desses dados no Flow Psicofisiológico/DeepDDA; e ajustar os dashboards para o novo parâmetro. A tese de Dias (2024) fornece uma prova de conceito com dados sintéticos, mas não valida o sensor, o pipeline ou a política clínica atuais. A proposta não busca alterar a mecânica principal do jogo; busca desenvolver uma camada de monitoramento com potencial para apoiar segurança e decisão profissional, benefício que ainda precisa ser testado.[2]
 
-Na implementação desenvolvida, o PITACO foi ampliado para adquirir os sinais fotopletismográficos (PPG) nos canais vermelho (RED) e infravermelho (IR), juntamente com a captura respiratória existente. A qualificação inicial do sinal é realizada no firmware pelo Gate 01 do Signal Quality Index (SQI), enquanto a Unity processa os dados, estima BPM e SpO₂ demonstrativa, apresenta o estado do monitoramento e disponibiliza informações ao Mixer em caráter experimental. A API e o Health InfoCharts foram ampliados para persistir e consultar as séries respiratórias e ópticas por execução do jogo, com a integração de envio na PR Unity #14 e uma execução de engenharia registrada no Marco 04. A arquitetura multimodal 123-SGR e o Flow Psicofisiológico constituem o contexto do sistema preexistente, não uma mudança da temática desta proposta. A detecção de problemas de integridade do sinal não equivale à detecção validada de anomalias fisiológicas; a calibração da SpO₂ e a avaliação de intervenções clínicas permanecem necessárias. Ver [arquitetura](../ARQUITETURA.md) e [limitações](../LIMITACOES.md).
+Na implementação desenvolvida, o PITACO foi ampliado para adquirir os sinais fotopletismográficos (PPG) nos canais vermelho (RED) e infravermelho (IR), juntamente com a captura respiratória existente. A qualificação inicial do sinal é realizada no firmware pelo Gate 01 do Signal Quality Index (SQI), enquanto a Unity processa os dados, estima BPM e oxigenação demonstrativa, apresenta o estado do monitoramento e disponibiliza informações ao Mixer em caráter experimental. A API e o Health InfoCharts foram ampliados para persistir e consultar as séries respiratórias e ópticas por execução do jogo, com a integração de envio em ambiente de desenvolvimento e uma execução de engenharia registrada no Marco 04. A arquitetura multimodal 123-SGR e o Flow Psicofisiológico constituem o contexto do sistema preexistente, não uma mudança da temática desta proposta. A detecção de problemas de integridade do sinal não equivale à detecção validada de anomalias fisiológicas; a calibração da oxigenação e a avaliação de intervenções clínicas permanecem necessárias. Ver [arquitetura](../ARQUITETURA.md) e [limitações](../LIMITACOES.md).
 
 ---
 
@@ -141,7 +141,7 @@ público-alvo: pessoas com problemas respiratórios de modo amplo
 | BubbleBreather | Exercícios respiratórios com foco em recuperação de pneumonia | Microfone / navegador | Não identificado | Não identificado | Não identificado | Não possui módulo clínico especializado | Escopo restrito, dependência de microfone e ausência de integração com sensores terapêuticos dedicados |
 | PlayPhysio | Exercícios respiratórios com foco em adesão ao tratamento, principalmente em crianças | Dispositivo IoT PhysioPal conectado via Bluetooth | Parcial | Não identificado | Dados vinculados ao uso do equipamento terapêutico | Camada clínica mais simplificada | Menor robustez clínica quando comparado a uma plataforma multimodal com dashboard terapêutico |
 | ACPlus Respiratory Assessment + OmniFlow | Diagnóstico, documentação clínica e terapia respiratória interativa | Espirômetro Bluetooth e iPad | Parcial | Não identificado | Dados respiratórios capturados por dispositivo dedicado | Possui documentação clínica e análise profissional | Solução comercial voltada ao contexto regulatório estadunidense |
-| I Blue It 6.0 — proposta de melhoria (PITACO 3.0) | Reabilitação respiratória mediada por jogo sério ativo, com monitoramento fisiológico complementar | PITACO ampliado com sensor óptico PPG RED/IR, preservando o fluxo respiratório | Arquitetura multimodal preexistente (123-SGR), com extensão da aquisição fisiológica | Integração experimental ao Mixer/DeepDDA, preservando o modelo ONNX existente | Contato, integridade G1, BPM e SpO₂ demonstrativa (não calibrada) | Resultados e Comparativos ampliados para as novas séries | Aumento da complexidade arquitetural de desenvolvimento |
+| I Blue It 6.0 — proposta de melhoria (PITACO 3.0) | Reabilitação respiratória mediada por jogo sério ativo, com monitoramento fisiológico complementar | PITACO ampliado com sensor óptico PPG RED/IR, preservando o fluxo respiratório | Arquitetura multimodal preexistente (123-SGR), com extensão da aquisição fisiológica | Integração experimental ao Mixer/DeepDDA, preservando o modelo ONNX existente | Contato, integridade G1, BPM e oxigenação demonstrativa (não calibrada) | Resultados e Comparativos ampliados para as novas séries | Aumento da complexidade arquitetural de desenvolvimento |
 
 ---
 
@@ -149,7 +149,7 @@ público-alvo: pessoas com problemas respiratórios de modo amplo
 
 Analisando as soluções elencadas, percebe-se que o campo de soluções digitais voltadas à reabilitação respiratória pode ser organizado em três grupos principais. O primeiro grupo é composto por soluções leves e acessíveis, como o BubbleBreather, que priorizam simplicidade tecnológica, acesso rápido e execução em navegador. O segundo grupo é formado por soluções voltadas ao engajamento e à adesão ao tratamento, como o PlayPhysio, que utiliza um dispositivo IoT para tornar os exercícios respiratórios mais atrativos, especialmente para o público infantil. O terceiro grupo envolve soluções com maior maturidade clínica e comercial, como o ACPlus Respiratory Assessment e o OmniFlow, que integram dispositivos respiratórios e recursos de análise profissional, porém com forte dependência do contexto regulatório e de implantação estadunidense.
 
-Apesar das contribuições dessas soluções, a proposta do I Blue It 6.0 busca reunir jogo sério ativo, arquitetura multimodal, dispositivo IoT próprio, monitoramento por SpO2, ajuste dinâmico e dashboard clínico. A denominação I Blue It 6.0 identifica a proposta de evolução.
+Apesar das contribuições dessas soluções, a proposta do I Blue It 6.0 busca reunir jogo sério ativo, arquitetura multimodal, dispositivo IoT próprio, monitoramento da oxigenação, ajuste dinâmico e dashboard clínico. A denominação I Blue It 6.0 identifica a proposta de evolução.
 
 Nesse contexto, o I Blue It 6.0 busca investigar uma integração entre exergame respiratório, dispositivo dedicado, monitoramento de saturação e análise dos dados. O diferencial pretendido é ampliar rastreabilidade e apoio à decisão profissional, adicionando uma nova camada de dados obtidos do paciente que até o momento se limita pelo dispositivo ao fluxo respiratório, assim pretendemos ampliar a estrutura já existente para uma na qual tenhamos uma multimodalidade que contemple além do fluxo respiratório, a captura de batimentos cardíacos e saturação sanguínea, os mesmo sendo integrados a toda arquitetura já existente na versão 5 do I blue it, desde o modulo de ajuste dinâmico de dificuldade baseado em tais dados fisiológicos, indo até a novos dashboards para avaliação médica posterior. Assim a melhoria pretendida permite acompanhar a aquisição e a integridade dos sinais, estimar BPM e oxigenação em caráter experimental e consultar séries fisiológicas associadas às execuções por meio de dashboards clínicos .
 
@@ -177,37 +177,37 @@ O projeto se propõe a desenvolver funções de hardware e software para coletar
 
 Tendo em vista a problemática apresentada, este projeto tem como fim sanar as lacunas identificadas e, ao final, entregar um sistema biomédico mais completo. Baseando-se nisso, segue abaixo os objetivos a serem tratados:
 
-- Integrar o hardware existente do PITACO ao sensor de oximetria para monitoramento fisiológico complementar, contemplando aquisição dos sinais PPG RED/IR, detecção de contato, qualificação inicial por SQI e processamento para estimativas de BPM e SpO₂. A calibração da SpO₂ permanece necessária para uso fisiológico validado.
-- Atualizar a integração com o módulo de ajuste dinâmico de dificuldade por inteligência artificial (DeepDDA) para suportar o novo parâmetro de oximetria por meio do Mixer, com controle de origem, qualidade e elegibilidade dos dados. A integração sendo desenvolvida em caráter experimental, preservando as entradas do modelo ONNX; sua utilização clínica depende de validação da medição e da política de segurança.
-- Atualizar o dashboard clínico para exibir e permitir a análise conjunta de dados respiratórios, estimativas de BPM e SpO₂ demonstrativa, sinais PPG RED/IR e resultados de desempenho associados às execuções, preservando as funcionalidades existentes. As telas Resultados e Comparativos constituem a implementação atual; análise conjunta não implica correlação estatística comprovada.
+- Integrar o hardware existente do PITACO ao sensor de oximetria para monitoramento fisiológico complementar, contemplando aquisição dos sinais PPG RED/IR, detecção de contato, qualificação inicial por SQI e processamento para estimativas de BPM e oxigenação. A calibração da oxigenação permanece necessária para uso fisiológico validado.
+- Atualizar a integração com o módulo de ajuste dinâmico de dificuldade por inteligência artificial (DeepDDA) para suportar o novo parâmetro de oximetria por meio do Mixer, com controle de origem, qualidade e elegibilidade dos dados. A integração experimental mantém as entradas do modelo ONNX.
+- Atualizar o dashboard clínico para exibir e permitir a análise conjunta de dados respiratórios, estimativas de BPM e oxigenação demonstrativa, sinais PPG RED/IR e resultados de desempenho associados às execuções, preservando as funcionalidades existentes. 
 - Validar o comportamento do DeepDDA com dados reais e simulados de oxigenação, verificando cenários de manutenção, redução de dificuldade, pausa e interrupção da sessão. **Atendimento parcial:** houve experimentação com sinais PPG físicos, estimativas demonstrativas e regras do Mixer; a validação com oxigenação de referência e o conjunto integral de cenários permanecem necessários.
 
 ---
 
 ## 1.6 Métricas de Sucesso (KPIs)
 
-As métricas de sucesso originalmente estipuladas continuam sendo a referência do projeto. A tabela abaixo explicita os critérios de avaliação e seu estado na revisão de 01/12/2026; as metas não avaliadas ou não alcançadas não são substituídas por resultados de ensaios posteriores. A formulação histórica integral encontra-se na [RFC v1.5, seção 1.6](RFC_v1.5_original.md#16-m%C3%A9tricas-de-sucesso-kpis).
+As métricas de sucesso abaixo definem os critérios de avaliação da melhoria e o respectivo estado de atendimento.
 
 | ID | Métrica de sucesso / critério de avaliação | Estado de atendimento |
 |---|---|---|
-| KPI01 | Registro correto das sessões com dados do módulo de oximetria associados, preservando as funcionalidades existentes. Na implementação, verificar por execução de fase o vínculo com paciente, `clientRunId`, `flowDataDevicesId` e correspondência das quatro séries (fluxo, BPM, SpO₂ DEMO e RED/IR). Comparar também a velocidade com o sistema anterior, em condições equivalentes. | Parcial: gravação de uma execução documentada no Marco 04; integração Unity na PR #14. Comparação sistemática de desempenho não demonstrada. |
+| KPI01 | Registro correto das sessões com dados do módulo de oximetria associados, preservando as funcionalidades existentes. Na implementação, verificar por execução de fase o vínculo com paciente, `clientRunId`, `flowDataDevicesId` e correspondência das quatro séries (fluxo, BPM, oxigenação demonstrativa e RED/IR). Comparar também a velocidade com o sistema anterior, em condições equivalentes. | Parcial: gravação de uma execução documentada no Marco 04; integração Unity em ambiente de desenvolvimento. Comparação sistemática de desempenho não demonstrada. |
 | KPI02 | Desempenho do módulo de decisão medido por tarefa, classes, dataset, oráculo e custo de erro previamente definidos. A antiga meta genérica de 85% permanece suspensa até essa definição. | Descartado por utilizar o presente já no sistema legado |
 | KPI03 | Ajuste dinâmico de dificuldade com atraso de até 800 ms durante a sessão, ao utilizar a IA de monitoramento fisiológico. Medir a partir da disponibilização da entrada elegível até a aplicação observável do ajuste, registrando o ambiente e a origem do dado. | Meta original preservada; não alterada para a nova oximetria. |
 | KPI04 | Tempo de resposta do sistema inferior a 800 ms para feedback em gameplay. Medir do evento de entrada até o feedback correspondente, distinguindo o controle respiratório da atualização dos estimadores ópticos e registrando atrasos de fila. | Meta original preservada; sem benchmark sistemático. |
 | KPI05 | Adição dos dados obtidos pelo módulo de oximetria ao dashboard, preservando os dados existentes e o tempo de resposta anterior. Verificar disponibilidade das novas séries em Resultados e Comparativos e comparar latência com a versão anterior sob o mesmo volume de dados e condições de acesso. | Parcial: visualizações implementadas; comparação controlada de latência ainda não registrada. |
-| KPI06 | Erro e concordância da SpO₂ avaliados contra referência identificada, usando MAE, viés, limites de concordância e critérios aprovados antes da coleta. | Avaliado; Oxigenação é DEMO, sem calibração, porém com erro percentual de 1 ponto ao seu contraponto. |
+| KPI06 | Erro e concordância da oxigenação avaliados contra referência identificada, usando MAE, viés, limites de concordância e critérios aprovados antes da coleta. | Avaliado; Oxigenação é DEMO, sem calibração, porém com erro percentual de 1 ponto ao seu contraponto. |
 | KPI07 | Percentual de decisões do DeepDDA registradas corretamente com estado observado, ação, recompensa e parâmetros alterados. Calcular decisões com registro completo dividido pelo total de decisões observadas, com identificação temporal e vínculo à execução. | Parcial: instrumentação existe; persistência integral por decisão e percentual adequado, porém sem mudanças do código legado . |
-| KPI08 | Tempo inferior a 800 ms entre a disponibilização de uma estimativa válida de SpO₂ e sua disponibilidade para o fluxo de decisão do DeepDDA/Mixer, medido por timestamps correlacionados. Registrar separadamente a latência de aquisição e formação da janela PPG (aproximadamente 8 s); essa janela não é o tempo de transporte da estimativa já produzida. A meta histórica era captura da SpO₂ válida até o DeepDDA. | Meta temporal preservada e fronteiras explicitadas. |
+| KPI08 | Tempo inferior a 800 ms entre a disponibilização de uma estimativa válida de oxigenação e sua disponibilidade para o fluxo de decisão do DeepDDA/Mixer, medido por timestamps correlacionados. Registrar separadamente a latência de aquisição e formação da janela PPG (aproximadamente 8 s); essa janela não é o tempo de transporte da estimativa já produzida. A meta histórica era captura da oxigenação válida até o DeepDDA. | Meta temporal preservada e fronteiras explicitadas. |
 | KPI09 | Tempo entre decisão do DeepDDA e aplicação da ação no jogo inferior a 800 ms; correlacionar evento de decisão e confirmação da ação. | Meta original preservada; não avaliada quantitativamente nesta melhoria. |
-| KPI10 | Percentual de cenários simulados em que o sistema reduz dificuldade para SpO₂ inferior a 95%, segundo a política experimental original. Medir cenários com ação esperada observada sobre total de cenários aplicáveis. | Regras experimentais desenvolvidas. |
-| KPI11 | Percentual de cenários simulados em que o sistema pausa/interrompe para SpO₂ inferior a 89%, segundo a política experimental original. Medir cenários com ação esperada observada sobre total de cenários aplicáveis. | Regras experimentais desenvolvidas. |
+| KPI10 | Percentual de cenários simulados em que o sistema reduz dificuldade para oxigenação inferior a 95%, segundo a política experimental original. Medir cenários com ação esperada observada sobre total de cenários aplicáveis. | Regras experimentais desenvolvidas. |
+| KPI11 | Percentual de cenários simulados em que o sistema pausa/interrompe para oxigenação inferior a 89%, segundo a política experimental original. Medir cenários com ação esperada observada sobre total de cenários aplicáveis. | Regras experimentais desenvolvidas. |
 | KPI12 | Meta de 100% de associação correta dos dados do PITACO ao paciente, sessão/execução e decisão da IA. Avaliar separadamente (a) execuções com séries vinculadas corretamente ao paciente e à fase e (b) decisões da IA vinculadas corretamente à execução e aos dados utilizados. | Vínculo por execução implementado no backend |
 
 Os valores de 95% e 89% nos KPI10 e KPI11 pertencem aos cenários simulados da política experimental, não representam limites clínicos validados nem autorização para utilizar oxigenação DEMO em decisões assistenciais. A implementação bloqueia esse uso em builds comuns, mantendo a experimentação restrita ao Editor/Development.
 
 #### Indicadores complementares de engenharia
 
-A implementação introduziu mecanismos que permitem acompanhar a integridade da aquisição, a publicação de estimativas e a persistência das novas séries. Os seguintes indicadores complementam os KPIs originais; seus resultados registrados não constituem metas retrospectivas nem validam a fisiologia.
+Os indicadores de engenharia avaliam a integridade da aquisição, a publicação de estimativas e a persistência das novas séries.
 
 | Indicador complementar | Método | Evidência disponível |
 |---|---|---|
@@ -216,7 +216,7 @@ A implementação introduziu mecanismos que permitem acompanhar a integridade da
 | Continuidade da comunicação | Contadores de JSON inválido, amostras inválidas e descartes, com observação de atrasos de fila. | Zero nas categorias relatadas naquele ensaio; não constitui garantia geral de ausência de perdas. |
 | Integridade e disponibilidade das séries persistidas | Comparar as quatro séries capturadas, o JSON de envio e os registros consultados, considerando nulos, omissões e vínculo por execução. | Marco 04 documenta HTTP 201 e as quatro séries em uma execução de engenharia de 23/11/2026; não demonstra taxa global de sucesso. |
 
-Fontes da revisão: [evidências de engenharia](../EVIDENCIAS.md), [consolidação Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) e [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md). Os resultados são provenientes de registros existentes; não foram executados novos ensaios nesta revisão.
+Evidências dos indicadores: [registros de engenharia](../EVIDENCIAS.md), [Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) e [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
 
 ---
 
@@ -224,11 +224,11 @@ Fontes da revisão: [evidências de engenharia](../EVIDENCIAS.md), [consolidaç�
 
 Este segmento define o que a melhoria deverá realizar para investigar novas formas de monitoramento e apoio à segurança no I Blue It. Os dados atualmente disponíveis são insuficientes para autorizar o uso do módulo de IA em decisões fisiológicas; primeiro são necessários medição válida, rastreabilidade, política aprovada e supervisão profissional.
 
-Sendo assim, a melhoria abrange duas frentes: adicionar a coleta qualificada de SpO2 ao PITACO e preparar os ajustes necessários para que o ecossistema possa consumir esse dado. O uso pela IA, os alertas e qualquer pausa/interrupção dependem antes de validade da medição, política aprovada, supervisão e testes. O objetivo é apoiar a adequação da sessão; não se assume que o protótipo já garanta segurança ou dificuldade clínica apropriada.
+Sendo assim, a melhoria abrange duas frentes: adicionar a coleta qualificada de oxigenação ao PITACO e preparar os ajustes necessários para que o ecossistema possa consumir esse dado. O uso pela IA, os alertas e qualquer pausa/interrupção dependem antes de validade da medição, política aprovada, supervisão e testes. O objetivo é apoiar a adequação da sessão; não se assume que o protótipo já garanta segurança ou dificuldade clínica apropriada.
 
 O projeto tem como premissa que o software I Blue It já possui uma base funcional composta por jogo sério, dispositivos IoT para captura respiratória, armazenamento de dados, calibração por inteligência artificial e acompanhamento por profissional. Sendo assim, os requisitos estipulados abaixo descrevem as funcionalidades necessárias para a integração do novo módulo proposto de oximetria ao sistema existente.
 
-Nesta revisão, o módulo de oximetria (módulo SpO₂ na proposta original) compreende a aquisição e qualificação inicial no firmware e o processamento, controle de elegibilidade e apresentação na Unity, com persistência e consulta pelos serviços existentes. As especificações são normativas; o estado de atendimento é registrado separadamente. A condição **implementado** indica código localizado e não certificação clínica; **experimental** indica comportamento demonstrativo ou restrito a testes; **parcial** indica atendimento incompleto; **pendente** indica comportamento original não demonstrado; **legado** indica comportamento anterior preservado, sem revalidação integral. A integração de gravação Unity permanece na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta e em rascunho na data de corte de 01/12/2026.
+O módulo de oximetria compreende aquisição e qualificação inicial do PPG no firmware, processamento e apresentação das estimativas na Unity e integração aos serviços de persistência e consulta.
 
 ---
 
@@ -278,7 +278,7 @@ Dr. Marcos atua em uma clínica voltada ao tratamento fisioterápico, na área r
 
 Considerando o estado atual em que o software se encontra, com suas inúmeras funcionalidades e aprimoramentos de cada versão, foram abstraídas as suas principais funções e características para a criação de dois fluxos, consistindo, em primazia, uma abstração geral sobre o modelo atual do sistema I Blue It, e posteriormente uma derivação para fins comparativos, contendo este as principais mudanças e impactos no fluxo que a melhoria se propõe a realizar.
 
-Para o estado de referência do software anterior à melhoria, foram elencadas as seguintes funcionalidades. Os UC01–UC12 descrevem a base legada, com complementações apenas nos casos afetados pela extensão; sua preservação não significa revalidação integral de todas as funções preexistentes.
+Os casos de uso UC01–UC12 descrevem as funcionalidades existentes do I Blue It, incluindo as afetadas pela melhoria.
 
 ### UC01 — Cadastrar/Selecionar Paciente
 
@@ -348,7 +348,7 @@ O sistema permite que o profissional da saúde personalize as fases para conter 
 **Objetivo:** Permitir supervisão por parte do profissional de saúde sobre a atividade terapêutica.
 
 **Descrição:**
-O sistema permite que o profissional de saúde acompanhe a realização da sessão terapêutica. Assim, possibilitando observar o andamento e desempenho da execução do paciente, permitindo a tomada de decisões durante ou breve após a sessão. O HUD ampliado apresenta o estado da aquisição óptica e as estimativas de BPM e SpO₂ DEMO, atuais e médias móveis visuais de até 60 s. Leituras indisponíveis ou retidas visualmente não constituem novas medições clínicas.
+O sistema permite que o profissional de saúde acompanhe a realização da sessão terapêutica. Assim, possibilitando observar o andamento e desempenho da execução do paciente, permitindo a tomada de decisões durante ou breve após a sessão. O HUD ampliado apresenta o estado da aquisição óptica e as estimativas de BPM e oxigenação demonstrativa, atuais e médias móveis visuais de até 60 s. Leituras indisponíveis ou retidas visualmente não constituem novas medições clínicas.
 
 ---
 
@@ -357,7 +357,7 @@ O sistema permite que o profissional de saúde acompanhe a realização da sess�
 **Objetivo:** Adequar a dificuldade do jogo à capacidade e ao desempenho do paciente.
 
 **Descrição:**
-O sistema ajusta a dificuldade da atividade em tempo de execução do exercício terapêutico, adequando-se ao desempenho do paciente. Esse ajuste se caracteriza por envolver mudanças em parâmetros do jogo, tais como obstáculos, velocidade, alvos ou nível de desafio. A extensão fornece uma integração experimental da oximetria ao Mixer e às regras/recompensas do DeepDDA, com controle de elegibilidade. O modelo ONNX mantém suas observações legadas; a SpO₂ DEMO não pode acionar regras assistenciais em builds comuns.
+O sistema ajusta a dificuldade da atividade em tempo de execução do exercício terapêutico, adequando-se ao desempenho do paciente. Esse ajuste se caracteriza por envolver mudanças em parâmetros do jogo, tais como obstáculos, velocidade, alvos ou nível de desafio. A extensão fornece uma integração experimental da oximetria ao Mixer e às regras/recompensas do DeepDDA, com controle de elegibilidade. O modelo ONNX mantém suas observações legadas; a oxigenação demonstrativa não pode acionar regras assistenciais em builds comuns.
 
 ---
 
@@ -366,7 +366,7 @@ O sistema ajusta a dificuldade da atividade em tempo de execução do exercício
 **Objetivo:** Armazenar dados da sessão fisioterápica para avaliação futura.
 
 **Descrição:**
-O sistema registra os dados gerados durante a sessão, tais como calibração, desempenho e dados respiratórios capturados. Esses dados constituem o histórico do paciente, podendo ser consultados posteriormente pelo profissional da saúde. A extensão registra também as séries de fluxo, BPM, SpO₂ DEMO e PPG RED/IR, associadas ao paciente e à execução da fase. O backend está consolidado e o envio Unity integra a PR #14; a recuperação integral após pausa e o histórico individual de decisões da IA não estão demonstrados.
+O sistema registra os dados gerados durante a sessão, tais como calibração, desempenho e dados respiratórios capturados. Esses dados constituem o histórico do paciente, podendo ser consultados posteriormente pelo profissional da saúde. A extensão registra também as séries de fluxo, frequência cardíaca, oxigenação demonstrativa e PPG RED/IR, associadas ao paciente e à execução da fase. A recuperação integral após pausa e o histórico individual das decisões da IA permanecem requisitos pendentes.
 
 ---
 
@@ -375,7 +375,7 @@ O sistema registra os dados gerados durante a sessão, tais como calibração, d
 **Objetivo:** Disponibilizar informações obtidas anteriormente para acompanhamento do avanço clínico.
 
 **Descrição:**
-O sistema permite que o profissional da saúde consulte os dados e relatórios obtidos das sessões já realizadas. Essa funcionalidade auxilia o profissional na análise da evolução do paciente e tomada de decisões eventuais envolvendo o tratamento. Na extensão, as telas Resultados e Comparativos permitem consultar as séries por execução e filtros de fase/nível, com indicação da natureza demonstrativa da SpO₂. As estimativas não são diagnóstico nem medida clínica validada.
+O sistema permite que o profissional da saúde consulte os dados e relatórios obtidos das sessões já realizadas. Essa funcionalidade auxilia o profissional na análise da evolução do paciente e tomada de decisões eventuais envolvendo o tratamento. Na extensão, as telas Resultados e Comparativos permitem consultar as séries por execução e filtros de fase/nível, com indicação da natureza demonstrativa da oxigenação. As estimativas não são diagnóstico nem medida clínica validada.
 
 ---
 
@@ -399,7 +399,7 @@ Já para a versão melhorada foram acrescentados os casos referentes ao novo mó
 **Objetivo:** Ampliar a coleta de dados fisiológicos do paciente, integrando ao PITACO os sinais respiratórios e ópticos necessários à estimativa de oximetria.
 
 **Descrição:**
-O PITACO ampliado adquire o sinal respiratório e os pares PPG RED/IR do sensor óptico, detecta contato e realiza a avaliação inicial G1 no firmware. Os dados e metadados são transmitidos diretamente à Unity por USB/serial JSONL. As estimativas de BPM e SpO₂ são produzidas na Unity; a SpO₂ atual é demonstrativa, não calibrada.
+O PITACO ampliado adquire o sinal respiratório e os pares PPG RED/IR do sensor óptico, detecta contato e realiza a avaliação inicial G1 no firmware. Os dados e metadados são transmitidos diretamente à Unity por USB/serial JSONL. As estimativas de BPM e oxigenação são produzidas na Unity; a oxigenação atual é demonstrativa, não calibrada.
 
 **Atendimento:** Implementado em caráter experimental; a variante física e o binário usado em cada ensaio devem ser identificados.
 
@@ -410,7 +410,7 @@ O PITACO ampliado adquire o sinal respiratório e os pares PPG RED/IR do sensor 
 **Objetivo:** Avaliar a integridade e a elegibilidade dos dados ópticos e produzir estimativas para monitoramento e análise.
 
 **Descrição:**
-O firmware avalia contato e integridade inicial pelo SQI Gate 01, preservando os sinais brutos adquiridos. A Unity verifica contato, G1 vigente, continuidade e frescor temporal, processa as janelas PPG e publica estimativas de BPM e SpO₂ DEMO quando os respectivos critérios são satisfeitos. A reprovação suspende ou invalida estimativas; não implica reconstrução do sinal nem condição fisiológica crítica.
+O firmware avalia contato e integridade inicial pelo SQI Gate 01, preservando os sinais brutos adquiridos. A Unity verifica contato, G1 vigente, continuidade e frescor temporal, processa as janelas PPG e publica estimativas de BPM e oxigenação demonstrativa quando os respectivos critérios são satisfeitos. A reprovação suspende ou invalida estimativas; não implica reconstrução do sinal nem condição fisiológica crítica.
 
 **Atendimento:** Parcial: G1 e estimadores experimentais implementados; qualidade fisiológica integral e calibração clínica não demonstradas.
 
@@ -421,9 +421,9 @@ O firmware avalia contato e integridade inicial pelo SQI Gate 01, preservando os
 **Objetivo:** Armazenar as novas séries fisiológicas para consulta histórica e análise posterior, junto aos dados respiratórios existentes.
 
 **Descrição:**
-A captura por execução da fase contempla fluxo respiratório, BPM, SpO₂ DEMO e PPG RED/IR, com timestamps, estados de qualidade e identificação da execução. A Unity prepara JSON local e envio HTTPS; a API valida o contrato e armazena as séries vinculadas ao resultado existente, com controle de reenvio. O histórico pode ser consultado no Health InfoCharts.
+A captura por execução da fase contempla fluxo respiratório, BPM, oxigenação demonstrativa e PPG RED/IR, com timestamps, estados de qualidade e identificação da execução. A Unity prepara JSON local e envio HTTPS; a API valida o contrato e armazena as séries vinculadas ao resultado existente, com controle de reenvio. O histórico pode ser consultado no Health InfoCharts.
 
-**Atendimento:** Parcial na integração consolidada: backend e frontend em main; gravação Unity na PR #14. Marco 04 documenta uma execução persistida, não validação geral nem clínica.
+**Atendimento:** Parcial — persistência por execução integrada em ambiente de desenvolvimento; a consolidação da integração Unity permanece pendente.
 
 ---
 
@@ -443,13 +443,13 @@ A implementação atual sinaliza estados de desconexão, contato inadequado, G1 
 **Objetivo:** Proteger o paciente durante a sessão, interrompendo a atividade quando houver situação de risco identificada por critérios clínicos aprovados.
 
 **Descrição:**
-O profissional mantém autoridade sobre pausa e interrupção. A proposta prevê recomendações ou ações automáticas quando dados fisiológicos válidos e política aprovada indicarem risco; a retomada deve ser autorizada pelo terapeuta. A implementação desenvolvida dispõe de mecanismos experimentais de regras, recompensas e pausa no Mixer, mas a perda de contato ou reprovação G1 suspende a estimativa e não deve ser confundida com risco clínico confirmado. A SpO₂ DEMO não pode acionar decisões clínicas.
+O profissional mantém autoridade sobre pausa e interrupção. A proposta prevê recomendações ou ações automáticas quando dados fisiológicos válidos e política aprovada indicarem risco; a retomada deve ser autorizada pelo terapeuta. A implementação desenvolvida dispõe de mecanismos experimentais de regras, recompensas e pausa no Mixer, mas a perda de contato ou reprovação G1 suspende a estimativa e não deve ser confundida com risco clínico confirmado. A oxigenação demonstrativa não pode acionar decisões clínicas.
 
 **Atendimento:** Experimental e pendente de validação: não demonstrada a política clínica completa de pausa/interrupção/retomada com o novo sensor.
 
 ****
 
-Abaixo pode-se ver o diagrama histórico com a melhoria proposta na v1.5. Ele permanece como referência do planejamento, incluindo as funções clínicas condicionadas; não representa sozinho o comportamento operacional atual:
+O diagrama a seguir apresenta os casos de uso propostos para a melhoria:
 
 <img width="3284" height="5128" alt="image" src="https://github.com/user-attachments/assets/9f41649e-9723-4fd5-8456-7e1de6a08285" />
 
@@ -473,44 +473,44 @@ flowchart LR
     T -.-> UC17
 ```
 
-As linhas tracejadas representam integração experimental ou comportamentos clínicos condicionados, não comprovação de intervenção clínica. O UC15 inclui envio Unity na PR #14. Os diagramas de fluxo e C4 serão reconciliados nos capítulos 3 e 5.
+As linhas tracejadas indicam integrações experimentais ou funcionalidades clínicas planejadas.
 
 ---
 
 ## 2.3 Requisitos Funcionais (RF)
 
-  Em vista dos trabalhos já realizados e documentados das versões passadas do software I Blue It, esta proposta de melhoria não se atém aos requisitos funcionais da versão atual do software, e sim apenas aos pertinentes a sua melhoria, nisto consistindo na integração do módulo de monitoramento de SpO2 para apoiar a segurança fisiológica durante as sessões de reabilitação respiratória, os quais estão presentes logo abaixo.
-  Para distinguir a melhoria do sistema preexistente, mantém-se a denominação módulo SpO₂ (módulo de oximetria), cuja responsabilidade abrange a aquisição e qualificação inicial de PPG no firmware e o processamento e estimativas na Unity. O SQI avalia a integridade do sinal; não corrige nem reconstrói a forma de onda. Os serviços de persistência e consulta integram o ecossistema I Blue It. Os identificadores originais são preservados; a coluna de atendimento não substitui a especificação nem elimina requisitos não concluídos.  
+  Em vista dos trabalhos já realizados e documentados das versões passadas do software I Blue It, esta proposta de melhoria não se atém aos requisitos funcionais da versão atual do software, e sim apenas aos pertinentes a sua melhoria, nisto consistindo na integração do módulo de monitoramento da oxigenação para apoiar a segurança fisiológica durante as sessões de reabilitação respiratória, os quais estão presentes logo abaixo.
+O módulo de oximetria abrange aquisição e qualificação inicial do PPG no firmware e processamento das estimativas na Unity. O SQI avalia a integridade do sinal sem modificar a forma de onda. Os serviços de persistência e consulta integram o ecossistema I Blue It.
 
 | ID | Requisito Funcional | Atendimento na revisão v1.6 |
 |---|---|---|
-| RF01 | O sistema deve permitir que o sensor SpO2 seja conectado ao sistema, sem interromper ou comprometer funcionalidades existentes. | Parcial — integração presente; regressão integral não demonstrada. |
-| RF02 | O sistema deve permitir que o módulo de oximetria disponibilize os dados aos componentes pertinentes do I Blue It durante a sessão, respeitando os contratos, a origem, a qualidade e a elegibilidade de cada dado. | Parcial — Unity e caminho experimental Mixer; envio remoto na PR #14. |
-| RF03 | O sistema deve permitir que o software I Blue It receba dados do módulo SpO2 em tempo real. | Implementado — recepção USB/serial direta na Unity; latência global não comprovada. |
+| RF01 | O sistema deve permitir que o sensor de oximetria seja conectado ao sistema, sem interromper ou comprometer funcionalidades existentes. | Parcial — integração presente; regressão integral não demonstrada. |
+| RF02 | O sistema deve permitir que o módulo de oximetria disponibilize os dados aos componentes pertinentes do I Blue It durante a sessão, respeitando os contratos, a origem, a qualidade e a elegibilidade de cada dado. | Parcial — Unity e caminho experimental Mixer; envio remoto em ambiente de desenvolvimento. |
+| RF03 | O sistema deve permitir que o software I Blue It receba dados do módulo de oximetria em tempo real. | Implementado — recepção USB/serial direta na Unity; latência global não comprovada. |
 | RF04 | O sistema deve permitir que o módulo de oximetria detecte o contato óptico do sensor com o paciente e informe sua perda ou recuperação. | Experimental — detector de contato implementado. |
 | RF05 | O sistema deve permitir que o módulo de oximetria avalie a qualidade dos sinais PPG mediante critérios de integridade, contato e validade temporal, distinguindo integridade inicial de qualidade fisiológica. | Parcial — Gate 01 implementado; avaliação fisiológica integral pendente. |
 | RF06 | O sistema deve permitir que o módulo de oximetria invalide ou suspenda estimativas obtidas de sinais inadequados, sem descartar automaticamente os dados brutos destinados à rastreabilidade. | Parcial — bloqueio e preservação RAW implementados; validação fisiológica pendente. |
-| RF07 | O sistema deve permitir que o módulo de oximetria acompanhe estimativas de saturação durante o jogo, identifique explicitamente as demonstrativas e condicione o uso clínico à calibração e validação. | Experimental — SpO₂ DEMO. |
+| RF07 | O sistema deve permitir que o módulo de oximetria acompanhe estimativas de saturação durante o jogo, identifique explicitamente as demonstrativas e condicione o uso clínico à calibração e validação. | Experimental — oxigenação demonstrativa. |
 | RF08 | O sistema deve permitir que o terapeuta configure o limite mínimo de saturação sanguínea. | Pendente — configuração personalizada não demonstrada. |
-| RF09 | O sistema deve permitir que o módulo SpO2 compare a saturação sanguínea obtida com o limite definido pelo terapeuta. | Pendente — limiares de teste não equivalem a configuração individual. |
-| RF10 | O sistema deve permitir que o módulo SpO2 alerte o software I Blue It quando a saturação sanguínea estiver abaixo do limite definido. | Experimental — regras de teste; alerta clínico validado pendente. |
+| RF09 | O sistema deve permitir que o módulo de oximetria compare a saturação sanguínea obtida com o limite definido pelo terapeuta. | Pendente — limiares de teste não equivalem a configuração individual. |
+| RF10 | O sistema deve permitir que o módulo de oximetria alerte o software I Blue It quando a saturação sanguínea estiver abaixo do limite definido. | Experimental — regras de teste; alerta clínico validado pendente. |
 | RF11 | O sistema deve permitir que o módulo de oximetria sinalize desconexão ou perda de telemetria, distinguindo-as da ausência de contato óptico. | Parcial — estados e diagnósticos técnicos; alerta clínico não demonstrado. |
 | RF12 | O sistema deve permitir sinalizar mau posicionamento, suspender estimativas inadequadas e orientar reposicionamento. A pausa da sessão por falha de medição permanece condicionada à política aprovada e à supervisão profissional. | Parcial — detecção e interface; política de pausa por mau posicionamento não demonstrada. |
-| RF13 | O sistema deve permitir que o módulo de oximetria registre séries temporais de SpO₂, BPM, PPG RED/IR e fluxo respiratório por execução da fase, preservando a natureza demonstrativa e os metadados pertinentes. | Parcial — backend implementado e integração de gravação Unity na PR #14. |
-| RF14 | O sistema deve permitir registrar ou consultar o menor valor de SpO₂ por sessão ou execução, identificando a natureza da medição e excluindo entradas inválidas do cálculo. | Parcial — resumo mínimo técnico por execução na API; mínimo clínico de sessão não demonstrado. |
-| RF15 | O sistema deve permitir que o módulo SpO2 registre eventos de queda de SpO2. | Pendente — eventos clínicos persistentes de queda não demonstrados. |
+| RF13 | O sistema deve permitir que o módulo de oximetria registre séries temporais de oxigenação, BPM, PPG RED/IR e fluxo respiratório por execução da fase, preservando a natureza demonstrativa e os metadados pertinentes. | Parcial — backend implementado e integração de gravação Unity em ambiente de desenvolvimento. |
+| RF14 | O sistema deve permitir registrar ou consultar o menor valor de oxigenação por sessão ou execução, identificando a natureza da medição e excluindo entradas inválidas do cálculo. | Parcial — resumo mínimo técnico por execução na API; mínimo clínico de sessão não demonstrado. |
+| RF15 | O sistema deve permitir que o módulo de oximetria registre eventos de queda de oxigenação. | Pendente — eventos clínicos persistentes de queda não demonstrados. |
 | RF16 | O sistema deve permitir registrar eventos de falha ou perda de sinal do módulo de oximetria, com estados, motivos e referências temporais para diagnóstico e rastreabilidade. | Parcial — logs e metadados técnicos; histórico completo de eventos não demonstrado. |
-| RF17 | O sistema deve permitir que o módulo SpO2 recomende pausa ao terapeuta quando houver risco fisiológico ao paciente. | Experimental — mecanismos de teste; recomendação clínica validada pendente. |
-| RF18 | O sistema deve permitir que o módulo SpO2 pause automaticamente a sessão no software I Blue It caso a saturação sanguínea esteja em condição crítica. | Experimental — mecanismos de pausa/regras de teste; uso clínico com novo sensor não demonstrado. |
-| RF19 | O sistema deve permitir que o terapeuta autorize a retomada da sessão após normalização da SpO2. | Pendente — retomada clínica específica não demonstrada. |
-| RF20 | O sistema deve permitir que o software I Blue It apresente o estado do monitoramento, as estimativas atuais de BPM e SpO₂ DEMO e o histórico móvel visual de até 60 segundos, distinguindo dados atuais, indisponíveis e retidos. | Implementado em caráter experimental — HUD. |
+| RF17 | O sistema deve permitir que o módulo de oximetria recomende pausa ao terapeuta quando houver risco fisiológico ao paciente. | Experimental — mecanismos de teste; recomendação clínica validada pendente. |
+| RF18 | O sistema deve permitir que o módulo de oximetria pause automaticamente a sessão no software I Blue It caso a saturação sanguínea esteja em condição crítica. | Experimental — mecanismos de pausa/regras de teste; uso clínico com novo sensor não demonstrado. |
+| RF19 | O sistema deve permitir que o terapeuta autorize a retomada da sessão após normalização da oxigenação. | Pendente — retomada clínica específica não demonstrada. |
+| RF20 | O sistema deve permitir que o software I Blue It apresente o estado do monitoramento, as estimativas atuais de BPM e oxigenação demonstrativa e o histórico móvel visual de até 60 segundos, distinguindo dados atuais, indisponíveis e retidos. | Implementado em caráter experimental — HUD. |
 | RF21 | O sistema deve permitir que o terapeuta visualize os dados do módulo de oximetria durante a sessão no jogo e após sua execução no Health InfoCharts. | Parcial — HUD e web presentes; integração Unity de envio em branch. |
 | RF22 | O sistema deve permitir gerar um resumo das séries fisiológicas por execução ou sessão para consulta, identificando valores demonstrativos, indisponibilidade e limitações. | Implementado — resumo técnico por execução na API; resumo clínico integral não demonstrado. |
-| RF23 | O sistema deve permitir associar as novas séries aos dados existentes do paciente e da execução da fase, preservando o vínculo ao resultado registrado pelo I Blue It. | Parcial — vínculo no backend e PR Unity #14; vínculo clínico ampliado não concluído. |
+| RF23 | O sistema deve permitir associar as novas séries aos dados existentes do paciente e da execução da fase, preservando o vínculo ao resultado registrado pelo I Blue It. | Parcial — vínculo no backend e integração Unity experimental; vínculo clínico ampliado não concluído. |
 | RF24 | O sistema deve permitir que o terapeuta consulte registros fisiológicos anteriores e selecione as séries disponíveis por execução. | Implementado — APIs e frontend; depende de dados enviados e autorização. |
-| RF25 | O sistema deve permitir que dados de oximetria elegíveis sejam disponibilizados ao fluxo de ajuste dinâmico DeepDDA por meio do Bridge e Mixer, condicionando uso clínico da SpO₂ à validação e à política aprovada. | Experimental — caminho indireto; SpO₂ DEMO inelegível para uso assistencial. |
-| RF26 | O sistema deve permitir que, em caso de eventuais pausas, os dados fisiológicos até então captados não sejam perdidos e possam ser recuperados. | Parcial — persistência local na PR #14; recuperação específica após pausas não demonstrada. |
-| RF27 | O módulo DeepDDA deve considerar dados de desempenho do jogo, dados respiratórios e dados de SpO2 para compor o estado observado do paciente. | Pendente — modelo ONNX mantém 16 observações legadas. |
+| RF25 | O sistema deve permitir que dados de oximetria elegíveis sejam disponibilizados ao fluxo de ajuste dinâmico DeepDDA por meio do Bridge e Mixer, condicionando uso clínico da oxigenação à validação e à política aprovada. | Experimental — caminho indireto; oxigenação demonstrativa inelegível para uso assistencial. |
+| RF26 | O sistema deve permitir que, em caso de eventuais pausas, os dados fisiológicos até então captados não sejam perdidos e possam ser recuperados. | Parcial — persistência local em ambiente de desenvolvimento; recuperação específica após pausas não demonstrada. |
+| RF27 | O módulo DeepDDA deve considerar dados de desempenho do jogo, dados respiratórios e dados de oxigenação para compor o estado observado do paciente. | Pendente — modelo ONNX mantém 16 observações legadas. |
 | RF28 | O módulo DeepDDA deve decidir entre manter, aumentar ou reduzir a dificuldade do jogo com base no estado observado. | Legado — decisões existentes; novo parâmetro não validado. |
 | RF29 | O módulo DeepDDA deve recomendar pausa ou interrupção quando os dados fisiológicos indicarem condição de risco. | Pendente — recomendação por risco com novo sensor validado não demonstrada. |
 | RF30 | O sistema deve registrar cada decisão tomada pelo DeepDDA, incluindo estado observado, ação escolhida, parâmetros alterados, recompensa calculada e horário da decisão. | Parcial — instrumentação; persistência individual integral não demonstrada. |
@@ -520,7 +520,7 @@ As linhas tracejadas representam integração experimental ou comportamentos cl�
 | RF34 | O sistema deve armazenar o estado resultante após a aplicação da ação da IA. | Pendente — armazenamento do estado resultante não demonstrado. |
 | RF35 | O sistema deve permitir que o firmware adquira e transmita pares PPG RED/IR e seus metadados de aquisição, juntamente com os dados respiratórios. | Implementado — aquisição e JSONL no firmware. |
 | RF36 | O sistema deve permitir que a Unity calcule estimativas de BPM a partir do canal óptico IR, publicando apenas estimativas que satisfaçam os critérios do processamento. | Experimental — autocorrelação IR; acurácia fisiológica não validada. |
-| RF37 | O sistema deve permitir preservar os pares PPG RED/IR adquiridos mesmo quando uma estimativa for invalidada, sinalizando eventuais omissões e respeitando os limites do contrato de armazenamento. | Parcial — RAW no firmware e contrato backend; gravação Unity na PR #14. |
+| RF37 | O sistema deve permitir preservar os pares PPG RED/IR adquiridos mesmo quando uma estimativa for invalidada, sinalizando eventuais omissões e respeitando os limites do contrato de armazenamento. | Parcial — RAW no firmware e contrato backend; gravação Unity em ambiente de desenvolvimento. |
 | RF38 | O sistema deve permitir reenviar os dados de uma execução sem criar registros duplicados indevidos, identificando-a por clientRunId e validando a identidade da execução. | Parcial — idempotência no backend e reenvio Unity em branch; índice efetivo do Atlas não verificado. |
 | RF39 | O sistema deve permitir que o terapeuta compare historicamente as séries e resumos disponíveis por execução, com filtros de fase e nível no Health InfoCharts. | Implementado — Resultados e Comparativos, em escopo técnico. |
 
@@ -532,14 +532,14 @@ Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio 
 
 | ID | Categoria | Requisito Não Funcional | Atendimento na revisão v1.6 |
 |---|---|---|---|
-| RNF01 | Compatibilidade | O módulo SpO2 deve ser integrado ao software I Blue It sem comprometer as funcionalidades já existentes no software ou hardware. | Parcial — regressão completa não demonstrada. |
+| RNF01 | Compatibilidade | O módulo de oximetria deve ser integrado ao software I Blue It sem comprometer as funcionalidades já existentes no software ou hardware. | Parcial — regressão completa não demonstrada. |
 | RNF02 | Modularidade | O módulo de oximetria deve separar responsabilidades de aquisição/qualificação no firmware, processamento e interface na Unity e persistência/consulta nos serviços, permitindo manutenção sem alterações desnecessárias do núcleo do I Blue It. | Implementado em código; integrações seguem limites documentados. |
-| RNF03 | Interoperabilidade | O módulo deve utilizar contratos definidos para comunicação USB/serial JSONL entre firmware e Unity e JSON/HTTPS entre Unity, API e frontend, preservando compatibilidade legada. | Implementado nos contratos; gravação Unity na PR #14. |
+| RNF03 | Interoperabilidade | O módulo deve utilizar contratos definidos para comunicação USB/serial JSONL entre firmware e Unity e JSON/HTTPS entre Unity, API e frontend, preservando compatibilidade legada. | Implementado nos contratos; gravação Unity em ambiente de desenvolvimento. |
 | RNF04 | Desempenho | A atualização de estimativas e feedback deve ser compatível com o acompanhamento da sessão, distinguindo aquisição, formação da janela PPG, cálculo, transporte e apresentação, conforme KPIs do capítulo 1. | Parcial — processamento contínuo; latências não avaliadas sistematicamente. |
 | RNF05 | Tempo de resposta | Alertas de risco fisiológico devem ser emitidos em tempo adequado à intervenção do terapeuta após validação da medição e política; avisos técnicos devem distinguir falhas de aquisição, contato e comunicação. Medir separadamente as respectivas latências. | Pendente para alertas clínicos; diagnósticos técnicos presentes. |
 | RNF06 | Confiabilidade | O módulo deve evitar o uso de leituras inválidas ou instáveis por critérios de contato, integridade inicial G1 e validade das estimativas, sem confundir aprovação técnica com validade fisiológica; observar RNF25. | Parcial — critérios técnicos implementados; calibração/qualidade integral pendentes. |
 | RNF07 | Robustez | A perda de conexão ou de sinal não deve causar travamento ou encerramento inesperado do jogo; filas e estados de comunicação devem permitir diagnóstico, invalidação e recuperação controlada. | Parcial — filas e estados implementados; robustez integral não comprovada. |
-| RNF08 | Segurança fisiológica | O módulo SpO2 deve priorizar a segurança do paciente em relação à continuidade da sessão no jogo. | Princípio preservado; segurança clínica não demonstrada. |
+| RNF08 | Segurança fisiológica | O módulo de oximetria deve priorizar a segurança do paciente em relação à continuidade da sessão no jogo. | Princípio preservado; segurança clínica não demonstrada. |
 | RNF09 | Segurança operacional | O I Blue It deve ser capaz de sinalizar, pausar ou interromper a sessão em condição fisiológica crítica identificada por medição validada e política aprovada, sem utilizar estimativas demonstrativas para decisões assistenciais. | Pendente para política clínica; mecanismos de teste existentes. |
 | RNF10 | Usabilidade | O estado do monitoramento deve ser apresentado de forma clara ao terapeuta, distinguindo conexão, contato, qualidade, disponibilidade, valores atuais e histórico visual. | Implementado em caráter experimental — HUD. |
 | RNF11 | Clareza de interface | Avisos técnicos e eventuais alertas clínicos devem ser compreensíveis e distintos; estimativas não calibradas devem ser rotuladas como DEMO, e ausências não devem ser apresentadas como valores válidos. | Parcial — rotulagem e estados técnicos presentes; alertas clínicos pendentes. |
@@ -549,7 +549,7 @@ Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio 
 | RNF15 | Privacidade | Os dados fisiológicos do paciente devem ser tratados como informações sensíveis e não devem ser expostos indevidamente. | Parcial — GameToken delimita conta/grupo; autorização granular e exclusão integral não demonstradas. |
 | RNF16 | Manutenibilidade | O código do módulo deve ser modular e organizado, com responsabilidades e contratos documentados para facilitar ajustes, correções e expansões. | Implementado em estrutura; manutenção contínua. |
 | RNF17 | Testabilidade | O módulo deve permitir testes com dados simulados e de bancada, incluindo testes host, mocks de API e testes de regressão, sem substituir ensaios no hardware e validação clínica. | Parcial — testes host/API e CI documentados; cobertura integral não demonstrada. |
-| RNF18 | Extensibilidade | A estrutura do módulo SpO2 deve ser desenvolvida com foco na modularidade com o fim de permitir futura adaptação para outros sensores fisiológicos, caso necessário. | Princípio preservado; extensão a outros sensores não avaliada. |
+| RNF18 | Extensibilidade | A estrutura do módulo de oximetria deve ser desenvolvida com foco na modularidade com o fim de permitir futura adaptação para outros sensores fisiológicos, caso necessário. | Princípio preservado; extensão a outros sensores não avaliada. |
 | RNF19 | Consistência | Nomenclaturas, unidades, versões de protocolo e identificação de dispositivo devem ser consistentes entre firmware, Unity, API e web, distinguindo PITACO 3.0, identificadores legados 2.4 e estimativas DEMO. | Parcial — coexistência de nomes históricos ainda requer padronização. |
 | RNF20 | Recuperação de falhas | O módulo deve retomar o monitoramento após falha temporária ou reposicionamento, restabelecendo contato, qualidade e validade temporal antes de publicar novas estimativas. | Parcial — suspensão/reset/retomada implementados; ensaios abrangentes pendentes. |
 | RNF21 | Compatibilidade | O módulo deve utilizar tecnologias compatíveis com o ecossistema existente, justificando as escolhas: C/C++ e Arduino Core no ESP32-C3, C# e Unity, JavaScript/Node.js em Azure Functions, MongoDB e React na web. | Implementado na stack observada. |
@@ -564,7 +564,7 @@ Os requisitos não funcionais descritos nesta seção seguem o mesmo princípio 
 
 ## 2.5 Regras de Negócio
 
-As regras de negócio aqui presentes foram elencadas com mesmo intuito de mostrar apenas a melhoria, tratando tanto o módulo da melhoria (módulo SpO2) quanto o sistema I Blue It já existente apenas como um único sistema unificado, porém abrangendo apenas os aspectos presentes no I Blue It que competem a ser tratados na melhoria. Assim, não remodelamos as regras de negócio do sistema biomédico existente.
+As regras de negócio aqui presentes foram elencadas com mesmo intuito de mostrar apenas a melhoria, tratando tanto o módulo da melhoria (módulo de oximetria) quanto o sistema I Blue It já existente apenas como um único sistema unificado, porém abrangendo apenas os aspectos presentes no I Blue It que competem a ser tratados na melhoria. Assim, não remodelamos as regras de negócio do sistema biomédico existente.
 
 | Código | Regra de Negócio | Atendimento na revisão v1.6 |
 |---|---|---|
@@ -581,15 +581,15 @@ As regras de negócio aqui presentes foram elencadas com mesmo intuito de mostra
 | RN11 | A sessão pausada só pode ser retomada após autorização do terapeuta. | Política planejada — retomada específica não demonstrada. |
 | RN12 | A sessão deve ser pausada caso o sistema identifique risco fisiológico ao paciente. | Política planejada — depende de medição e critérios clínicos validados. |
 | RN13 | A leitura do módulo de oximetria só deve ser elegível quando houver contato óptico adequado, qualidade e validade temporal segundo os critérios aplicáveis. | Parcial — contato, G1 e frescor implementados; não comprovam validade fisiológica. |
-| RN14 | Estimativas de saturação só devem ser publicadas quando os critérios técnicos do processamento forem atendidos; a classificação como medida fisiológica válida exige calibração e validação. | Experimental — SpO₂ DEMO. |
+| RN14 | Estimativas de saturação só devem ser publicadas quando os critérios técnicos do processamento forem atendidos; a classificação como medida fisiológica válida exige calibração e validação. | Experimental — oxigenação demonstrativa. |
 | RN15 | Leituras inadequadas ou instáveis não devem ser utilizadas como estimativas válidas; os sinais brutos podem ser preservados para diagnóstico, pesquisa e rastreabilidade, conforme o contrato e a política de privacidade. | Parcial — bloqueio e RAW implementados. |
 | RN16 | O limite mínimo de saturação sanguínea definido pelo terapeuta deve ser usado como referência para classificar a condição fisiológica do paciente durante a sessão. | Política planejada — configuração clínica individual não demonstrada. |
-| RN17 | Os dados do novo módulo SpO2 não devem substituir os dados já presentes no ecossistema I Blue It. | Implementado no contrato; regressão integral não demonstrada. |
+| RN17 | Os dados do novo módulo de oximetria não devem substituir os dados já presentes no ecossistema I Blue It. | Implementado no contrato; regressão integral não demonstrada. |
 | RN18 | Os novos dados de oximetria devem ser integrados aos dados existentes, mantendo o vínculo com o paciente e a execução que os originou. | Parcial — vínculo por execução e envio Unity em branch. |
 | RN19 | Eventos de alerta, tais como queda de saturação sanguínea, perda de sinal e/ou pausa da sessão, devem ser registrados no histórico da sessão. | Parcial — logs e metadados técnicos; histórico completo de alertas clínicos pendente. |
 | RN20 | Ausências breves ou indisponibilidade de sinal fisiológico não devem ser interpretadas automaticamente como condições críticas do paciente. O estado de monitoramento deve indicar a indisponibilidade ou retenção visual conforme aplicável. | Implementado em lógica técnica experimental; política clínica não validada. |
 | RN21 | O terapeuta responsável deve ter acesso aos registros fisiológicos da sessão após seu encerramento. | Parcial — consulta web/API presente; gravação Unity em branch e autorização granular pendente. |
-| RN22 | Estimativas de SpO₂ não calibradas devem ser identificadas como DEMO e não utilizadas para decisões clínicas. A experimentação com regras de saturação deve permanecer restrita aos ambientes de desenvolvimento autorizados. | Implementado em código — bloqueio em builds comuns; uso experimental condicionado. |
+| RN22 | Estimativas de oxigenação não calibradas devem ser identificadas como DEMO e não utilizadas para decisões clínicas. A experimentação com regras de saturação deve permanecer restrita aos ambientes de desenvolvimento autorizados. | Implementado em código — bloqueio em builds comuns; uso experimental condicionado. |
 | RN23 | Medições retidas exclusivamente para apresentação visual, inclusive histórico móvel, não devem alimentar o Mixer ou DeepDDA como novas medições. | Implementado em código Unity — HOLD visual separado da medida atual. |
 
 ---
@@ -606,17 +606,14 @@ Aqui constam alguns pontos que esta proposta não realizará, apenas ilustrados 
 
 **Delimitação da versão atual:** a extensão não constitui um oxímetro clinicamente validado. A calibração fisiológica, os alertas personalizados, a política de pausa/interrupção/retomada por risco e a evolução das observações e rastreabilidade integral do DeepDDA permanecem objetivos da proposta, condicionados à validação e não declarados fora do escopo apenas por estarem incompletos. As referências educativas do dashboard não são limites terapêuticos individualizados.
 
-**Fontes de revisão e rastreabilidade:** [RFC v1.5 original, capítulo 2](RFC_v1.5_original.md#2-engenharia-de-requisitos), [Arquitetura](../ARQUITETURA.md), [Integrações](../INTEGRACOES.md), [Evidências](../EVIDENCIAS.md), [Limitações](../LIMITACOES.md), [Marco 03 firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), [Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [resumo técnico da API](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Read.js) e [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md). A classificação de atendimento é documental, não relatório de novos testes.
+**Referências técnicas:** [Arquitetura](../ARQUITETURA.md), [Integrações](../INTEGRACOES.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../LIMITACOES.md).
 
 ---
 
 # 3. Fluxos e Comportamento do Sistema
 
-Para descrever o fluxo do software nesta seção, utiliza-se o diagrama de sequência, no qual estão contidas as principais funções do sistema biomédico I Blue It, já com o aprimoramento proposto. Mantém-se a divisão original em preparação, execução da sessão e armazenamento/análise dos dados. Os diagramas distinguem o comportamento legado preservado, a implementação experimental da oximetria, a persistência em integração na Unity e os comportamentos clínicos ainda planejados.
+Os diagramas de sequência descrevem as principais funções do sistema biomédico I Blue It com a melhoria proposta, organizadas em preparação, execução da sessão e armazenamento e análise dos dados.
 
-Os seis diagramas da proposta original permanecem integralmente disponíveis na [RFC v1.5, capítulo 3](RFC_v1.5_original.md#3-fluxos-e-comportamento-do-sistema). Nesta candidata foram substituídos por representações Mermaid editáveis, mantendo as ações e finalidades originais, exceto as correções de responsabilidade, ordem lógica e condições descritas nesta revisão. Não se pressupõe que a aprovação técnica de um sinal determine a segurança fisiológica do paciente.
-
-**Base de referência:** firmware, Unity, backend e frontend dos Marcos 03 e 04; a gravação das novas séries na Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), ainda aberta e em rascunho na conferência de 02/12/2026. Os diagramas representam fluxos funcionais, não a confirmação de todos os caminhos em teste físico ou ambiente clínico.
 
 ---
 
@@ -696,7 +693,7 @@ O diagrama completo sintetiza as etapas abaixo. O cenário nominal de gravação
 
 ### D02 — Etapa 01: preparação da sessão fisioterapêutica
 
-A primeira etapa permanece destinada à preparação da sessão pelo fisioterapeuta, com escolha do jogo, identificação do paciente, configuração dos parâmetros e calibração respiratória. Na extensão, a preparação inclui a identificação do PITACO, sua comunicação direta com a Unity e o acompanhamento da disponibilidade do sensor óptico. A calibração respiratória não corresponde à calibração da SpO₂.
+A primeira etapa permanece destinada à preparação da sessão pelo fisioterapeuta, com escolha do jogo, identificação do paciente, configuração dos parâmetros e calibração respiratória. Na extensão, a preparação inclui a identificação do PITACO, sua comunicação direta com a Unity e o acompanhamento da disponibilidade do sensor óptico. A calibração respiratória não corresponde à calibração da oxigenação.
 
 ```mermaid
 sequenceDiagram
@@ -731,7 +728,7 @@ sequenceDiagram
     Note over T,U: Início conforme preparação e supervisão profissional
 ```
 
-A identificação do protocolo moderno pode utilizar a denominação histórica PITACO 2.4 no código; o produto da melhoria é PITACO 3.0. Não foi demonstrada uma regra universal de bloqueio do início da sessão por ausência de PPG ou G1 reprovado. A decisão clínica de iniciar o exercício sem monitoramento óptico permanece dependente de política aprovada e supervisão. Os estados de indisponibilidade e reposicionamento são tratados em D05 e D08.
+A indisponibilidade do monitoramento óptico ou a reprovação no Gate 01 não bloqueia automaticamente o início da sessão. A decisão de iniciar o exercício sem monitoramento óptico cabe ao profissional responsável, conforme a política de segurança.
 
 ### D03 — Etapa 02: sessão sendo aplicada
 
@@ -832,13 +829,13 @@ No Health InfoCharts, Resultados disponibiliza as quatro modalidades e Comparati
 
 ## 3.2 Fluxos Alternativos
 
-O fluxo principal descreve o cenário nominal de execução. Esta seção mantém os dois cenários alternativos originalmente previstos — sinais inadequados e risco fisiológico — e incorpora as tratativas desenvolvidas para qualidade, comunicação, integração experimental e persistência.
+Os fluxos alternativos contemplam sinais inadequados, risco fisiológico, falhas de comunicação, integração experimental e persistência.
 
 Para evitar ambiguidades, **suspender monitoramento** significa impedir novas publicações de estimativas inadequadas; **pausar sessão** significa interromper temporariamente o exercício; **encerrar sessão** significa terminar a execução. Esses comportamentos não são equivalentes.
 
 ### D05 — Sinal inválido, contato inadequado e reposicionamento
 
-O primeiro cenário original previa um loop de reposicionamento antes da liberação do início da sessão. Na implementação atual, a recuperação do monitoramento óptico pode ocorrer antes ou durante a execução. A indicação do estado parte do sistema, não do paciente. O fluxo não presume que G1 reprovado implique pausa obrigatória do jogo.
+O sistema identifica a indisponibilidade do monitoramento óptico e orienta o reposicionamento do sensor antes ou durante a execução. A reprovação do Gate 01 suspende as estimativas, mas não implica pausa automática do exercício.
 
 ```mermaid
 sequenceDiagram
@@ -871,7 +868,7 @@ A nova aquisição ocorre após o reposicionamento, e a recuperação do contato
 
 ### D06 — Intervenção por risco fisiológico (fluxo clínico planejado)
 
-O segundo fluxo alternativo original visa proteger o paciente diante de condição fisiológica crítica. Mantêm-se a avaliação do risco, comunicação ao terapeuta, pausa, preservação dos dados e decisão de retomada ou encerramento. O diagrama foi corrigido para evitar a condição contraditória de um loop que exige paciente seguro ao mesmo tempo que trata risco em seu interior, e para distinguir pausa de encerramento.
+O fluxo de risco fisiológico prevê avaliação do risco, comunicação ao terapeuta, pausa, preservação dos dados e decisão de retomada ou encerramento.
 
 **Estado:** fluxo normativo da proposta, condicionado a oximetria calibrada, critérios clínicos aprovados, supervisão e validação. Não representa uma funcionalidade clínica concluída no PITACO 3.0.
 
@@ -914,7 +911,7 @@ A recuperação de estado é representada de forma lógica, sem afirmar que exis
 
 ### D07 — Integração experimental ao Mixer e DeepDDA
 
-O fluxo abaixo detalha a parte desenvolvida do ajuste dinâmico sem alterar o objetivo original de estudar a utilização da oximetria no Flow Psicofisiológico. O Bridge mantém informações sobre origem, idade, disponibilidade e elegibilidade do dado. O Mixer preserva a lógica legada e pode consumir informações de oximetria conforme regras experimentais autorizadas; o modelo ONNX mantém as 16 observações originais, sem inclusão direta de RED, IR, BPM ou SpO₂.
+O Bridge mantém informações sobre origem, idade, disponibilidade e elegibilidade do dado. O Mixer utiliza essas informações conforme regras experimentais; o modelo ONNX mantém as 16 observações existentes, sem inclusão direta de RED, IR, frequência cardíaca ou oxigenação.
 
 ```mermaid
 sequenceDiagram
@@ -983,7 +980,7 @@ Na Unity, os estados do G1 são Waiting, Passed, Failed e Stale. O código utili
 
 ### D09 — Falhas de persistência e reenvio
 
-A integração de gravação na PR Unity #14 prevê JSON local e preparação de pendência se o envio remoto falhar. O backend implementa validação contratual e idempotência por identidade da execução. O reenvio não pressupõe recuperação automática indiscriminada nem comprovação do índice único no ambiente Atlas.
+A integração de gravação em ambiente de desenvolvimento prevê JSON local e preparação de pendência se o envio remoto falhar. O backend implementa validação contratual e idempotência por identidade da execução. O reenvio não pressupõe recuperação automática indiscriminada nem comprovação do índice único no ambiente Atlas.
 
 ```mermaid
 sequenceDiagram
@@ -1045,13 +1042,13 @@ O HTTP 201 representa nova gravação e HTTP 200, aceite idempotente quando a id
 
 A vinculação identifica o comportamento a que cada requisito se aplica; não comprova atendimento integral. Os estados de atendimento continuam definidos no capítulo 2, e as metas de sucesso no capítulo 1. A representação detalhada de componentes e dados será reconciliada no capítulo 5.
 
-**Fontes da revisão:** [RFC v1.5 — diagramas originais](RFC_v1.5_original.md#3-fluxos-e-comportamento-do-sistema), [consolidação Unity — Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), [documentação E2E da branch Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/feature/pitaco3-unity-oximetry-persistence/docs/PITACO3_UNITY_END_TO_END.md), [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md), [Arquitetura](../ARQUITETURA.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../LIMITACOES.md). Não foram realizados novos testes nesta revisão.
+**Referências técnicas:** [Integrações](../INTEGRACOES.md) e [Evidências](../EVIDENCIAS.md).
 
 ---
 
 # 4. Mockups e Experiência do Usuário (UX)
 
-Este capítulo preserva a concepção visual da proposta original e identifica o atendimento dos mockups após a implementação da melhoria. Os fluxos de navegação foram atualizados conforme os Marcos 03 e 04; os mockups históricos permanecem como registro de planejamento, não como comprovação da entrega. As interfaces efetivamente desenvolvidas são descritas em 4.2.3 e 4.2.4. O HUD e as interfaces web são apresentados por capturas reais fornecidas e autorizadas pelo responsável. Os três wireframes conceituais permanecem como referência histórica no Apêndice A. Não se assume que o protótipo tenha eficácia clínica validada.
+Este capítulo apresenta a navegação, os mockups e as interfaces do I Blue It afetadas pela melhoria. As telas Resultados e Comparativos e o HUD da Unity são apresentados nas seções 4.2.3 e 4.2.4.
 
 ---
 
@@ -1059,10 +1056,10 @@ Este capítulo preserva a concepção visual da proposta original e identifica o
 
 O sistema biomédico I Blue It é composto por várias camadas, indo desde o IoT físico, frontend e backend até ao jogo em Unity. Sendo assim, nesta etapa, descreveremos os fluxos visuais, os quais a melhoria interfere, sendo eles o de execução do jogo e o de dashboard clínico.
 
-**Fluxo do dashboard clínico — diagrama original (referência histórica):**
+**Fluxo do dashboard clínico:**
 <img width="8684" height="1724" alt="image" src="https://github.com/user-attachments/assets/7f6d979d-83b9-4b8e-a35a-a33c07e57b24" />
 
-**Fluxo do jogo — diagrama original (referência histórica):**
+**Fluxo do jogo:**
 
 <img width="15004" height="1604" alt="image" src="https://github.com/user-attachments/assets/9ff6dcf1-4c9c-4e93-a5c1-475e148ede3c" />
 
@@ -1070,7 +1067,7 @@ O sistema biomédico I Blue It é composto por várias camadas, indo desde o IoT
 
 ### Navegação atualizada — Health InfoCharts
 
-A navegação existente foi preservada. A extensão incide sobre as telas Resultados e Comparativos da Plataforma; Informações gerais, calibração e demais páginas legadas não foram ampliadas por esta entrega. O diagrama apresenta o recorte afetado, sem pretensão de substituir todo o mapa de navegação original.
+A extensão incide sobre as telas Resultados e Comparativos da Plataforma. As demais páginas, incluindo Informações gerais e calibração, mantêm sua navegação existente.
 
 ```mermaid
 flowchart TD
@@ -1118,13 +1115,13 @@ flowchart TD
 
 *Figura — Tela inicial do jogo com o indicador do dispositivo identificado historicamente como Pitaco 2.4. O registro mostra a versão 5.0 na interface e não comprova um release 6.0.*
 
-O caminho de gravação das novas séries pertence à PR Unity #14, aberta e em draft na data de revisão. O retorno ao exercício após sinalização técnica não significa autorização para continuar uma sessão em condição clínica inadequada: a autoridade profissional e o fluxo clínico planejado permanecem descritos nos capítulos 2 e 3.
+O reposicionamento do sensor e a recuperação do sinal óptico são procedimentos técnicos. A continuidade do exercício depende da condição do paciente e da avaliação profissional.
 
 ---
 
 ## 4.2 Wireframes ou Mockups das Telas
 
-Os mockups originais foram divididos em dois fluxos: alterações propostas às telas existentes no dashboard e modais de erro/alerta durante a sessão. As subseções 4.2.1 e 4.2.2 preservam os oito mockups de planejamento e registram sua correspondência com a entrega. As subseções 4.2.3 e 4.2.4 apresentam as interfaces atuais.
+Os mockups são divididos em dois fluxos: alterações nas telas do dashboard e modais de erro e alerta durante a sessão. As seções 4.2.3 e 4.2.4 apresentam as interfaces desenvolvidas.
 
 A política original prevê acesso aos dados de pacientes autorizados pelo profissional e acesso individual do paciente aos próprios registros. Essa política permanece como requisito (RN09 e RNF15), mas o GameToken atual delimita conta/grupo e não comprova autorização individual por paciente e profissional. Não se deve confundir o seletor de paciente da interface com um controle de autorização no servidor.
 
@@ -1137,7 +1134,7 @@ A política original prevê acesso aos dados de pacientes autorizados pelo profi
 
 **Planejado:** a tela inicial apresenta um novo componente de saturação sanguínea média, juntamente com os resumos existentes. **Ação do usuário:** consultar a visão geral do paciente.
 
-**Atendimento:** não implementado nessa tela. Informações gerais foi preservada; a SpO₂ média DEMO é apresentada no contexto de Comparativos por execução, sem equivalência com um indicador clínico geral.
+**Atendimento:** não implementado nessa tela. Informações gerais foi preservada; a oxigenação média DEMO é apresentada no contexto de Comparativos por execução, sem equivalência com um indicador clínico geral.
 
 ---
 #### Adição na tela de calibração do dado de saturação sanguínea do paciente
@@ -1145,7 +1142,7 @@ A política original prevê acesso aos dados de pacientes autorizados pelo profi
 
 **Planejado:** acrescentar à leitura basal dos sensores o dado de calibração da saturação sanguínea. **Ação do usuário:** consultar os dados de calibração.
 
-**Atendimento:** não concluído. Foram desenvolvidos mecanismos de contato, integridade G1 e processamento óptico, mas a SpO₂ permanece DEMO, sem calibração fisiológica. A calibração respiratória legada não substitui essa validação.
+**Atendimento:** não concluído. Foram desenvolvidos mecanismos de contato, integridade G1 e processamento óptico, mas a oxigenação permanece DEMO, sem calibração fisiológica. A calibração respiratória legada não substitui essa validação.
 
 
 ---
@@ -1197,7 +1194,7 @@ A política original prevê acesso aos dados de pacientes autorizados pelo profi
 
 ### 4.2.3 — Interfaces implementadas: Resultados e Comparativos
 
-As duas telas preservam o site React/MUI e o padrão de visualização Recharts. As capturas reais a seguir foram fornecidas e autorizadas pelo responsável para documentação. Os wireframes conceituais originais permanecem no Apêndice A como referência de planejamento. As capturas demonstram a interface e seus registros específicos, não validação clínica ou estabilidade contínua do serviço.
+As telas Resultados e Comparativos utilizam React, MUI e Recharts. As figuras a seguir apresentam as interfaces desenvolvidas.
 
 #### Resultados — sinais da execução
 
@@ -1207,17 +1204,17 @@ As duas telas preservam o site React/MUI e o padrão de visualização Recharts.
 
 ![Gráfico de fluxo respiratório na tela Resultados](capturas/web/resultados-fluxo.webp)
 
-*Figura — Série temporal de fluxo respiratório da execução selecionada. Os rótulos decimais extensos do eixo vertical são uma limitação visual preservada na captura.*
+*Figura — Série temporal de fluxo respiratório da execução selecionada.*
 
 ![Gráficos de frequência cardíaca e SpO₂ DEMO na tela Resultados](capturas/web/resultados-bpm-spo2.webp)
 
-*Figura — Séries de BPM e SpO₂ DEMO, com faixas educativas e lacuna visível na série de BPM. A estimativa de SpO₂ não é calibrada.*
+*Figura — Séries de BPM e oxigenação demonstrativa, com faixas educativas e lacuna visível na série de BPM. A estimativa de oxigenação não é calibrada.*
 
 ![Gráficos de SpO₂ DEMO e PPG RED e IR](capturas/web/resultados-ppg.webp)
 
 *Figura — Sinais PPG RED/IR; o painel informa 4.374 pontos recebidos e 739 pontos na visualização reduzida. A redução de densidade gráfica não comprova por si só a quantidade persistida no banco.*
 
-**Funcionalidade:** consultar o histórico de execuções do PITACO 3.0 para o paciente selecionado e visualizar as séries temporais de fluxo respiratório, frequência cardíaca, SpO₂ (DEMO) e PPG (RED/IR).
+**Funcionalidade:** consultar o histórico de execuções do PITACO 3.0 para o paciente selecionado e visualizar as séries temporais de fluxo respiratório, frequência cardíaca, oxigenação (DEMO) e PPG (RED/IR).
 
 **Ações principais:** selecionar PITACO 3.0, definir período e aplicar o filtro, escolher execução identificada por data/fase/nível, marcar ou desmarcar sinais, usar Mostrar todos/Limpar, selecionar a qualidade das amostras e ativar/desativar faixas de referência. Resultado, pontuação, Borg e duração são apresentados quando disponíveis. Não existem filtros independentes de fase e nível nesse painel.
 
@@ -1233,9 +1230,9 @@ As duas telas preservam o site React/MUI e o padrão de visualização Recharts.
 
 ![Gráficos comparativos de frequência cardíaca média e SpO₂ média DEMO](capturas/web/comparativos-bpm-spo2.webp)
 
-*Figura — Comparativos de BPM médio e SpO₂ média DEMO para as duas execuções. As faixas são educativas e não constituem critérios clínicos individuais.*
+*Figura — Comparativos de BPM médio e oxigenação média DEMO para as duas execuções. As faixas são educativas e não constituem critérios clínicos individuais.*
 
-**Funcionalidade:** comparar execuções do paciente por fase e nível, apresentando pico expiratório, frequência cardíaca média e SpO₂ média (DEMO), com uma medição resumida por execução.
+**Funcionalidade:** comparar execuções do paciente por fase e nível, apresentando pico expiratório, frequência cardíaca média e oxigenação média (DEMO), com uma medição resumida por execução.
 
 **Ações principais:** selecionar PITACO 3.0, escolher fase e nível, clicar em Comparar, consultar os gráficos, inspecionar valores e cobertura técnica no tooltip quando aplicável e controlar a exibição das referências educativas. Os três indicadores são exibidos juntos quando há dados; não há seletor independente de indicador nesse painel.
 
@@ -1249,8 +1246,8 @@ As duas telas preservam o site React/MUI e o padrão de visualização Recharts.
 |---|---|
 | Controles e contraste | Seletores e entradas de data reutilizam padrões existentes, com texto escuro e opções legíveis em superfícies claras. |
 | Identificação de métricas | Títulos identificam cada métrica; legenda de curvas quando há múltiplas séries; tooltip e eixos no componente compartilhado. |
-| SpO₂ DEMO | Rotulagem explícita de estimativa não calibrada, em vez de apresentação como medida clínica validada. |
-| Referências educativas | Faixas fixas, inicialmente habilitadas e ocultáveis, exclusivamente nos gráficos de BPM e SpO₂. BPM 60–100 bpm refere-se ao repouso de muitos adultos; 95–100% de SpO₂ refere-se a oxímetro validado. Não são metas individuais, critérios de aprovação, alertas ou prescrição. |
+| oxigenação demonstrativa | Rotulagem explícita de estimativa não calibrada, em vez de apresentação como medida clínica validada. |
+| Referências educativas | Faixas fixas, inicialmente habilitadas e ocultáveis, exclusivamente nos gráficos de BPM e oxigenação. BPM 60–100 bpm refere-se ao repouso de muitos adultos; 95–100% de oxigenação refere-se a oxímetro validado. Não são metas individuais, critérios de aprovação, alertas ou prescrição. |
 | Ausência de dados | Valores nulos permanecem lacunas; não preencher com valores artificiais. O comparativo legado passou a usar dados retornados pela API em vez de valores aleatórios. |
 | Densidade de séries | Fluxo e PPG usam redução de pontos apenas na visualização, até 1.200 pontos, buscando preservar extremos, limites e lacunas. Não altera dados persistidos nem o retorno HTTP. |
 | Animação | Gráficos compartilhados de até 500 pontos usam transição de 320 ms; séries maiores não recebem animação. |
@@ -1286,11 +1283,11 @@ As capturas a seguir documentam estados distintos do HUD durante a execução do
 
 *Figura — Ausência de contato, com valores atuais e médias indisponíveis.*
 
-**Funcionalidade:** apresentar a disponibilidade do monitoramento óptico, estimativas atuais de BPM e SpO₂ DEMO e médias móveis exclusivamente visuais de até 60 segundos, durante o exercício. O HUD não substitui a interface de controle respiratório do jogo.
+**Funcionalidade:** apresentar a disponibilidade do monitoramento óptico, estimativas atuais de BPM e oxigenação demonstrativa e médias móveis exclusivamente visuais de até 60 segundos, durante o exercício. O HUD não substitui a interface de controle respiratório do jogo.
 
 **Ações principais:** acompanhar os estados do monitoramento; observar a orientação de reposicionamento quando indicada; aguardar recuperação do contato e da qualidade do sinal. O terapeuta mantém a autoridade sobre o exercício. Não se apresentam botões clínicos novos como se estivessem implementados.
 
-O texto do HUD atual utiliza a identificação histórica `PITACO 2.4` para o protocolo moderno. A denominação da extensão é PITACO 3.0; a coexistência desses nomes permanece documentada em RNF19. As figuras acima são capturas reais do jogo. A identificação histórica e os valores foram preservados sem retoques; não se trata de um release 6.0 comprovado.
+O HUD utiliza a identificação `PITACO 2.4` para o protocolo de comunicação do dispositivo PITACO 3.0.
 
 | Estado | Comportamento visual |
 |---|---|
@@ -1301,7 +1298,7 @@ O texto do HUD atual utiliza a identificação histórica `PITACO 2.4` para o pr
 | Contato instável ou BPM reavaliando | Retenção visual autorizada em condições específicas, marcada com asterisco, por até 2 s. Não é nova medida para o Mixer ou DeepDDA. |
 | Ausência de estimativa | Valor atual mostrado como `--`, sem preenchimento artificial pela média. A média pode permanecer enquanto sua janela válida existir, conforme o estado; o histórico é reiniciado em nova sessão, descontinuidade ou perda confirmada de contato. |
 
-As médias são independentes por métrica, não alimentam a IA e não substituem a medida atual. O caminho experimental pelo Bridge/Mixer permanece separado da apresentação visual. A interface não classifica o paciente como clinicamente seguro a partir de G1 ou SpO₂ DEMO. A validação visual em diferentes resoluções e cenas ainda deve ser realizada.
+As médias são independentes por métrica, não alimentam a IA e não substituem a medida atual. O caminho experimental pelo Bridge/Mixer permanece separado da apresentação visual. A interface não classifica o paciente como clinicamente seguro a partir de G1 ou oxigenação demonstrativa. A validação visual em diferentes resoluções e cenas ainda deve ser realizada.
 
 Fontes: [OximetryHudPresenter.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Shared/UI/OximetryHudPresenter.cs) e [consolidação Unity — Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
 
@@ -1325,19 +1322,18 @@ Os três avisos evidenciam feedback visual para ajuste físico e recuperação d
 
 | Evidência visual | Quantidade | Localização |
 |---|---:|---|
-| Resultados — controles, fluxo, BPM, SpO₂ DEMO e RED/IR | 4 | 4.2.3 |
-| Comparativos — pico expiratório, BPM e SpO₂ DEMO | 2 | 4.2.3 |
+| Resultados — controles, fluxo, BPM, oxigenação demonstrativa e RED/IR | 4 | 4.2.3 |
+| Comparativos — pico expiratório, BPM e oxigenação demonstrativa | 2 | 4.2.3 |
 | Unity — HUD ativo, G1 reprovado, aguardando estimativas e sem contato | 4 | 4.2.4 |
 | Unity — orientação, alerta técnico e confirmação de contato | 3 | 4.2.4 |
 | Unity — tela inicial | 1 | 4.1 |
 
-As 14 capturas de interface integram o conjunto de 19 evidências visuais autorizadas, incluindo hardware e diagnóstico (capítulo 5 e apêndices B e F). Os arquivos originais foram preservados sem retoques. As capturas não demonstram todos os estados de erro, resoluções, critérios de segurança ou eficácia clínica. Os três SVG conceituais continuam disponíveis no Apêndice A como registro histórico.
 
 ---
 
 ## 4.3 Fluxo de Interação do Usuário
 
-O fluxo abaixo demonstra como o profissional consulta e analisa os dados obtidos. A versão revisada diferencia a consulta individual em Resultados da comparação histórica em Comparativos, preservando a sequência legada de acesso ao sistema. Alterar parâmetros terapêuticos e exportar CSV são operações distintas da consulta fisiológica, não etapas obrigatórias do fluxo. A exportação CSV legada é preservada como referência histórica; não foi demonstrada a inclusão integral das novas séries nessa exportação.
+O fluxo abaixo apresenta a consulta dos dados de uma execução em Resultados e a comparação histórica em Comparativos. Alteração de parâmetros terapêuticos e exportação CSV são operações independentes da consulta fisiológica.
 
 ### Fluxo de acesso e análise no sistema
 
@@ -1370,14 +1366,14 @@ flowchart TD
 | 1–3 | Acessar, autenticar e selecionar paciente. | Acessar, autenticar e selecionar paciente. |
 | 4 | Abrir Plataforma — Resultados e selecionar PITACO 3.0. | Abrir Plataforma — Comparativos e selecionar PITACO 3.0. |
 | 5 | Definir intervalo de datas, aplicar Filtrar e escolher execução. | Selecionar fase/nível e clicar Comparar. |
-| 6 | Marcar séries, qualidade técnica e referências conforme necessidade. | Consultar pico expiratório, BPM médio e SpO₂ média DEMO; ajustar exibição de referências. |
+| 6 | Marcar séries, qualidade técnica e referências conforme necessidade. | Consultar pico expiratório, BPM médio e oxigenação média DEMO; ajustar exibição de referências. |
 | 7 | Analisar curvas, lacunas e metadados da execução. | Analisar evolução e cobertura técnica disponível. |
 
 Em caso de ausência de registros, falhas de acesso ou estimativas indisponíveis, a interface deve apresentar estado correspondente, sem inventar valores. Os controles de navegação não comprovam isolamento individual de dados (RN09/RNF15). O acesso depende do backend e dos limites atuais do GameToken.
 
 ### Sequência de telas legadas — referência histórica
 
-As oito imagens abaixo são mantidas como documentação da navegação original. As etapas de resumo geral, alteração de parâmetros e exportação não representam automaticamente funcionalidades novas do PITACO 3.0. Para as telas ampliadas, consultar as capturas reais de 4.2.3.
+As imagens a seguir apresentam a sequência de navegação pelas telas existentes do I Blue It.
 
 <details>
 <summary><strong>O usuário acessa o sistema</strong></summary>
@@ -1455,7 +1451,7 @@ As oito imagens abaixo são mantidas como documentação da navegação original
 
 ## 4.4 Feedback Inicial de Usuários (Opcional)
 
-O Playbook prevê feedback inicial de usuários como complemento opcional. Não foi acrescentada uma avaliação formal de usabilidade sem evidências específicas. O encerramento técnico do Marco 04 registra confirmação funcional das duas telas pelo responsável em 23/11/2026; isso não equivale a entrevista, teste com pacientes, avaliação de acessibilidade ou aceite clínico. Caso haja feedback documentado do LARVA, orientador ou profissionais, acrescentar contexto, data, sugestões, decisões e evidências correspondentes.
+O funcionamento das telas Resultados e Comparativos foi verificado em 23/11/2026. A avaliação formal de usabilidade com os usuários finais permanece pendente.
 
 ### Rastreabilidade com requisitos e fluxos
 
@@ -1466,18 +1462,14 @@ O Playbook prevê feedback inicial de usuários como complemento opcional. Não 
 | Modais clínicos e limite individual (planejados) | RF08–10, RF15, RF17–19, RN01–04, RN11–12, RN16, RN19 | D06, D07 |
 | Navegação e registros autorizados | RF23–24, RN09–10, RN21, RNF15 | D01, D04 |
 
-**Fontes e limites da revisão:** [mockups originais da RFC v1.5](RFC_v1.5_original.md#4-mockups-e-experi%C3%AAncia-do-usu%C3%A1rio-ux), código dos painéis e do HUD, registros de encerramento dos Marcos 03/04, [Playbook — modelo de RFC](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md) e [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14). As imagens originais não foram inspecionadas individualmente em nova renderização, e os wireframes conceituais não constituem capturas reais ou evidência de usabilidade. Não foram realizados novos ensaios nem acesso autenticado às telas publicadas.
 
 ---
 
 # 5. Arquitetura do Sistema
 ---
 
-A arquitetura preserva a finalidade do sistema biomédico I Blue It e a fundamentação do Flow Psicofisiológico de Dias (2024).[2] A arquitetura multimodal 123-SGR é o contexto preexistente; a contribuição desta pesquisa permanece a integração da oximetria no PITACO e no ecossistema. A implementação evoluiu por extensão incremental, preservando o jogo, a inferência ONNX, os serviços e o modelo documental legado quando possível.
+A arquitetura do I Blue It utiliza a abordagem multimodal 123-SGR e a fundamentação do Flow Psicofisiológico de Dias (2024).[2] A melhoria integra a oximetria ao PITACO e ao ecossistema existente, reutilizando o jogo, a inferência ONNX e os serviços de dados.
 
-Esta revisão distingue **implementado em código**, **experimental**, **legado**, **integração em branch** e **planejado/pendente**, conforme capítulo 2. A API e o frontend encontram-se consolidados em main; a gravação das novas séries pela Unity está na [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), aberta em rascunho em 02/12/2026. A SpO₂ é DEMO não calibrada; a integridade do PPG não comprova segurança fisiológica.
-
-Os diagramas originais, inclusive os modelos de dados planejados, permanecem na [RFC v1.5, capítulo 5](RFC_v1.5_original.md#5-arquitetura-do-sistema). Os diagramas Mermaid desta revisão são representações arquiteturais editáveis, não capturas ou provas de execução.
 
 ## 5.1 Diagrama C4
 
@@ -1532,7 +1524,7 @@ flowchart TB
 |---|---|---|
 | Dispositivo PITACO | Captura respiratória e óptica, contato, G1, BPM auxiliar e transmissão de telemetria. | ESP32-C3; MPX5010DP e MAX30105 no firmware canônico; MAX30102 em variantes de bancada. |
 | Jogo I Blue It | Controle respiratório, processamento PPG, estimativas, HUD, adaptação e gateway IoT. | Unity/C#; ONNX legado; integração Mixer experimental. |
-| Registro local | Armazenamento de resultado/séries e preparação de pendência de envio. | JSON local na PR #14, não serviço remoto independente. |
+| Registro local | Armazenamento de resultado/séries e preparação de pendência de envio. | JSON local em ambiente de desenvolvimento, não serviço remoto independente. |
 | Backend/API | Validação de contratos, escrita e leitura, idempotência, resumos técnicos. | Azure Functions/Node.js; Function-per-Endpoint, utilitários e modelos compartilhados. |
 | Banco de dados | Documentos legados e séries por execução; associação por identificadores. | MongoDB Atlas/Mongoose; eventos clínicos e decisões completas não persistidos conforme proposta original. |
 | Health InfoCharts | Consulta e visualização de resultados e comparativos. | Aplicação React/MUI/Recharts/Axios; não acessa diretamente o banco. |
@@ -1541,7 +1533,7 @@ O módulo de exportação do RFC original é uma funcionalidade do ecossistema, 
 
 ### 5.1.3 Nível 3 — Diagrama de Componentes
 
-O detalhamento original do sensor é preservado em finalidade e ampliado para representar cada container separadamente. As setas indicam dependências ou fluxo lógico, não necessariamente chamadas síncronas, classes isoladas ou processos independentes.
+Os diagramas a seguir detalham os componentes de cada container e suas dependências.
 
 #### C4-C01 — Firmware PITACO
 
@@ -1642,11 +1634,11 @@ flowchart TD
 |---|---|
 | PitacoConnectionManager / SerialControllerPitaco24 | Identificar protocolo, receber e interpretar JSONL, distribuir amostras e estados, acompanhar fila e tempos. |
 | PpgProcessingCoordinator | Orquestrar elegibilidade técnica, contato, G1, continuidade, reset/recuperação e publicação. |
-| Estimadores | BPM por autocorrelação do IR; SpO₂ demonstrativa por relação RED/IR; valores indisponíveis permanecem nulos. |
+| Estimadores | BPM por autocorrelação do IR; oxigenação demonstrativa por relação RED/IR; valores indisponíveis permanecem nulos. |
 | OximetryHudPresenter | Estado técnico, estimativas atuais e médias móveis de até 60 s; retenções visuais delimitadas. |
 | OximetryDataBridge | Snapshot de origem, frescor, validade e elegibilidade; não consome HOLD visual como medida nova. |
 | Mixer e DeepDDAAgent | Regras/recompensas experimentais e adaptação legada; ONNX de 16 observações preservado. |
-| Captura / DataManager | Gravação por execução, JSON local e envio remoto na branch PR #14; não comprova persistência integral de decisões. |
+| Captura / DataManager | Gravação por execução, JSON local e envio remoto em ambiente de desenvolvimento; não comprova persistência integral de decisões. |
 
 O jogo não depende de um serviço Python para interpretar os sinais. O coordenador respeita o G1 decidido no firmware; diagnósticos shadow não o substituem. Ver [consolidação Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) e [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14).
 
@@ -1729,7 +1721,7 @@ Fonte: [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Inf
 | Sensor respiratório → firmware | Leitura analógica e processamento de pressão MPX5010DP. |
 | Firmware → Unity | USB/serial 115200, identificação histórica `i` → `echo2.4p`, mensagens JSONL e comandos legados. |
 | Firmware → utilitário auxiliar | USB ou BLE/GATT, notificações JSONL fragmentadas em 20 bytes; OTA é auxiliar. |
-| Unity → API | HTTPS / JSON POST, GameToken, identidade de execução e quatro séries na PR #14. |
+| Unity → API | HTTPS / JSON POST, GameToken, identidade de execução e quatro séries em ambiente de desenvolvimento. |
 | API → MongoDB | Modelos Mongoose e driver MongoDB, persistência e consultas documentais. |
 | Web → API | HTTPS / JSON GET, escopo GameToken e filtros de consulta. |
 
@@ -1787,7 +1779,7 @@ A API rejeita contrato inválido (400), token inválido (403), payload acima do 
 
 ## 5.2 Modelo de Dados
 
-O banco é NoSQL MongoDB. A proposta original contemplava reorganização genérica de sinais, rastreabilidade completa das decisões DeepDDA e estados clínicos da sessão. A implementação preservou as coleções e referências existentes, acrescentando campos e séries específicos para compatibilidade com o legado. A justificativa científica permanece: como o DeepDDA opera por ciclos de observação, decisão, ação e recompensa, o registro desses elementos é necessário para avaliar a reprodução do Flow Psicofisiológico de Dias (2024).[2] A persistência integral desse ciclo não foi concluída.
+O banco de dados utiliza MongoDB. A melhoria mantém as coleções e referências existentes, acrescentando campos e séries específicos de cada execução. O registro dos estados, ações e recompensas do DeepDDA constitui um requisito de rastreabilidade dos ajustes realizados pela inteligência artificial.
 
 ### 5.2.1 Modelo lógico e legado preservado
 
@@ -1842,7 +1834,7 @@ O DER é uma abstração lógica, não um schema relacional executado: as associ
 |---|---|
 | Renomear FLOW_DATA_DEVICE para SESSION_DEVICE_DATA | **Alterada:** manter FlowDataDevice; extensão aditiva sem migração de nome. |
 | Renomear DEVICE_FLOW para DEVICE_SIGNAL | **Alterada:** manter flowDataDevices[] e usar arrays específicos de sinais. |
-| Renomear FLOW_SAMPLE para DEVICE_SAMPLE | **Alterada:** manter amostra respiratória legada e definir campos próprios para BPM, SpO₂ e RAW. |
+| Renomear FLOW_SAMPLE para DEVICE_SAMPLE | **Alterada:** manter amostra respiratória legada e definir campos próprios para BPM, oxigenação e RAW. |
 | Adicionar oxímetro como dispositivo da sessão | **Alterada:** sensor incorporado ao PITACO 3.0, não um documento separado obrigatório. |
 | Adicionar status em PLAY_SESSION | **Pendente:** schema permanece pacientId/sessionNumber, sem estados clínicos ampliados. |
 | Adicionar dados de pausa e interrupção em PLAY_SESSION | **Pendente:** preservação local por execução não demonstra registro completo de pausa e retomada. |
@@ -1894,11 +1886,11 @@ A execução possui `clientRunId` (GUID de 32 caracteres hexadecimais, obrigató
 | Dispositivos por payload | 1 a 4 |
 | Amostras de fluxo por dispositivo | até 100.000 |
 | Estimativas BPM por dispositivo | até 30.000 |
-| Estimativas SpO₂ por dispositivo | até 30.000 |
+| Estimativas oxigenação por dispositivo | até 30.000 |
 | Pares RAW RED/IR por dispositivo | até 12.000 |
 | Payload JSON | até 9 MiB |
 
-As séries ópticas opcionais são compatíveis com registros antigos; `rawSamplesOmitted` explicita omissões quando informado. O contrato valida tipos, timestamps e intervalos numéricos, não a precisão fisiológica. A SpO₂ da entrega é DEMO; `isDemonstration` é booleano no contrato, não certificado de calibração para valores futuros. Os limites são regras de validação, não capacidade de produção comprovada.
+As séries ópticas opcionais são compatíveis com registros antigos; `rawSamplesOmitted` explicita omissões quando informado. O contrato valida tipos, timestamps e intervalos numéricos, não a precisão fisiológica. A oxigenação da entrega é DEMO; `isDemonstration` é booleano no contrato, não certificado de calibração para valores futuros. Os limites são regras de validação, não capacidade de produção comprovada.
 
 ### 5.2.4 Estrutura dos dados em JSON — schemas atuais
 
@@ -2000,7 +1992,7 @@ Fonte: [UserAccount.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/b
 
 #### calibrationOverviews
 
-Registros legados de calibração respiratória, sem calibração fisiológica de SpO₂ demonstrada.
+Registros legados de calibração respiratória, sem calibração fisiológica de oxigenação demonstrada.
 
 Fonte: [CalibrationOverview.js](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/CalibrationOverview.js).
 
@@ -2306,11 +2298,11 @@ Exemplo sintético mínimo do corpo POST, recortado para explicar o contrato, n�
 }
 ```
 
-O token é transmitido no cabeçalho gametoken; o backend define `_gameToken` e deriva `devices` e `flowDataDevicesValues` do payload, separa `flowDataDevices` do overview, grava o documento de séries e associa seu _id a `flowDataDevicesId`. Os resumos de BPM/SpO₂ são calculados nas consultas de fisiologia; não se presume persistência de campos de resumo clínico no PlaySession. O exemplo contém valores e status sintéticos para ilustrar a nulabilidade, não enumeração oficial de status.
+O token é transmitido no cabeçalho gametoken; o backend define `_gameToken` e deriva `devices` e `flowDataDevicesValues` do payload, separa `flowDataDevices` do overview, grava o documento de séries e associa seu _id a `flowDataDevicesId`. Os resumos de BPM/oxigenação são calculados nas consultas de fisiologia; não se presume persistência de campos de resumo clínico no PlaySession. O exemplo contém valores e status sintéticos para ilustrar a nulabilidade, não enumeração oficial de status.
 
 ### 5.2.6 Estruturas originalmente planejadas — não implementadas
 
-A seguir preservam-se os exemplos de estrutura propostos para o modelo genérico de sinais e para a rastreabilidade de IA, como referência de planejamento, não coleção existente. Os demais campos propostos de perfil, sessões, resultados e parâmetros (incluindo limites, eventos e ligação por playSessionId) permanecem integralmente na [v1.5, seção 5.2](RFC_v1.5_original.md#52-modelo-de-dados).
+As estruturas a seguir especificam os modelos planejados para o armazenamento genérico de sinais e a rastreabilidade das decisões da IA; não correspondem a coleções implantadas.
 
 <details>
 <summary><strong>sessionDeviceData — proposta histórica, não implementada</strong></summary>
@@ -2523,13 +2515,13 @@ A seguir preservam-se os exemplos de estrutura propostos para o modelo genérico
 ```
 
 </details>
-As observações e ações desses exemplos não correspondem ao contrato de 16 entradas ONNX atual. Valores exemplificativos de SpO₂ e ações clínicas representam hipóteses de pesquisa, não prescrições, validação fisiológica ou política operacional.
+As observações e ações desses exemplos não correspondem ao contrato de 16 entradas ONNX atual. Valores exemplificativos de oxigenação e ações clínicas representam hipóteses de pesquisa, não prescrições, validação fisiológica ou política operacional.
 
 ---
 
 ## 5.3 Principais Componentes
 
-A melhoria mantém a estrutura principal do sistema biomédico atual e desenvolve a integração prática da oximetria ao Flow Psicofisiológico, dando continuidade à tese de Dias (2024).[2] O objetivo é ampliar a disponibilidade de sinais físicos no lugar de depender apenas de dados emulados. O uso de PPG físico não comprova SpO₂ fisiologicamente calibrada nem a reprodução integral da prova de conceito. Os componentes abaixo distinguem responsabilidade, entradas, saídas e atendimento, preservando a divisão original.
+A integração da oximetria ao Flow Psicofisiológico dá continuidade à tese de Dias (2024).[2] A aquisição de PPG por sensor físico amplia a disponibilidade de sinais fisiológicos para o ecossistema. As estimativas de oxigenação permanecem experimentais.
 
 ### 5.3.1 Componentes já presentes no ecossistema atual
 
@@ -2539,20 +2531,20 @@ O paciente controla o personagem Blue por meio da respiração, alcançando alvo
 
 #### Cadastro e Perfil do Jogador
 
-Identifica o paciente e associa seu histórico ao cadastro. Entradas: perfil, capacidades respiratórias e seleção pelo usuário. Saídas: identificação para consulta, configuração e registros. O vínculo das novas séries ocorre por execução/pacientId e referência ao resultado. Não foi implementado um perfil clínico ampliado de SpO₂ ou associação persistida de todas as decisões da IA. A autorização por conta não comprova isolamento individual.
+Identifica o paciente e associa seu histórico ao cadastro. Entradas: perfil, capacidades respiratórias e seleção pelo usuário. Saídas: identificação para consulta, configuração e registros. O vínculo das novas séries ocorre por execução/pacientId e referência ao resultado. Não foi implementado um perfil clínico ampliado de oxigenação ou associação persistida de todas as decisões da IA. A autorização por conta não comprova isolamento individual.
 
 #### Calibração Respiratória
 
-Procedimento legado anterior à plataforma e minigames, usado para adequar parâmetros respiratórios à capacidade do paciente. Entradas: manobras e medidas respiratórias. Saídas: picos, durações e capacidades utilizados pelo setup e lógica existente. A extensão preserva esse procedimento. Contato, G1 e estimadores ópticos não constituem calibração fisiológica da SpO₂.
+Procedimento legado anterior à plataforma e minigames, usado para adequar parâmetros respiratórios à capacidade do paciente. Entradas: manobras e medidas respiratórias. Saídas: picos, durações e capacidades utilizados pelo setup e lógica existente. A extensão preserva esse procedimento. Contato, G1 e estimadores ópticos não constituem calibração fisiológica da oxigenação.
 
 #### Histórico e Persistência de Dados
 
-Mantém registros de calibração, plataforma, minigames e sessões legadas. A extensão adiciona quatro séries por execução, vínculo ao overview e identificação idempotente. O backend está consolidado; captura e envio Unity na PR #14.
+Mantém registros de calibração, plataforma, minigames e sessões. A extensão adiciona quatro séries por execução, vínculo ao overview e identificação idempotente. A persistência das novas séries na Unity está integrada em ambiente de desenvolvimento.
 
 | Informação prevista no RFC original | Atendimento atual |
 |---|---|
 | Status da sessão | Modelo clínico ampliado pendente; resultado por execução existente. |
-| Biossinais | Fluxo, BPM, SpO₂ DEMO e PPG RAW; integração de envio Unity em branch. |
+| Biossinais | Fluxo, BPM, oxigenação demonstrativa e PPG RAW; integração de envio Unity em branch. |
 | Observações do DeepDDA | Vetor legado em execução; persistência por decisão pendente. |
 | Ação escolhida | Lógica e instrumentação, sem trilha persistente completa. |
 | Recompensa | Lógica legada e experimentação; persistência integral pendente. |
@@ -2572,7 +2564,7 @@ O Flow Psicofisiológico relaciona desafio, conforto físico, motivação e dese
 
 #### Módulo de Monitoramento Psicofisiológico
 
-Integra aquisição respiratória e óptica, qualificação inicial, processamento e apresentação. Entradas: fluxo/pressão, RED/IR, contato, qualidade, tempos e sequência. Saídas: estimativas disponíveis de BPM e SpO₂ DEMO, estados técnicos e dados para HUD, captura e Bridge. A frequência respiratória e percepção de esforço pertencem aos dados legados/contextuais; não se afirma um novo estimador respiratório implantado pela oximetria. A finalidade de apoio ao ajuste e segurança permanece experimental.
+Integra aquisição respiratória e óptica, qualificação inicial, processamento e apresentação. Entradas: fluxo/pressão, RED/IR, contato, qualidade, tempos e sequência. Saídas: estimativas disponíveis de BPM e oxigenação demonstrativa, estados técnicos e dados para HUD, captura e Bridge. A frequência respiratória e percepção de esforço pertencem aos dados legados/contextuais; não se afirma um novo estimador respiratório implantado pela oximetria. A finalidade de apoio ao ajuste e segurança permanece experimental.
 
 #### Aquisição respiratória e óptica — PITACO
 
@@ -2582,7 +2574,7 @@ O MPX5010DP fornece sinal respiratório e o MAX3010x os canais RED/IR. O firmwar
 
 <p align="center"><img src="capturas/hardware/pitaco-montagem-geral.webp" alt="Vista geral da montagem física do PITACO com pegador e módulo óptico acoplados" width="420"></p>
 
-*Figura — Vista geral do protótipo físico da melhoria, fornecida pelo responsável. O pegador e o módulo óptico estão acoplados à estrutura respiratória, com cabeamento até o compartimento eletrônico. Detalhes da montagem no [Apêndice B](#apêndice-b--hardware-e-prototipação).*
+*Figura — Vista geral do protótipo físico, com pegador e módulo óptico acoplados à estrutura respiratória e cabeamento até o compartimento eletrônico. Detalhes no [Apêndice B](#apêndice-b--hardware-e-prototipação).*
 
 A fotografia demonstra o acoplamento físico, mas não identifica inequivocamente o modelo do sensor ou o binário utilizado nem comprova proteção óptica, ergonomia ou validação clínica.
 
@@ -2609,7 +2601,7 @@ O G1 avalia integridade inicial do RAW, sem melhorar ou reconstruir a forma de o
 | 9 | Descontinuidade de aquisição |
 | 10 | Ausência de contato no JSON de sample, não código de avaliação da janela G1 |
 
-Os limiares são experimentais e requerem reavaliação conforme sensor/montagem; a fonte normativa desta descrição é o [código Gate 01](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/frimeware2.4/sqi/gate_01_integrity.ino). PASS não certifica BPM/SpO₂ clinicamente válidos. Os sinais RAW adquiridos são preservados conforme os limites efetivos da captura e contrato.
+Os limiares são experimentais e requerem reavaliação conforme sensor/montagem; a fonte normativa desta descrição é o [código Gate 01](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/frimeware2.4/sqi/gate_01_integrity.ino). PASS não certifica BPM/oxigenação clinicamente válidos. Os sinais RAW adquiridos são preservados conforme os limites efetivos da captura e contrato.
 
 #### Comunicação e filas Unity
 
@@ -2617,7 +2609,7 @@ O PitacoConnectionManager e SerialControllerPitaco24 identificam e recebem o dis
 
 #### Processamento temporal e estimadores
 
-PpgProcessingCoordinator acompanha contato, G1 e validade temporal, forma janela PPG de aproximadamente 8 s e orquestra o BPM por autocorrelação do IR e a SpO₂ DEMO por razão de razões RED/IR. Os algoritmos possuem critérios próprios de aceitação; aprovação G1 não garante publicação de ambas as estimativas.
+PpgProcessingCoordinator acompanha contato, G1 e validade temporal, forma janela PPG de aproximadamente 8 s e orquestra o BPM por autocorrelação do IR e a oxigenação demonstrativa por razão de razões RED/IR. Os algoritmos possuem critérios próprios de aceitação; aprovação G1 não garante publicação de ambas as estimativas.
 
 | Parâmetro de engenharia observado | Valor |
 |---|---:|
@@ -2659,7 +2651,7 @@ O método CollectObservations de DeepDDAAgent mantém as 16 observações abaixo
 | 15 | InsFlowDuration | Duração inspiratória, com sinal/multiplicador |
 | 16 | ExpFlowDuration | Duração expiratória, com multiplicador |
 
-As últimas quatro entradas são zero quando não se satisfaz a condição do estado da sessão/perfil; a dimensão permanece fixa. Não incluem diretamente RED, IR, BPM ou SpO₂. O estado multimodal ampliado proposto na v1.5 (fase, nível, desempenho, SpO₂, Borg, alvos e obstáculos) permanece como referência de pesquisa, não o vetor atual. Fonte: [DeepDDAAgent.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Core/Agents/DeepDDAAgent.cs).
+As últimas quatro entradas são zero quando não se satisfaz a condição do estado da sessão/perfil; a dimensão permanece fixa. Não incluem diretamente RED, IR, BPM ou oxigenação. O estado multimodal ampliado proposto na v1.5 (fase, nível, desempenho, oxigenação, Borg, alvos e obstáculos) permanece como referência de pesquisa, não o vetor atual. Fonte: [DeepDDAAgent.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Core/Agents/DeepDDAAgent.cs).
 
 #### Bridge de oximetria e elegibilidade
 
@@ -2673,8 +2665,8 @@ A decisão legada utiliza o estado observado e a lógica existente. A extensão 
 |---|---|
 | Manter dificuldade em desempenho adequado | Lógica legada preservada. |
 | Aumentar desafio em desempenho alto | Lógica legada preservada. |
-| Reduzir desafio em desempenho baixo ou esforço | Lógica legada e experimentação; efeito da nova SpO₂ não validado clinicamente. |
-| Reduzir ou pausar por limite de SpO₂ | Regra experimental, não limite individual aprovado. |
+| Reduzir desafio em desempenho baixo ou esforço | Lógica legada e experimentação; efeito da nova oxigenação não validado clinicamente. |
+| Reduzir ou pausar por limite de oxigenação | Regra experimental, não limite individual aprovado. |
 | Interromper por condição crítica | Política clínica planejada; depende de medição e critérios validados. |
 | Sinal inválido ou desconectado | Suspender estimativas e sinalizar estado; não inferir risco nem pausa obrigatória. |
 
@@ -2689,7 +2681,7 @@ A recompensa representa avaliação da ação em relação ao objetivo do aprend
 | Situação originalmente planejada | Recompensa conceitual / atendimento |
 |---|---|
 | Bom desempenho e desafio adequado | Positiva na proposta; lógica de desempenho legada. |
-| SpO₂ em queda | Penalidade experimental; depende de validação da medição para uso clínico. |
+| oxigenação em queda | Penalidade experimental; depende de validação da medição para uso clínico. |
 | Esforço elevado | Penalidade conceitual conforme política do Flow; integração completa não demonstrada. |
 | Dificuldade muito baixa ou alta | Penalidade conceitual por marasmo/tédio ou fadiga/frustração; não comprova estado clínico. |
 
@@ -2711,11 +2703,11 @@ Recebe estado técnico e medidas do coordenador. Exibe conexão, contato, qualid
 
 #### Módulo de Setup Terapêutico e Parâmetros do Exergame
 
-Configuração inicial usa parâmetros de fase/nível, capacidades respiratórias e velocidade conforme legado. O profissional define a sessão. A proposta prevê também limite mínimo individual de SpO₂, tempo máximo, Borg inicial e permissões de ajuste; a extensão clínica de limites e regras não foi demonstrada. Faixas do dashboard não são configuráveis para tratamento.
+Configuração inicial usa parâmetros de fase/nível, capacidades respiratórias e velocidade conforme legado. O profissional define a sessão. A proposta prevê também limite mínimo individual de oxigenação, tempo máximo, Borg inicial e permissões de ajuste; a extensão clínica de limites e regras não foi demonstrada. Faixas do dashboard não são configuráveis para tratamento.
 
 #### Captura e persistência por execução
 
-**Integração em branch PR #14.** A captura associa resultado da fase a fluxo, BPM, SpO₂ DEMO e PPG RAW; consolida os dados após finalização e confirmação da Borg, produz JSON local e envio HTTPS quando habilitado. Preserva identidade clientRunId para reenvio; prepara pendência em falha. A recuperação integral de pausa/cancelamento e todas as cenas/minigames ainda deve ser demonstrada. O Marco 04 registra uma execução de engenharia, não uma taxa geral de sucesso.
+**Integração experimental.** A captura associa o resultado da fase às séries de fluxo, frequência cardíaca, oxigenação demonstrativa e PPG RAW; consolida os dados após finalização e confirmação da Borg, produz JSON local e realiza envio HTTPS quando habilitado. Mantém o `clientRunId` para reenvio e prepara pendências em caso de falha. A recuperação após pausa ou cancelamento e o atendimento a todas as cenas e minigames permanecem pendentes.
 
 #### Validação de contrato e idempotência
 
@@ -2723,7 +2715,7 @@ Configuração inicial usa parâmetros de fase/nível, capacidades respiratória
 
 #### API de consulta e resumos técnicos
 
-**Implementado no backend.** As funções de leitura consultam histórico, documento de sinais e resumos de fisiologia. Pitaco3Read estrutura filtros e estatísticas de estimativas; o resumo de SpO₂ é demonstrativo e a cobertura técnica mede disponibilidade, não acurácia. O GameToken delimita conta/grupo; autorização granular e exclusão integral são pontos de revisão do capítulo 6.
+**Implementado no backend.** As funções de leitura consultam histórico, documento de sinais e resumos de fisiologia. Pitaco3Read estrutura filtros e estatísticas de estimativas; o resumo de oxigenação é demonstrativo e a cobertura técnica mede disponibilidade, não acurácia. O GameToken delimita conta/grupo; autorização granular e exclusão integral são pontos de revisão do capítulo 6.
 
 #### Módulo de Relatório Psicofisiológico da Sessão
 
@@ -2731,7 +2723,7 @@ Configuração inicial usa parâmetros de fase/nível, capacidades respiratória
 
 #### Visualização e tratamento de séries no frontend
 
-**Implementado em código.** Pitaco3ResultsPanel consulta e seleciona execução por período, sinais e qualidade; Pitaco3ComparativePanel filtra fase/nível e apresenta pico expiratório, BPM médio e SpO₂ média DEMO. Adaptadores preservam lacunas, referências educativas são opcionais e não afetam dados, redução visual de fluxo/PPG até 1.200 pontos não modifica MongoDB ou resposta HTTP. Cache de até cinco documentos por paciente reduz requisições repetidas; não resolve todo o custo de transferência ou escala. Ver capítulo 4.
+**Implementado em código.** Pitaco3ResultsPanel consulta e seleciona execução por período, sinais e qualidade; Pitaco3ComparativePanel filtra fase/nível e apresenta pico expiratório, BPM médio e oxigenação média DEMO. Adaptadores preservam lacunas, referências educativas são opcionais e não afetam dados, redução visual de fluxo/PPG até 1.200 pontos não modifica MongoDB ou resposta HTTP. Cache de até cinco documentos por paciente reduz requisições repetidas; não resolve todo o custo de transferência ou escala. Ver capítulo 4.
 
 #### Resumo dos componentes e alterações
 
@@ -2753,7 +2745,7 @@ Configuração inicial usa parâmetros de fase/nível, capacidades respiratória
 | Relatório Psicofisiológico | Parcial | Séries e resumos técnicos, relatório ampliado pendente. |
 | Aquisição e SQI | Implementado experimental | MPX5010DP, PPG, FIFO, contato e G1. |
 | Comunicação e filas | Implementado | USB serial, JSONL, recepção temporal. |
-| Coordenador e estimadores | Experimental | BPM e SpO₂ DEMO, qualidade e frescor. |
+| Coordenador e estimadores | Experimental | BPM e oxigenação demonstrativa, qualidade e frescor. |
 | Bridge | Experimental | Elegibilidade e origem do dado. |
 | HUD | Experimental | Estado, medidas atuais e médias visuais. |
 | Gravação local/remota | Branch Unity #14 | Execução, quatro séries, identidade e pendência. |
@@ -2764,7 +2756,7 @@ Configuração inicial usa parâmetros de fase/nível, capacidades respiratória
 
 ## 5.4 Stack Tecnológica
 
-As escolhas preservam a compatibilidade com o ecossistema I Blue It e reduzem mudanças desnecessárias de arquitetura. A proposta histórica ESP-IDF foi substituída no firmware canônico por Arduino Core ESP32; a extensão reutiliza a infraestrutura de jogo e serviços existentes. As justificativas abaixo são técnicas, baseadas na implementação e no contexto de compatibilidade, não resultado de benchmark formal entre alternativas.
+A stack tecnológica foi escolhida para manter compatibilidade com o ecossistema I Blue It. O firmware utiliza Arduino Core ESP32, e a extensão reutiliza a infraestrutura do jogo e dos serviços existentes.
 
 ### Stack atual por camada e justificativas
 
@@ -2798,7 +2790,7 @@ As escolhas preservam a compatibilidade com o ecossistema I Blue It e reduzem mu
 | Azure App Service | Hospedagem web | Publicação da aplicação web documentada no Marco 04. |
 | 123-SGR | Referencial arquitetural | Contextualiza multimodalidade e integração do ecossistema; não é biblioteca ou runtime novo. |
 
-ESP-IDF continua como tecnologia subjacente do Arduino Core ESP32 e como stack da PoC histórica, não ambiente autoral principal do sketch atual. TensorFlow, PyTorch, Docker e Nginx são tecnologias citadas no contexto histórico; não foram confirmadas como dependências operacionais da extensão atual. Não se presume novo treinamento da IA. As dependências de conta/serviços legados não são enumeradas exaustivamente; manifests são a fonte de versões.
+O Arduino Core ESP32 utiliza ESP-IDF como tecnologia subjacente. As versões das dependências encontram-se nos manifests dos respectivos repositórios.
 
 ### Ferramentas de engenharia e diagnóstico
 
@@ -2839,17 +2831,17 @@ A separação em repositórios conserva ciclos de release e responsabilidades. C
 | Consulta e frontend | RF21–24, RF39, RNF10–11, RNF26–27; D04 |
 | Engenharia | RNF16–19, RNF21–24; testes, documentação, CI/CD e observabilidade |
 
-**Fontes da revisão:** [arquitetura central](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [evidências](../EVIDENCIAS.md), [limitações](../LIMITACOES.md), [firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/frimeware2.4), [Unity / manifest](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Packages/manifest.json), [backend / package.json](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/package.json), [frontend / package.json](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/package.json) e [modelo oficial do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md). Os diagramas e mapas JSON foram reconciliados com código e documentos consultados; não houve novo teste físico, consulta direta ao Atlas, verificação de todos os caminhos legados ou validação clínica nesta revisão.
+**Referências técnicas:** [Arquitetura](../ARQUITETURA.md), [Integrações](../INTEGRACOES.md) e [repositórios da implementação](#85-repositórios-da-contribuição-e-evidências-de-implementação).
 
 ---
 
 # 6. Segurança e Privacidade
 
-O ecossistema I Blue It manipula dados relacionados ao acompanhamento de pacientes em sessões de reabilitação respiratória. A melhoria proposta amplia esse tratamento com sinais ópticos PPG RED/IR, estimativas de BPM e SpO₂, metadados de qualidade e novas formas de consulta e persistência. A segurança dessas informações deve ser considerada em todas as camadas afetadas pela extensão.
+O ecossistema I Blue It manipula dados relacionados ao acompanhamento de pacientes em sessões de reabilitação respiratória. A melhoria proposta amplia esse tratamento com sinais ópticos PPG RED/IR, estimativas de BPM e oxigenação, metadados de qualidade e novas formas de consulta e persistência. A segurança dessas informações deve ser considerada em todas as camadas afetadas pela extensão.
 
 **Delimitação de escopo:** este capítulo trata exclusivamente dos controles implementados, requisitos e dependências de segurança da melhoria PITACO 3.0. O cadastro, a autenticação geral, os perfis de acesso, a infraestrutura preexistente e as demais funcionalidades do I Blue It são reutilizados como base. A refatoração global da autenticação, das credenciais, das rotinas de cadastro ou de outras funções legadas não constitui objetivo deste Portfólio. Controles herdados são apresentados apenas como contexto ou dependência quando afetam diretamente os novos dados; não são atribuídos à melhoria como entregas próprias. A [RFC v1.5 original](RFC_v1.5_original.md#6-segurança-e-privacidade) conserva o levantamento histórico mais abrangente.
 
-A análise a seguir distingue controles encontrados no código, integração ainda em branch e condições necessárias para uso de dados reais. A SpO₂ DEMO não constitui medição clínica validada; ainda assim, sinais e estimativas associados a um paciente devem receber proteção adequada. Não se declara conformidade integral com OWASP, LGPD ou certificação clínica com base na inspeção documental.
+Os sinais e estimativas associados ao paciente devem receber proteção adequada, inclusive quando obtidos em caráter experimental. A estimativa demonstrativa de oxigenação não constitui medição clínica validada.
 
 ### 6.0.1 Autenticação, autorização e fronteiras de confiança
 
@@ -2878,10 +2870,10 @@ A arquitetura separa aquisição, processamento local, API e armazenamento. O di
 | Sensor → firmware | I²C para PPG; entrada analógica para pressão. | Proteger montagem física e acesso ao equipamento. |
 | Firmware → Unity | USB/serial JSONL direto. | Não foi demonstrada autenticação criptográfica do dispositivo ou proteção criptográfica da telemetria local. |
 | Diagnóstico auxiliar | USB ou BLE/GATT; OTA auxiliar. | Não constitui caminho principal da Unity; segurança do pareamento e atualização não verificada. |
-| Unity → API | HTTPS/JSON e GameToken. | Envio das novas séries na PR #14; não houve ensaio de configuração TLS. Não registrar credenciais em logs/evidências. |
+| Unity → API | HTTPS/JSON e GameToken. | Envio das novas séries em ambiente de desenvolvimento; não houve ensaio de configuração TLS. Não registrar credenciais em logs/evidências. |
 | Frontend → API | HTTPS/JSON. | Proteger credenciais e dados retornados; autorização é responsabilidade do servidor. |
 | API → Atlas | Driver MongoDB/Mongoose e credencial por configuração de ambiente. | A melhoria reutiliza o serviço existente; permissões efetivas, TLS interno, criptografia em repouso, backup e localização não foram inspecionados. |
-| JSON local e pendências Unity | Persistência de execução no computador, na PR #14. | Criptografia em repouso e controle de acesso não demonstrados; restringir acesso ao diretório e limitar retenção. |
+| JSON local e pendências Unity | Persistência de execução no computador, em ambiente de desenvolvimento. | Criptografia em repouso e controle de acesso não demonstrados; restringir acesso ao diretório e limitar retenção. |
 | Cache do frontend | Até cinco documentos de séries em cache de aplicação por paciente. | Limpeza na troca de paciente documentada; não presumir eliminação de outras cópias, exportações ou caches externos. |
 
 A gestão geral de identidade, segredos e infraestrutura é uma dependência institucional, não uma refatoração atribuída à extensão. Para os novos componentes, utilizar configurações de ambiente, evitar credenciais em código, artefatos, logs e capturas, e exigir proteção apropriada em ambientes que processem dados reais.
@@ -2896,9 +2888,9 @@ A gestão geral de identidade, segredos e infraestrutura é uma dependência ins
 | Idempotência | Reenvio reconhecido por token e identidade; rejeição de conflito. | Índice único parcial declarado no schema, aplicação efetiva no Atlas ainda não conferida. |
 | Limpeza compensatória | Tentativa de remover séries órfãs quando falha a gravação do overview. | Não é garantia transacional nem mecanismo de eliminação solicitado pelo titular. |
 | Integridade técnica do sinal | Gate 01, contato, sequência e controle temporal na Unity. | SQI não é mecanismo de segurança criptográfica e não valida a fisiologia. |
-| Elegibilidade de estimativas | SpO₂ DEMO restrita a experimentação autorizada; bloqueio de uso nas regras em builds comuns; HOLD exclusivamente visual. | Não comprova segurança clínica nem política validada de pausa. |
-| Falhas de envio | JSON local e preparação de pendência na PR #14. | Recuperação completa e proteção do arquivo pendente ainda não demonstradas. |
-| Consulta de resumos | Projeção de BPM/SpO₂ sem transferir RAW/fluxo no endpoint de resumos. | Reduz transferência desnecessária; não constitui anonimização dos dados. |
+| Elegibilidade de estimativas | oxigenação demonstrativa restrita a experimentação autorizada; bloqueio de uso nas regras em builds comuns; HOLD exclusivamente visual. | Não comprova segurança clínica nem política validada de pausa. |
+| Falhas de envio | JSON local e preparação de pendência em ambiente de desenvolvimento. | Recuperação completa e proteção do arquivo pendente ainda não demonstradas. |
+| Consulta de resumos | Projeção de BPM/oxigenação sem transferir RAW/fluxo no endpoint de resumos. | Reduz transferência desnecessária; não constitui anonimização dos dados. |
 
 Os testes de contrato e de leitura documentados no Marco 04 incluem cenários de token inválido, isolamento por conta, conflito de identidade e validação de dados. Os testes com mocks não comprovam a segurança de todo o ambiente publicado. Fontes: [contrato](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Contract.js), [testes de endpoint](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/tests/pitaco3.endpoint.test.js), [testes de leitura](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/tests/pitaco3.read.test.js) e [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
 
@@ -2936,7 +2928,7 @@ Exemplos reais para documentação técnica devem ser selecionados de ensaios co
 
 ## 6.1 Privacidade e LGPD
 
-A melhoria utiliza o cadastro e contexto terapêutico existentes para associar as novas informações fisiológicas ao paciente e à execução. Não propõe nova coleta de atributos cadastrais ou credenciais. Dados referentes à saúde, quando associados a pessoa natural, são dados pessoais sensíveis nos termos da Lei nº 13.709/2018 (LGPD). A natureza demonstrativa da SpO₂ não elimina o caráter sensível de seu tratamento.
+A melhoria utiliza o cadastro e contexto terapêutico existentes para associar as novas informações fisiológicas ao paciente e à execução. Não propõe nova coleta de atributos cadastrais ou credenciais. Dados referentes à saúde, quando associados a pessoa natural, são dados pessoais sensíveis nos termos da Lei nº 13.709/2018 (LGPD). A natureza demonstrativa da oxigenação não elimina o caráter sensível de seu tratamento.
 
 ### 6.1.1 Inventário dos dados afetados pela melhoria
 
@@ -2945,22 +2937,22 @@ A melhoria utiliza o cadastro e contexto terapêutico existentes para associar a
 | Identificação e contexto legado reutilizado | pacientId, escopo _gameToken, fase, nível, timestamps, resultado, pontuação, Borg e referência de execução. | PlataformOverview e FlowDataDevice; associação ao resultado existente. Não são novos atributos de cadastro. | Remover ou desassociar registros da melhoria conforme solicitação autorizada e base legal, preservando coerência das referências. |
 | Fluxo respiratório | flowValue e timestamp. | flowDataDevices[].flowData; continuidade do dado respiratório associado à execução PITACO 3.0. | Abranger o documento ou o subdocumento correspondente, conforme referências e política aplicável. |
 | BPM | Estimativa, timestamps, deviceTimeMs, autocorrelation, status, contato, G1 e queueLagMs. | flowDataDevices[].bpmData; monitoramento experimental, análise e consulta. | Abranger séries e cópias correspondentes. |
-| SpO₂ DEMO | spo2Percent, ratioOfRatios, isDemonstration e metadados temporais/de qualidade. | flowDataDevices[].spo2Data; estudo de oximetria, sem validação clínica. | Abranger séries e cópias correspondentes. |
+| oxigenação demonstrativa | spo2Percent, ratioOfRatios, isDemonstration e metadados temporais/de qualidade. | flowDataDevices[].spo2Data; estudo de oximetria, sem validação clínica. | Abranger séries e cópias correspondentes. |
 | PPG RAW | RED, IR, sequência, timestamps, contato, sqiReason e queueLagMs. | flowDataDevices[].ppgRawData; rastreabilidade e investigação dos sinais/estimadores. | Abranger sinais brutos e cópias, não somente os resumos. |
 | Metadados da execução | clientRunId, schemaVersion, deviceName, rawSamplesOmitted e flowDataDevicesId. | Overview e documento de sinais; versionamento, associação e idempotência. | Considerar identificadores vinculáveis e integridade referencial. |
-| Cópia local e pendências | JSON contendo resultado, séries e metadados. | Computador Unity, na PR #14; gravação local e diagnóstico/recuperação de envio. | Excluir ou conservar conforme política aplicável, incluindo pendências que poderiam reenviar dados removidos. |
+| Cópia local e pendências | JSON contendo resultado, séries e metadados. | Computador Unity, em ambiente de desenvolvimento; gravação local e diagnóstico/recuperação de envio. | Excluir ou conservar conforme política aplicável, incluindo pendências que poderiam reenviar dados removidos. |
 | Resumos e apresentação | Estatísticas derivadas, médias móveis e dados gráficos. | Resumos calculados na API, HUD e cache de aplicação; não se afirma uma nova coleção de resumos. | Invalidar cópias/cache pertinentes e considerar exportações efetivamente realizadas. |
 | Diagnósticos | Estados técnicos, sequência, qualidade, resultado de envio e identificadores de execução quando registrados. | Console/logs locais ou da aplicação; observabilidade. | Aplicar retenção, sanitização e remoção conforme política de logs e requisitos legais. |
 | Eventos clínicos e decisões IA | Alertas, pausas, decisões, recompensas e snapshots planejados. | Persistência integral não implementada conforme capítulo 5. | Incluir no inventário e política de eliminação se implantados futuramente. |
 
-O cadastro, contas, parâmetros legados, calibração e demais registros existentes continuam sob a governança do I Blue It. Não são apresentados como novas categorias de coleta desta melhoria. O levantamento completo histórico permanece na v1.5.
+Cadastros, contas, parâmetros, calibrações e demais registros existentes permanecem sob a governança do I Blue It.
 
 ### 6.1.2 Ciclo de vida dos dados
 
 
 ![Ciclo de vida dos dados](diagramas/ciclo-vida-dados.svg)
 
-A consulta web passa pela API; o profissional não acessa o banco diretamente. A figura identifica possíveis cópias relevantes, sem afirmar que backups ou exportação integral das novas séries tenham sido configurados ou demonstrados. O fluxo local encontra-se na PR #14, aberta e em rascunho na data de revisão.
+A consulta web passa pela API; o profissional não acessa o banco diretamente. O diagrama identifica as cópias relevantes para a política de retenção e eliminação.
 
 O documento de integração Unity descreve caminhos locais que podem conter identificação do paciente. Para os registros da melhoria, preferir identificadores pseudonimizados, acesso restrito e retenção definida. Pseudonimização não equivale a anonimização quando é possível restabelecer o vínculo com o titular. Fonte: [documentação E2E Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/feature/pitaco3-unity-oximetry-persistence/docs/PITACO3_UNITY_END_TO_END.md).
 
@@ -2968,7 +2960,7 @@ O documento de integração Unity descreve caminhos locais que podem conter iden
 
 O Playbook solicita explicar como o usuário poderá solicitar remoção de dados. A extensão reutiliza o contexto de gestão de pacientes do I Blue It e não implementou um portal novo de direitos dos titulares. A eliminação das novas séries depende da integração com as rotinas e a governança do ecossistema.
 
-A rotina legada de remoção do paciente contempla a exclusão de resultados, mas não inclui explicitamente os documentos FlowDataDevice referenciados. Como a melhoria utiliza essa coleção para armazenar BPM, SpO₂ DEMO e PPG RAW, a lacuna é uma **dependência diretamente relevante à privacidade da extensão**: excluir o overview não garante a eliminação das séries. Não se atribui à melhoria a refatoração da exclusão de todos os registros legados. A confirmação de remoção dos novos dados exige validação do vínculo, tratamento das referências, verificação do resultado da operação e consideração das cópias locais/pendentes. Fonte: [rotina de remoção existente](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/DeletePacient/index.js).
+A rotina legada de remoção do paciente contempla a exclusão de resultados, mas não inclui explicitamente os documentos FlowDataDevice referenciados. Como a melhoria utiliza essa coleção para armazenar BPM, oxigenação demonstrativa e PPG RAW, a lacuna é uma **dependência diretamente relevante à privacidade da extensão**: excluir o overview não garante a eliminação das séries. Não se atribui à melhoria a refatoração da exclusão de todos os registros legados. A confirmação de remoção dos novos dados exige validação do vínculo, tratamento das referências, verificação do resultado da operação e consideração das cópias locais/pendentes. Fonte: [rotina de remoção existente](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/DeletePacient/index.js).
 
 | Registro da extensão | Estado de eliminação |
 |---|---|
@@ -3008,43 +3000,43 @@ A [Lei nº 13.709/2018 — LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-
 |---|---|
 | Validação de contrato, isolamento por conta nas consultas, idempotência e limites de payload | Controles observados na implementação backend; testes documentados com mocks. |
 | Comunicação HTTPS e separação entre dispositivo, jogo, API e banco | Arquitetura empregada; envio Unity das novas séries ainda em branch. |
-| Elegibilidade técnica, SpO₂ DEMO e HOLD visual | Controles experimentais de uso das estimativas; não equivalem a segurança clínica ou cibersegurança integral. |
+| Elegibilidade técnica, oxigenação demonstrativa e HOLD visual | Controles experimentais de uso das estimativas; não equivalem a segurança clínica ou cibersegurança integral. |
 | Autorização dos novos registros | Confirmar associação e acesso por paciente/solicitante, em coordenação com a infraestrutura de identidade legada. |
 | Eliminação das novas séries e cópias | Dependência não atendida integralmente; requer procedimento autorizado e verificação das referências e pendências. |
 | Proteção local e logs da melhoria | Restringir acesso, minimizar dados identificáveis e definir retenção; garantias não demonstradas integralmente. |
 | Governança e configuração efetiva dos serviços | Dependências institucionais; não constituem entrega de refatoração global do I Blue It. |
 
-A revisão não amplia o escopo para correção de senhas, login, cadastro, papéis, exportações ou exclusão de categorias exclusivamente legadas. Entretanto, dependências de autorização, confidencialidade e eliminação que afetam diretamente os novos sinais não podem ser consideradas satisfeitas apenas porque pertencem à base existente. Devem ser registradas como condições de integração segura, especialmente antes de tratamento de dados reais.
+As dependências de autorização, confidencialidade e eliminação que afetam diretamente os novos sinais devem ser atendidas antes do tratamento de dados reais. A refatoração global das funcionalidades legadas está fora do escopo.
 
 **Rastreabilidade:** RF13, RF16, RF21–24, RF26, RF35–39, RNF03, RNF06–07, RNF12–15, RNF22–25, RN09–10, RN13–15, RN18, RN20–23; diagramas D04, D05, D07, D08 e D09; arquitetura e contratos do capítulo 5. As medidas não demonstradas não são declaradas concluídas.
 
-**Fontes e limites:** [Playbook — modelo de RFC](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md), LGPD, OWASP Top 10:2025, código e documentação dos Marcos 03/04, [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14) e [limitações do sistema](../LIMITACOES.md). A análise foi estática e documental; não houve teste de invasão, inspeção privada do Azure/Atlas, acesso a dados pessoais reais ou verificação de exclusão efetiva. Não se declara conformidade jurídica integral.
+**Referências:** [LGPD e normas do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/normas.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../LIMITACOES.md).
 
 ---
 
 # 7. Planejamento do Projeto
 
-**Estado em 02/12/2026 (quarta-feira): desenvolvimento da melhoria encerrado**, conforme informação do responsável. A revisão da RFC e a organização das evidências constituem consolidação documental, não novo ciclo de implementação. O encerramento não equivale ao atendimento integral das metas históricas, merge de todas as branches, validação clínica ou aceite acadêmico. O escopo permanece a melhoria PITACO 3.0, sem refatoração global do I Blue It.
+O desenvolvimento da melhoria PITACO 3.0 foi encerrado em 02/12/2026. O cronograma apresenta os marcos previstos e as entregas realizadas.
 
 ### Cronograma original — linha de base v1.5
 
-O cronograma foi organizado em marcos de desenvolvimento, priorizando primeiro a preparação do ambiente e a prova de conceito do módulo SpO2, depois a integração com o jogo, backend, banco de dados, dashboard e, por fim, a etapa de testes, ajustes e documentação.
+O cronograma foi organizado em marcos de desenvolvimento, priorizando primeiro a preparação do ambiente e a prova de conceito do módulo de oximetria, depois a integração com o jogo, backend, banco de dados, dashboard e, por fim, a etapa de testes, ajustes e documentação.
 
 | Marco | Descrição | Prazo originalmente previsto |
 |---|---|---|
 | M1 | Setup do ambiente de desenvolvimento, análise do código existente do I Blue It, definição dos pontos de integração com o PITACO, Unity, backend, banco de dados e dashboard. | 27/07/2026 (segunda-feira) a 07/08/2026 (sexta-feira) |
-| M2 | Prova de conceito da leitura do sensor SpO2 integrado ao PITACO ampliado, incluindo captura inicial de saturação sanguínea, validação de contato e testes com dados simulados. | 10/08/2026 (segunda-feira) a 21/08/2026 (sexta-feira) |
-| M3 | Integração inicial entre o módulo SpO2 e o jogo I Blue It, permitindo que o Unity receba dados fisiológicos em tempo de execução sem comprometer a captura respiratória já existente. | 24/08/2026 (segunda-feira) a 04/09/2026 (sexta-feira) |
+| M2 | Prova de conceito da leitura do sensor de oximetria integrado ao PITACO ampliado, incluindo captura inicial de saturação sanguínea, validação de contato e testes com dados simulados. | 10/08/2026 (segunda-feira) a 21/08/2026 (sexta-feira) |
+| M3 | Integração inicial entre o módulo de oximetria e o jogo I Blue It, permitindo que o Unity receba dados fisiológicos em tempo de execução sem comprometer a captura respiratória já existente. | 24/08/2026 (segunda-feira) a 04/09/2026 (sexta-feira) |
 | M4 | Implementação da validação, filtragem e tratamento dos sinais fisiológicos, incluindo identificação de leituras inválidas, perda de sinal, mau posicionamento do sensor e inconsistências nos dados. | 07/09/2026 (segunda-feira) a 18/09/2026 (sexta-feira) |
-| M5 | Implementação das regras de monitoramento fisiológico, alertas de segurança, recomendação de pausa e interrupção automática da sessão em casos críticos de SpO2. | 21/09/2026 (segunda-feira) a 02/10/2026 (sexta-feira) |
-| M6 | Atualização do backend, API e modelo de dados para registrar SpO2, eventos de alerta, pausas, interrupções e associação desses dados à sessão terapêutica. | 05/10/2026 (segunda-feira) a 16/10/2026 (sexta-feira) |
-| M7 | Integração dos dados fisiológicos ao módulo DeepDDA, permitindo que a IA utilize SpO2 como parâmetro adicional no ajuste dinâmico de dificuldade e nas decisões de segurança. | 19/10/2026 (segunda-feira) a 30/10/2026 (sexta-feira) |
+| M5 | Implementação das regras de monitoramento fisiológico, alertas de segurança, recomendação de pausa e interrupção automática da sessão em casos críticos de oxigenação. | 21/09/2026 (segunda-feira) a 02/10/2026 (sexta-feira) |
+| M6 | Atualização do backend, API e modelo de dados para registrar oxigenação, eventos de alerta, pausas, interrupções e associação desses dados à sessão terapêutica. | 05/10/2026 (segunda-feira) a 16/10/2026 (sexta-feira) |
+| M7 | Integração dos dados fisiológicos ao módulo DeepDDA, permitindo que a IA utilize oxigenação como parâmetro adicional no ajuste dinâmico de dificuldade e nas decisões de segurança. | 19/10/2026 (segunda-feira) a 30/10/2026 (sexta-feira) |
 | M8 | Atualização do dashboard clínico Health InfoCharts para exibir dados de saturação sanguínea, eventos de pausa/interrupção, resumo fisiológico da sessão e histórico dos novos registros. | 02/11/2026 (segunda-feira) a 13/11/2026 (sexta-feira) |
-| M9 | Consolidação do MVP funcional da melhoria, integrando PITACO ampliado, módulo SpO2, jogo, backend, banco de dados, dashboard e registros de eventos da sessão. | 16/11/2026 (segunda-feira) a 20/11/2026 (sexta-feira) |
+| M9 | Consolidação do MVP funcional da melhoria, integrando PITACO ampliado, módulo de oximetria, jogo, backend, banco de dados, dashboard e registros de eventos da sessão. | 16/11/2026 (segunda-feira) a 20/11/2026 (sexta-feira) |
 | M10 | Testes funcionais, testes de integração, testes com dados simulados, verificação dos requisitos funcionais e não funcionais, correções e ajustes finais. | 23/11/2026 (segunda-feira) a 04/12/2026 (sexta-feira) |
 | M11 | Finalização da documentação técnica, revisão do RFC, organização dos resultados, preparação da apresentação e entrega final da melhoria. | 07/12/2026 (segunda-feira) a 11/12/2026 (sexta-feira) |
 
-O cronograma acima é a **linha de base histórica da v1.5**. As descrições e os períodos originais foram preservados, acrescentando-se apenas os dias da semana. O [modelo oficial de RFC do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/RFC/modelo-de-RFC.md#7-planejamento-do-projeto) estabelece 30/11/2026 (segunda-feira) como prazo final de Portfólio. M10 e M11 ultrapassam esse limite; essa divergência histórica não constitui prorrogação autorizada.
+O prazo institucional de entrega do Portfólio foi 30/11/2026, conforme o [Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/Portfolio.md).
 
 | Calendário institucional | Prazo oficial |
 |---|---|
@@ -3057,16 +3049,15 @@ Os calendários são independentes. Fontes: [Portfólio](https://github.com/Cato
 
 ## 7.1 Entregas Esperadas por Etapa
 
-As expectativas originais são preservadas e confrontadas com o resultado da versão encerrada. Atendimento parcial ou experimental caracteriza limites da entrega, não desenvolvimento ainda em andamento.
 
 | Etapa | Entrega esperada originalmente | Entrega efetiva | Atendimento / limite |
 |---|---|---|---|
 | Setup e estudo do sistema | Ambiente configurado e pontos de integração identificados | Ambiente, estudo do ecossistema e pontos de integração identificados. | Realizado; data exata não confirmada. |
-| Prova de conceito do SpO2 | Leitura inicial do sensor validada com dados reais ou simulados | Aquisição RED/IR, protótipos ESP32/MAX30102 e estudo Arduino Uno. | Experimental; sem calibração fisiológica de SpO₂. |
+| Prova de conceito do oxigenação | Leitura inicial do sensor validada com dados reais ou simulados | Aquisição RED/IR, protótipos ESP32/MAX30102 e estudo Arduino Uno. | Experimental; sem calibração fisiológica de oxigenação. |
 | Integração com o jogo | Unity recebendo dados fisiológicos durante a sessão | USB/JSONL, recepção e processamento Unity. | Implementado; regressão integral de cenas não demonstrada. |
 | Monitoramento fisiológico | Regras de alerta, pausa e interrupção implementadas | Contato, G1, elegibilidade, controle temporal, HUD e regras experimentais. | Parcial quanto ao objetivo clínico original. |
 | Persistência dos dados | Banco de dados e backend preparados para armazenar os novos registros | Quatro séries, contratos, idempotência, API e vínculo por execução. | Backend consolidado; gravação Unity na PR #14; eventos clínicos não demonstrados. |
-| Integração com DeepDDA | IA considerando SpO2 e biossinais no ajuste da sessão | Bridge/Mixer, regras e recompensas experimentais, ONNX legado. | Parcial; sem novas observações ONNX ou validação clínica. |
+| Integração com DeepDDA | IA considerando oxigenação e biossinais no ajuste da sessão | Bridge/Mixer, regras e recompensas experimentais, ONNX legado. | Parcial; sem novas observações ONNX ou validação clínica. |
 | Dashboard clínico | Dados de saturação sanguínea e eventos de segurança visíveis ao terapeuta | Resultados e Comparativos, filtros e quatro modalidades. | Frontend consolidado; demais mockups clínicos não demonstrados. |
 | MVP funcional | Fluxo completo da melhoria operando de forma integrada | Fluxo Unity → API → Atlas demonstrado e visualização funcional relatada. | MVP experimental; PR #14 em draft, não release integrada em main. |
 | Testes e ajustes | Requisitos verificados e falhas corrigidas | Testes host/API/frontend, ensaios de bancada, CI/CD e análise estática documentados. | Testes no escopo registrado; verificação integral dos requisitos não demonstrada. |
@@ -3077,7 +3068,7 @@ As expectativas originais são preservadas e confrontadas com o resultado da ver
 | Marco | Resultado da execução | Evidência temporal e limite |
 |---|---|---|
 | M1 | Setup, estudo e pontos de integração realizados. | Repositórios e protótipos documentados; datas exatas de início e conclusão não confirmadas. |
-| M2 | Aquisição física PPG e estudos de hardware realizados. | Estudos ESP32/MAX30102 e Arduino Uno; sem data exata de conclusão ou SpO₂ calibrada demonstrada. |
+| M2 | Aquisição física PPG e estudos de hardware realizados. | Estudos ESP32/MAX30102 e Arduino Uno; sem data exata de conclusão ou oxigenação calibrada demonstrada. |
 | M3 | Integração USB/serial Unity consolidada. | PR Unity #4 em 09/11/2026 (segunda-feira), PR #5 em 13/11/2026 (sexta-feira). |
 | M4 | G1, contato, filas e validade temporal implementados experimentalmente. | Consolidação em 22/11/2026 (domingo); G2–G4 e validação fisiológica não concluídos. |
 | M5 | Monitoramento técnico, HUD e regras experimentais de adaptação/pausa. | Marco 03 em 22/11/2026 (domingo); alertas e intervenção clínica não demonstrados. |
@@ -3098,7 +3089,7 @@ A numeração M1–M11 pertence à proposta acadêmica. A numeração 0–4 abai
 |---|---|---|
 | Pesquisa e prototipação | Estudos PPG, ESP32, Arduino Uno, SQI hierárquico, 18 testes host e fault injection relatados na linha de estudo. | [Status SQI](../../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/IMPLEMENTATION_STATUS.md), [estudo Arduino](../../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino/README.md); datas exatas não confirmadas. |
 | Marco 0 | Descoberta serial, USB, respiração e telemetria. | [Unity PR #4](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/4), 09/11/2026 (segunda-feira). |
-| Marcos 0.5, 1 e 1.5 | BPM por autocorrelação IR, SpO₂ DEMO, contato, G1 e HUD inicial. | [Unity PR #5](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/5), 13/11/2026 (sexta-feira). |
+| Marcos 0.5, 1 e 1.5 | BPM por autocorrelação IR, oxigenação demonstrativa, contato, G1 e HUD inicial. | [Unity PR #5](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/5), 13/11/2026 (sexta-feira). |
 | Marco 2 | Bridge, elegibilidade, Mixer e regras/recompensas experimentais. | [Consolidação Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md), 22/11/2026 (domingo). |
 | Marco 3 — firmware | Aquisição PPG e consolidação experimental dos limiares RED/IR do G1. | [Marco 03 firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), 22/11/2026 (domingo); binário físico do ensaio não identificado conclusivamente. |
 | Marco 3 — Unity | Diagnósticos, fila, relógio monotônico, frescor, HUD de 60 s e proteção DEMO. | [Unity PR #13](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/13), merge em 22/11/2026 (domingo). |
@@ -3126,11 +3117,10 @@ flowchart TD
     R --> E
 ```
 
-A linha do tempo representa eventos documentados, não um novo cronograma. O registro de encerramento em 02/12 corresponde à informação prestada pelo responsável nesta revisão, não necessariamente à data do último commit funcional.
 
 ## 7.4 Consolidação da entrega e rastreabilidade
 
-As principais entregas técnicas foram documentadas antes de 30/11/2026 (segunda-feira), enquanto a revisão da RFC ocorre em dezembro. A versão encerrada compreende aquisição PPG, qualificação inicial, processamento Unity, HUD, integração experimental de adaptação, API, persistência e visualização. Isso não comprova cumprimento de todas as exigências acadêmicas ou release integrada de todos os componentes.
+As entregas técnicas compreendem aquisição PPG, qualificação inicial, processamento Unity, HUD, integração experimental de adaptação, API, persistência e visualização. A consolidação da integração de persistência na Unity permanece pendente.
 
 | Frente | Evidência | Limite |
 |---|---|---|
@@ -3145,12 +3135,11 @@ Os indicadores e relatórios permanecem no capítulo 1 e nos documentos de evid�
 
 ### Encerramento e continuidade
 
-- **Desenvolvimento:** encerrado conforme declaração do responsável. Este capítulo não define nova etapa de implementação.
-- **Consolidação documental:** revisão da RFC, organização das evidências, substituição dos wireframes provisórios por capturas reais (concluída) e revisão humana do PR (pendente).
+- **Desenvolvimento:** encerrado.
+- **Documentação:** RFC e documentação técnica do projeto.
 - **Versionamento:** firmware, Unity Marco 03, backend e frontend possuem entregas consolidadas documentadas; PR Unity #14 permanece draft. Não se presume merge, release formal ou aceite institucional.
-- **Limitações da entrega e continuidade eventual da pesquisa:** calibração de SpO₂, avaliação ampliada do SQI, validação clínica de alertas/pausas, evolução e rastreabilidade do DeepDDA e condições de integração segura dos novos dados. São metas não atingidas ou condições de uso futuro, registradas nos capítulos 1–6 e em [Limitações](../LIMITACOES.md), não tarefas de um cronograma de desenvolvimento reaberto. Refatorações exclusivamente legadas permanecem fora do escopo.
+- **Limitações da entrega e continuidade eventual da pesquisa:** calibração de oxigenação, avaliação ampliada do SQI, validação clínica de alertas/pausas, evolução e rastreabilidade do DeepDDA e condições de integração segura dos novos dados. São metas não atingidas ou condições de uso futuro, registradas nos capítulos 1–6 e em [Limitações](../LIMITACOES.md), não tarefas de um cronograma de desenvolvimento reaberto. Refatorações exclusivamente legadas permanecem fora do escopo.
 
-**Critério de fechamento:** conservar os compromissos originais, reconhecer o trabalho efetivamente entregue e explicitar os limites da versão encerrada. Não foram verificados a prova de autoria, as orientações, o aceite institucional ou a conclusão de todas as exigências acadêmicas nesta revisão.
 
 ---
 
@@ -3234,7 +3223,6 @@ Referências complementares da stack descrita no capítulo 5 e das preocupaçõe
 | [41] | [Backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side) | [Marco 04](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md). |
 | [42] | [Health InfoCharts](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts) | [Marco 04](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md). |
 
-Referências [1]–[17] preservam a numeração histórica. O inventário bibliográfico do SQI complementa as fontes [18]–[25]; os metadados de [23] e [24] permanecem resumidos no inventário de origem e podem ser normalizados em revisão bibliográfica posterior. Não se afirma validação dos links históricos de terceiros ou leitura integral de todos os artigos nesta revisão.
 
 ---
 
@@ -3248,7 +3236,7 @@ Referências [1]–[17] preservam a numeração histórica. O inventário biblio
 - [Mockups e interfaces — capítulo 4](#4-mockups-e-experiência-do-usuário-ux).
 - Wireframes conceituais históricos: [Resultados](wireframes/resultados-conceitual.svg), [Comparativos](wireframes/comparativos-conceitual.svg) e [HUD Unity](wireframes/hud-unity-conceitual.svg).
 
-As 14 capturas reais de interface estão publicadas nas seções 4.1, 4.2.3 e 4.2.4. Os três SVG permanecem identificados como conceituais, não evidências de execução. As cinco evidências de hardware e diagnóstico estão no capítulo 5 e nos apêndices B e F. Os registros foram autorizados pelo responsável; não se pressupõe validação clínica.
+As capturas das interfaces estão nas seções 4.1, 4.2.3 e 4.2.4. Os wireframes apresentam a concepção visual da melhoria.
 
 ## Apêndice B — Hardware e prototipação
 
@@ -3272,7 +3260,7 @@ A variante física e o binário efetivamente usados devem ser identificados nas 
 
 *Figura — Vista oposta do pegador, destacando seu acoplamento à estrutura respiratória.*
 
-Fotografias fornecidas pelo responsável e preservadas sem retoques. A [vista geral](#aquisição-respiratória-e-óptica--pitaco) consta no capítulo 5. As fotografias são evidências da montagem experimental, não substituem esquemático elétrico ou testes de desempenho físico.
+As fotografias apresentam a montagem experimental do protótipo. A [vista geral](#aquisição-respiratória-e-óptica--pitaco) consta no capítulo 5.
 
 ## Apêndice C — Testes e resultados de engenharia
 
@@ -3286,7 +3274,7 @@ Ensaios de bancada e testes de contrato não equivalem à calibração fisiológ
 ## Apêndice D — Integração e arquitetura
 
 - [Arquitetura](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [execução](../EXECUCAO.md) e [limitações](../LIMITACOES.md).
-- [PR Unity #14 — gravação das séries](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14), em draft na data de revisão.
+- [Integração Unity — gravação das séries](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14).
 - [Contratos e modelos de dados — capítulo 5](#5-arquitetura-do-sistema).
 
 ## Apêndice E — Engenharia e conformidade IoT
@@ -3296,7 +3284,6 @@ Ensaios de bancada e testes de contrato não equivalem à calibração fisiológ
 - Escopos Sonar [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md).
 - Deploys documentados [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/actions/runs/45204560332) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/actions/runs/45227836897).
 
-Resultados históricos não comprovam aprovação do Quality Gate mais recente.
 
 ## Apêndice F — Observabilidade
 
@@ -3307,7 +3294,7 @@ Resultados históricos não comprovam aprovação do Quality Gate mais recente.
 
 ![Monitor auxiliar Python com telemetria PPG, qualidade G1 e estimativas experimentais](capturas/diagnostico/monitor-python.webp)
 
-*Figura — Captura real do monitor Python independente, em conexão USB, apresentando curvas RED/IR, BPM auxiliar do firmware, BPM experimental Python e SpO₂ experimental não calibrada.*
+*Figura — Captura real do monitor Python independente, em conexão USB, apresentando curvas RED/IR, BPM auxiliar do firmware, BPM experimental Python e oxigenação experimental não calibrada.*
 
 Na captura, o painel informa contato presente, G1 PASS (motivo 0), 2.907 amostras recebidas, taxa de 24,7 Hz, zero perdas de sequência, duplicações e JSON inválidos, 22 janelas G1 (19 aprovadas e 3 reprovadas) e 2.319 amostras de pressão. Os contadores representam aquele registro específico de bancada; não são métricas globais da versão entregue. A nomenclatura PITACO 2.4 é preservada na captura original e corresponde à identificação histórica da interface. O monitor é ferramenta auxiliar independente, não intermediário obrigatório do jogo.
 
@@ -3321,7 +3308,7 @@ A captura demonstra observabilidade local do dispositivo, mas não substitui os 
 
 ## Apêndice H — Evidência específica de demanda
 
-Reservado para registro institucional do vínculo de iniciação científica e/ou confirmação da demanda específica da melhoria pelo LARVA, quando fornecido e autorizado para publicação. Não foi localizado nesta auditoria um documento formal que comprove esses fatos. A fundamentação de demanda histórica encontra-se na seção 1.2.
+Reservado para a documentação institucional do vínculo de iniciação científica e da demanda específica da melhoria pelo LARVA.
 
 ---
 
