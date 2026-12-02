@@ -2,7 +2,7 @@
 
 [Portal](../README.md) · [Evidências](EVIDENCIAS.md) · [Limitações](LIMITACOES.md)
 
-**Base normativa:** [The Portfolio Playbook — linha IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) e [Direcionamentos gerais](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-GERAL.md). **Avaliação provisória técnica**, não parecer oficial da banca. Estado de evidências: 23/11/2026.
+**Base normativa:** [The Portfolio Playbook — linha IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) e [Direcionamentos gerais](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-GERAL.md). **Avaliação provisória técnica**, não parecer oficial da banca. Evidências funcionais históricas: 23/11/2026. Atualização documental e verificação de visibilidade: 02/12/2026 (candidata PR #31).
 
 Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = existente, mas requisito completo ou comprovação não fechados; **Pendente** = sem evidência suficiente nesta auditoria.
 
@@ -10,15 +10,15 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 
 | Exigência | Evidência e encaminhamento | Estado |
 | --- | --- | --- |
-| Requisitos + arquitetura IoT fundamentados | [Arquitetura em camadas](ARQUITETURA.md) e [RFC histórica](rfc/RFC_v1.5_original.md); falta conciliar requisitos propostos com o estado implementado | **Parcial** |
+| Requisitos + arquitetura IoT fundamentados | [Arquitetura em camadas](ARQUITETURA.md) e [RFC v1.6 candidata](rfc/RFC_v1.6_revisao_implementacao.md), capítulos 2 e 5; proposta e atendimento separados | **Evidenciado documentalmente; aprovação pendente** |
 | Implementação aderente ao problema | PITACO/Unity/API/frontend, com [contribuições](CONTRIBUICOES.md); verificar variantes físicas e requisito a requisito | **Parcial** |
-| Código-fonte + artefatos especificados em repositório público | Repos públicos de pesquisa/Unity/backend/frontend; [PITACO_ESP32](https://github.com/PHV00/PITACO_ESP32) aparecia **privado** | **Parcial / risco** |
+| Código-fonte + artefatos especificados em repositório público | Cinco repositórios atuais verificados como públicos em 02/12: [central](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal), [firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE), [Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow), [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side), [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts); persistência Unity ainda em branch PR #14 | **Evidenciado quanto à visibilidade** |
 | Internet na solução IoT | [Unity → Azure Functions → Atlas → React](INTEGRACOES.md), via HTTPS | **Evidenciado no fluxo registrado** |
 | Interação web/mobile | [Health InfoCharts / Resultados](EXECUCAO.md) e Comparativos | **Evidenciado** |
 | Aplicação web pública estável | URL Azure e [Action de deploy](EVIDENCIAS.md); autor relata aplicação acessível, sem teste independente de uptime | **Parcial na comprovação de estabilidade** |
 | Wiki ou equivalente | Portal README + [índice navegável](README.md) com documentação versionada; validar aceitação do formato com avaliador | **Implementado como equivalente; aceite a confirmar** |
-| CI/CD da aplicação | [Backend](https://github.com/PHV00/iblueit-server-side/actions/runs/45204560332) e [Frontend](https://github.com/PHV00/iblueit-health-Infocharts/actions/runs/45227836897) com deploy aprovado | **Evidenciado** |
-| Análise estática e segurança | Necessário pipeline com analisador C/C++, Unity C#, JS/backend/frontend e resultados; não apenas compilar | **Pendente** |
+| CI/CD da aplicação | [Backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/actions/runs/45204560332) e [Frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/actions/runs/45227836897) com deploy aprovado | **Evidenciado** |
+| Análise estática e segurança | [Firmware: Cppcheck e Clang-Tidy](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/STATIC_ANALYSIS.md), [Sonar backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md) e [Sonar frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md); escopos registrados, run histórico firmware 45402264452 com limitações explicitadas; resultados atuais/Unity e cobertura de segurança não verificados integralmente | **Parcial** |
 | Monitoramento ou observabilidade + telemetria do dispositivo | Logs PITACO/G1, fila Unity, HTTP Azure existem; falta roteiro de correlação e evidência de consulta/retensão | **Parcial** |
 
 **Atenção:** o Playbook não exige, para esta linha, um percentual fixo de cobertura de teste. Não dispensar testes das rotinas críticas.
@@ -27,8 +27,8 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 
 | Exigência | Estado e referência |
 | --- | --- |
-| Hardware, esquemáticos, pinos e conectividade | **Parcial:** [documentação PITACO](https://github.com/PHV00/PITACO_ESP32/tree/main/docs) e [estudo Arduino Uno](../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino/README.md); consolidar o esquema físico da montagem apresentada |
-| Escolhas de protocolo justificadas | **Parcial:** USB/JSON, BLE conforme variante, HTTPS para nuvem; [interfaces](INTEGRACOES.md) descrevem usos; aprofundar trade-offs |
+| Hardware, esquemáticos, pinos e conectividade | **Parcial:** [documentação PITACO](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/docs) e [estudo Arduino Uno](../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino/README.md); consolidar o esquema físico da montagem apresentada |
+| Escolhas de protocolo justificadas | **Evidenciado documentalmente:** USB/JSONL direto, BLE auxiliar, HTTPS; justificativas no capítulo 5 da [RFC v1.6](rfc/RFC_v1.6_revisao_implementacao.md) |
 | Testes de aplicação e processamento | **Evidenciado em partes:** testes backend, frontend e G1; [matriz de evidências](EVIDENCIAS.md) |
 | Testes de rotinas críticas do firmware | **Parcial:** G1 e host compilação/testes, mas falta ciclo físico reproduzível e ensaio de falha completo da configuração final |
 
@@ -48,13 +48,15 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 - É uma extensão de sistema de pesquisa preexistente; deixar evidente a parte autoral e a licença/atribuição das bases.
 - A declaração de compatibilidade IoT não equivale à aprovação final do portfólio; permanecem requisitos acadêmicos gerais, orientações, autoria, validação e apresentação.
 
-## 5. Próximas ações na ordem acordada
+## 5. Consolidação documental da entrega encerrada
 
-1. **Documentação (esta etapa):** centralizar, criar diagramas e fonte de verdade; revisar vínculos/versões e habilitar navegação equivalente à Wiki.
-2. **Análise estática e segurança:** criar/verificar pipelines e registrar qualidade por repo.
-3. **RFC:** revisar promessa vs implementação, atualizar requisitos e modelos sem apagar a versão histórica.
-4. **Observabilidade:** correlacionar logs PITACO, Unity e Azure por sessão, documentar exemplos e cobertura real.
+O desenvolvimento da melhoria foi declarado encerrado pelo responsável. Os itens abaixo são comprovações e complementações documentais, não novo cronograma de desenvolvimento.
 
-**Pendência transversal que não deve esperar a RFC:** disponibilização adequada de código do firmware para auditabilidade pública, caso necessária e autorizada, e registro da variante física demonstrada.
+1. RFC v1.6: dez capítulos revisados na candidata PR #31; revisão humana e capturas reais ainda pendentes.
+2. Análise estática: consolidar evidências existentes, com escopos e resultados efetivamente comprovados; não atribuir alertas do legado à contribuição.
+3. Observabilidade: documentar exemplos reais por camada e a correlação efetivamente disponível, sem repetir o relatório de teste.
+4. Demonstração: anexar capturas anonimizadas e identificar a variante física apresentada; não presumir estabilidade contínua da hospedagem ou aceite institucional.
+
+A visibilidade pública dos cinco repositórios atuais foi confirmada; o aceite formal da documentação como Wiki equivalente e a aprovação acadêmica não foram verificados. Não se declara conformidade integral ou validação clínica.
 
 [Voltar ao README principal](../README.md)
