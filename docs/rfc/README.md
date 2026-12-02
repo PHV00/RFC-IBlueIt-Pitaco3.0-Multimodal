@@ -19,7 +19,8 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 | Capítulo 4 — Mockups e Experiência do Usuário | Revisado; 18 imagens históricas preservadas, três fluxos Mermaid e três wireframes conceituais provisórios, com atendimento dos mockups e interação atual |
 | Capítulo 5 — Arquitetura do Sistema | Revisado; C4 em três níveis (seis diagramas), dois diagramas de dados, oito schemas atuais, quatro modelos históricos planejados, contratos, componentes e stack justificada |
 | Capítulo 6 — Segurança e Privacidade | Revisado exclusivamente no escopo da melhoria; controles de acesso e integridade, OWASP, inventário e eliminação dos novos dados, dois diagramas e dependências institucionais delimitadas |
-| Capítulos 7 a 10 | Texto original integral preservado; revisão pendente |
+| Capítulo 7 — Planejamento do Projeto | Revisado; 11 marcos e 10 expectativas originais preservados, prazos oficiais diferenciados, execução técnica rastreada e desenvolvimento encerrado conforme informação do responsável; consolidação documental em curso |
+| Capítulos 8 a 10 | Texto original integral preservado; revisão pendente |
 
 A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. As seções ainda não revisadas podem conter especificações divergentes do código atual.
 
