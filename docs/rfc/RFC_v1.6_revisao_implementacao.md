@@ -2518,6 +2518,14 @@ Integra aquisição respiratória e óptica, qualificação inicial, processamen
 
 O MPX5010DP fornece sinal respiratório e o MAX3010x os canais RED/IR. O firmware canônico ESP32-C3 usa MAX30105, SparkFun local e FIFO64. A aquisição respiratória ocorre em torno de 20 Hz e PPG em torno de 25 Hz efetivos conforme implementação. O firmware mantém timestamps, sequência, contato, contadores de overflow/atraso e BPM auxiliar. Os valores de frequência são nominais/observados no código, não uma garantia de taxa em toda condição. O Marco 04 documenta variante MAX30102; identificar montagem e binário em cada ensaio.
 
+**Montagem física do protótipo PITACO 3.0**
+
+<p align="center"><img src="capturas/hardware/pitaco-montagem-geral.webp" alt="Vista geral da montagem física do PITACO com pegador e módulo óptico acoplados" width="420"></p>
+
+*Figura — Vista geral do protótipo físico da melhoria, fornecida pelo responsável. O pegador e o módulo óptico estão acoplados à estrutura respiratória, com cabeamento até o compartimento eletrônico. Detalhes da montagem no [Apêndice B](#apêndice-b--hardware-e-prototipação).*
+
+A fotografia demonstra o acoplamento físico, mas não identifica inequivocamente o modelo do sensor ou o binário utilizado nem comprova proteção óptica, ergonomia ou validação clínica.
+
 #### Qualificação de sinal — SQI Gate 01
 
 O G1 avalia integridade inicial do RAW, sem melhorar ou reconstruir a forma de onda. A hierarquia de gates estudada na fundamentação não está integralmente implementada; a entrega utiliza G1. A janela é de aproximadamente 5 s, com os seguintes critérios atuais de bancada:
@@ -3225,6 +3233,22 @@ As capturas reais serão adicionadas quando disponibilizadas pelo responsável. 
 
 A variante física e o binário efetivamente usados devem ser identificados nas evidências correspondentes; não se presume que MAX30102 e MAX30105 sejam intercambiáveis sem verificação.
 
+### Registro fotográfico da montagem
+
+<p align="center"><img src="capturas/hardware/pitaco-detalhe-cabeamento.webp" alt="Detalhe da fixação e do cabeamento do módulo óptico" width="420"></p>
+
+*Figura — Detalhe da fixação do módulo e do cabeamento integrado à estrutura do PITACO.*
+
+<p align="center"><img src="capturas/hardware/pitaco-sensor-perspectiva.webp" alt="Vista em perspectiva do pegador com placa óptica visível" width="420"></p>
+
+*Figura — Vista em perspectiva do protótipo, com a placa do sensor visível na região de contato do pegador.*
+
+<p align="center"><img src="capturas/hardware/pitaco-pegador-vista-oposta.webp" alt="Vista oposta do pegador acoplado à estrutura respiratória" width="420"></p>
+
+*Figura — Vista oposta do pegador, destacando seu acoplamento à estrutura respiratória.*
+
+Fotografias fornecidas pelo responsável e preservadas sem retoques. A [vista geral](#aquisição-respiratória-e-óptica--pitaco) consta no capítulo 5. As fotografias são evidências da montagem experimental, não substituem esquemático elétrico ou testes de desempenho físico.
+
 ## Apêndice C — Testes e resultados de engenharia
 
 - [Matriz de evidências](../EVIDENCIAS.md).
@@ -3253,6 +3277,16 @@ Resultados históricos não comprovam aprovação do Quality Gate mais recente.
 
 - [Marco 03 firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/marcos/MARCO_03_FECHAMENTO_PPG_SQI_2026-11-22.md), [Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) e [Marco 04 API](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) contêm registros técnicos.
 - A documentação complementar de observabilidade deve apresentar exemplos reais do fluxo de dados por camada (PITACO, Unity, backend e aplicação web, conforme evidências disponíveis), sem reproduzir o relatório de testes e sem expor dados pessoais ou segredos. Não se presume correlação integral entre registros ainda não demonstrada.
+
+### Monitor auxiliar de diagnóstico — evidência visual
+
+![Monitor auxiliar Python com telemetria PPG, qualidade G1 e estimativas experimentais](capturas/diagnostico/monitor-python.webp)
+
+*Figura — Captura real do monitor Python independente, em conexão USB, apresentando curvas RED/IR, BPM auxiliar do firmware, BPM experimental Python e SpO₂ experimental não calibrada.*
+
+Na captura, o painel informa contato presente, G1 PASS (motivo 0), 2.907 amostras recebidas, taxa de 24,7 Hz, zero perdas de sequência, duplicações e JSON inválidos, 22 janelas G1 (19 aprovadas e 3 reprovadas) e 2.319 amostras de pressão. Os contadores representam aquele registro específico de bancada; não são métricas globais da versão entregue. A nomenclatura PITACO 2.4 é preservada na captura original e corresponde à identificação histórica da interface. O monitor é ferramenta auxiliar independente, não intermediário obrigatório do jogo.
+
+A captura demonstra observabilidade local do dispositivo, mas não substitui os exemplos reais de logs e a rastreabilidade entre firmware, Unity, API e aplicação web.
 
 ## Apêndice G — Repositórios, autoria e histórico
 

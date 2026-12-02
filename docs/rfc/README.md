@@ -17,14 +17,14 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 | Capítulo 2 — Engenharia de Requisitos | Revisado; 17 casos de uso, 39 RF, 27 RNF e 23 regras, com identificadores originais preservados e atendimento separado da especificação |
 | Capítulo 3 — Fluxos e Comportamento do Sistema | Revisado; nove diagramas de sequência Mermaid, três etapas preservadas, fluxos alternativos e rastreabilidade com os requisitos; seis diagramas históricos preservados na v1.5 |
 | Capítulo 4 — Mockups e Experiência do Usuário | Revisado; 18 imagens históricas preservadas, três fluxos Mermaid e três wireframes conceituais provisórios, com atendimento dos mockups e interação atual |
-| Capítulo 5 — Arquitetura do Sistema | Revisado; C4 em três níveis (seis diagramas), dois diagramas de dados, oito schemas atuais, quatro modelos históricos planejados, contratos, componentes e stack justificada |
+| Capítulo 5 — Arquitetura do Sistema | Revisado; C4 em três níveis (seis diagramas), dois diagramas de dados, oito schemas atuais, quatro modelos históricos planejados, contratos, componentes, stack justificada e fotografia da montagem física |
 | Capítulo 6 — Segurança e Privacidade | Revisado exclusivamente no escopo da melhoria; controles de acesso e integridade, OWASP, inventário e eliminação dos novos dados, dois diagramas e dependências institucionais delimitadas |
 | Capítulo 7 — Planejamento do Projeto | Revisado; 11 marcos e 10 expectativas originais preservados, prazos oficiais diferenciados, execução técnica rastreada e desenvolvimento encerrado conforme informação do responsável; consolidação documental em curso |
 | Capítulo 8 — Referências | Revisado; referências históricas [1]–[17] preservadas e consolidadas, fontes científicas/técnicas e repositórios da contribuição acrescentados |
-| Capítulo 9 — Apêndices | Revisado; índice de artefatos A–H, capturas reais e evidência específica da demanda a complementar quando fornecidas |
+| Capítulo 9 — Apêndices | Revisado; índice de artefatos A–H, fotografias da montagem e captura do monitor Python publicadas; interfaces e evidência específica da demanda a complementar |
 | Capítulo 10 — Parecer do Comitê | Modelo oficial com três avaliadores, notas, assinaturas e consolidação; campos em branco |
 
-A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. Os dez capítulos foram revisados documentalmente. A candidata aguarda capturas reais, conferência visual dos diagramas, eventual evidência institucional da demanda e revisão humana. A linha IoT é adotada na documentação; confirmar o registro administrativo.
+A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. Os dez capítulos foram revisados documentalmente. Lote 1 de evidências visuais publicado (5 de 19 imagens: hardware e monitor Python). A candidata aguarda os demais lotes de capturas, conferência visual dos diagramas, eventual evidência institucional da demanda e revisão humana. A linha IoT é adotada na documentação; confirmar o registro administrativo.
 
 A documentação consolidada da main continua sendo a referência operacional até a conclusão da revisão e aprovação do PR.
 
