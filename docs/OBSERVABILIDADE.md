@@ -1,5 +1,7 @@
 # Observabilidade do PITACO e da aplicação
 
+**Estado em 03/12/2026: atendido no escopo IoT.** A main da Unity contém os logs `[PPG-DIAG]`, incluindo `G1_PASS` e `G1_REJECT`, no [PpgProcessingCoordinator.cs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Core/Oximetry/PpgProcessingCoordinator.cs). A observabilidade não depende do merge da PR #14. A sequência de persistência abaixo documenta a versão de ensaio; os exemplos são ilustrativos e não representam uma captura única real.
+
 ## Linha do tempo do PITACO ao MongoDB
 
 O PITACO anuncia o início da coleta e envia pela porta USB as linhas JSON que a Unity processa. Acompanhe a amostra `seq=251` e o par óptico `red=72400`, `ir=82300` até o MongoDB. A sequência abaixo ilustra uma etapa nos formatos do código. O par RED/IR e o identificador de execução vêm de um exemplo versionado do projeto. As linhas marcadas como **recorte** mostram os campos relevantes. [Dados de exemplo](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/9dad5d1116d7730e9229754c2d64df2b2d7935b7/tests/fixtures/pitaco3-stage.example.json)

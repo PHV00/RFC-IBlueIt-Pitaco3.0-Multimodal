@@ -2,7 +2,7 @@
 
 **Portfólio de Engenharia de Software · Linha IoT · Católica SC**
 
-> **Inventário de 23/11/2026, com revisão de observabilidade em 30/11/2026.** Este é o portal técnico das melhorias no ecossistema I Blue It. As medições de SpO₂ descritas são **DEMO/experimentais, sem calibração clínica**. O sistema não é apresentado como oxímetro médico nem como mecanismo validado de decisão clínica.
+> **Inventário de 23/11/2026, consolidado documentalmente em 03/12/2026.** Este é o portal técnico das melhorias no ecossistema I Blue It. As medições de SpO₂ descritas são **DEMO/experimentais, sem calibração clínica**. O sistema não é apresentado como oxímetro médico nem como mecanismo validado de decisão clínica.
 
 ## Navegação
 
@@ -18,7 +18,8 @@
 | [Observabilidade do PITACO e da aplicação](docs/OBSERVABILIDADE.md) | Como interpretar o sinal, a fila da Unity e a gravação na nuvem |
 | [Limitações e riscos](docs/LIMITACOES.md) | Restrições de hardware, SQI e segurança |
 | [Conformidade IoT](docs/CONFORMIDADE_IOT.md) | Requisitos do Playbook e lacunas |
-| [RFC original preservada](docs/rfc/RFC_v1.5_original.md) | Proposta acadêmica e histórico, não atualizados nesta etapa |
+| [RFC v1.6 vigente](docs/rfc/RFC_v1.6_revisao_implementacao.md) | Revisão mesclada na main em 03/12/2026 |
+| [RFC original preservada](docs/rfc/RFC_v1.5_original.md) | Proposta acadêmica e histórico |
 
 ## 1. O problema e o objetivo
 
@@ -30,7 +31,7 @@ A melhoria integra vários repositórios independentes; **este repositório é a
 
 ### Arquivo de protótipos e pesquisa SQI
 
-Os estudos de firmware anteriores à integração estão preservados em **[`sqi-test-before-implementatiosn/`](sqi-test-before-implementatiosn/README.md)**: a prova de conceito ESP32/MAX3010x, o estudo Arduino Uno/MAX30102 e o registro de versões históricas do SQI. **Esse código é experimental e não é o firmware canônico atual**; a implementação do PITACO integrada ao sistema está documentada no repositório específico [PITACO_ESP32](https://github.com/PHV00/PITACO_ESP32).
+Os estudos de firmware anteriores à integração estão preservados em **[`sqi-test-before-implementatiosn/`](sqi-test-before-implementatiosn/README.md)**: a prova de conceito ESP32/MAX3010x, o estudo Arduino Uno/MAX30102 e o registro de versões históricas do SQI. **Esse código é experimental e não é o firmware canônico atual**; a implementação do PITACO integrada ao sistema está documentada no repositório específico [PITACO_ESP32](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE).
 
 ## 2. Sistema em uma visão
 
@@ -66,12 +67,12 @@ flowchart TD
 | Componente | Repositório | Referência técnica |
 | --- | --- | --- |
 | Portal técnico, RFC e pesquisa | [RFC-IBlueIt-Pitaco3.0-Multimodal](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal) | [Arquivo histórico de testes SQI](sqi-test-before-implementatiosn/README.md) |
-| Firmware PITACO 2.4 e utilitario Python auxiliar | [PITACO_ESP32](https://github.com/PHV00/PITACO_ESP32) | [Arquitetura do firmware](https://github.com/PHV00/PITACO_ESP32/blob/main/docs/ARCHITECTURE.md) |
-| Jogo e processamento Unity | [iblueit-psychophysiological-flow-pitaco2.4-port](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port) | [Consolidação PPG / HUD / DeepDDA](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) |
-| API e persistência | [iblueit-server-side](https://github.com/PHV00/iblueit-server-side) | [Marco 04 backend](https://github.com/PHV00/iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
-| Aplicação web | [iblueit-health-Infocharts](https://github.com/PHV00/iblueit-health-Infocharts) | [Marco 04 frontend](https://github.com/PHV00/iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
+| Firmware PITACO 2.4 e utilitario Python auxiliar | [PITACO_ESP32](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE) | [Arquitetura do firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md) |
+| Jogo e processamento Unity | [iblueit-psychophysiological-flow-pitaco2.4-port](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow) | [Consolidação PPG / HUD / DeepDDA](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) |
+| API e persistência | [iblueit-server-side](https://github.com/PHV00/PITACO3.0-iblueit-server-side) | [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
+| Aplicação web | [iblueit-health-Infocharts](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts) | [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
 
-**Acessibilidade:** PITACO_ESP32 encontrava-se privado no inventário de 23/11/2026; esse link só funciona para usuários autorizados. A disponibilidade pública do código essencial do firmware é uma pendência da [matriz de conformidade](docs/CONFORMIDADE_IOT.md). Os demais links identificam forks/extensões; fontes originais permanecem na [organização UDESC-LARVA](https://github.com/UDESC-LARVA).
+**Acessibilidade:** os cinco repositórios atuais estão públicos, conforme verificação de 03/12/2026. Nomes e identificadores históricos permanecem preservados.
 
 ## 5. Demonstração da camada web
 
@@ -84,7 +85,7 @@ O acesso público ao host não implica acesso anônimo aos dados de pacientes. A
 
 - **SpO₂ DEMO** não é calibrada: não usar em diagnóstico, alarme, ajuste clínico de sessão ou promessa de segurança fisiológica.
 - **SQI G1** verifica integridade básica; não certifica periodicidade, morfologia, coerência RED/IR ou exatidão de BPM/SpO₂.
-- A integração Unity → API possui evidência funcional registrada, mas a consolidação do fluxo PITACO 3.0 em sua branch principal deve ser conferida separadamente ([PR Unity #14](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/pull/14)).
+- A integração Unity → API possui evidência funcional registrada na branch de ensaio. A PR Unity #14 foi fechada sem merge; a observabilidade da main independe dessa PR.
 - O responsável confirmou o funcionamento da demonstração ponta a ponta. Ao citar uma captura, identifique a montagem e as versões usadas naquela execução.
 - O [módulo de observabilidade](docs/OBSERVABILIDADE.md) mostra como seguir uma amostra da serial do PITACO até o MongoDB pelos logs e pelo JSON da etapa. A análise estática e de segurança tem acompanhamento próprio na [matriz IoT](docs/CONFORMIDADE_IOT.md).
 
@@ -98,3 +99,9 @@ O I Blue It e seus componentes preexistentes são fruto das pesquisas e implemen
 
 ---
 [Índice de documentação](docs/README.md) · [Playbook IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) · [RFC preservada](docs/rfc/RFC_v1.5_original.md)
+
+Evidências extensionistas existem conforme confirmação do responsável e permanecem restritas aos avaliadores autorizados por conter informações sensíveis. O funcionamento da aplicação publicada foi confirmado pelo responsável.
+
+## Licenciamento
+
+[MIT](LICENSE) aplica-se apenas às contribuições autorais licenciáveis desta extensão. Direitos, avisos e licenças de código, bibliotecas, imagens e materiais herdados permanecem preservados. A ausência de licença explícita do projeto original não autoriza sua redistribuição.

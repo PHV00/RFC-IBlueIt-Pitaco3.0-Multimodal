@@ -16,11 +16,11 @@
 4. Abrir Comparativos e conferir as séries/resumos por execução.
 5. Registrar data, URL, conta de teste não identificável e resultado. Não capturar dados pessoais em prints públicos.
 
-O responsável relatou verificação funcional das duas páginas em 23/11/2026; este texto **não substitui** teste novo de disponibilidade ou autenticação.
+O responsável confirmou funcionamento e publicação em 03/12/2026; disponibilidade contínua não medida independentemente.
 
 ## 2. Firmware PITACO canônico
 
-Fonte: [PITACO_ESP32 / README](https://github.com/PHV00/PITACO_ESP32/blob/main/README.md) (repo privado no inventário).
+Fonte: [PITACO_ESP32 / README](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/README.md) (repositório público em 03/12/2026).
 
 Pré-requisitos: ambiente de compilação ESP32-C3, bibliotecas/vendor do projeto e montagem conforme a documentação técnica.
 
@@ -42,7 +42,7 @@ Os comandos devem ser executados na raiz do repositório PITACO; o exemplo C++ p
 
 ## 3. Unity
 
-Fonte: [Unity / README](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/README.md) e [consolidação PITACO 2.4](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
+Fonte: [Unity / README](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/README.md) e [consolidação PITACO 2.4](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
 
 **Procedimento mínimo a preparar com o operador:**
 1. Instalar a versão de Unity compatível com o projeto (consultar repositório Unity).
@@ -52,18 +52,18 @@ Fonte: [Unity / README](https://github.com/PHV00/iblueit-psychophysiological-flo
 5. Encerrar aquisição e confirmar limpeza/expiração dos valores.
 6. Quando exercitar as regras experimentais de Mixer, usar somente ambiente Editor/Development e registrar que **não é validação de segurança clínica**.
 
-A rota de gravação de sessões PITACO 3.0 em Unity foi desenvolvida em [PR #14](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/pull/14); verificar estado do merge e versão da cena antes de alegar funcionamento na main.
+A rota de gravação de sessões PITACO 3.0 em Unity foi desenvolvida em [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14); a PR está fechada sem merge. Os logs da main são independentes dessa rota experimental.
 
 ## 4. Backend e frontend — verificações de desenvolvimento
 
-No repositório [backend](https://github.com/PHV00/iblueit-server-side), o script de testes definido em package.json executa contratos, endpoints e consultas:
+No repositório [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side), o script de testes definido em package.json executa contratos, endpoints e consultas:
 
 ~~~bash
 npm ci
 npm test
 ~~~
 
-No repositório [frontend](https://github.com/PHV00/iblueit-health-Infocharts), existem os scripts de React test/build; em ambiente CI adequado:
+No repositório [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts), existem os scripts de React test/build; em ambiente CI adequado:
 
 ~~~bash
 npm ci
@@ -91,9 +91,9 @@ Não publicar raw com identificadores pessoais, segredos ou credenciais.
 
 ## 6. Evidência de CI/CD
 
-- [Backend — pipeline com deploy aprovado](https://github.com/PHV00/iblueit-server-side/actions/runs/45204560332)
-- [Frontend — pipeline com deploy aprovado](https://github.com/PHV00/iblueit-health-Infocharts/actions/runs/45227836897)
-- [Firmware — workflows PITACO](https://github.com/PHV00/PITACO_ESP32/tree/main/.github/workflows) (sujeito a acesso)
+- [Backend — pipeline com deploy aprovado](https://github.com/PHV00/PITACO3.0-iblueit-server-side/actions/runs/45204560332)
+- [Frontend — pipeline com deploy aprovado](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/actions/runs/45227836897)
+- [Firmware — workflows PITACO](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/.github/workflows) (repositório público)
 
 Resultados históricos de pipeline são evidência da execução apontada, não garantia de disponibilidade contínua.
 

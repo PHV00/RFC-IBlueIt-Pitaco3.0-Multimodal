@@ -60,12 +60,12 @@ flowchart TB
 
 | Contêiner | Entradas | Processamento / saída | Fonte técnica |
 | --- | --- | --- | --- |
-| MAX30105 e MPX5010DP | Contato óptico, sinal respiratório | RED/IR e valores respiratórios | [PITACO / arquitetura](https://github.com/PHV00/PITACO_ESP32/blob/main/docs/ARCHITECTURE.md) |
-| ESP32-C3 / firmware 2.4 | Sensores | G1, contato, timestamps/seq e telemetria; controle USB/BLE | [PITACO / firmware](https://github.com/PHV00/PITACO_ESP32/tree/main/frimeware2.4) |
-| Unity | Amostras e estado do jogo | Janela ~8 s, BPM IR, SpO₂ DEMO RED/IR, HUD, resultados e integração experimental Mixer | [Unity / consolidação](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) |
-| Azure Functions | Escrita/consulta HTTP | Contratos, idempotência, consultas, validações | [Backend / Marco 04](https://github.com/PHV00/iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
-| MongoDB Atlas | Sessões e séries | Persistência de fluxo, BPM, SpO₂ DEMO e RED/IR | [Backend / API](https://github.com/PHV00/iblueit-server-side/blob/main/docs/PITACO3_READ_API.md) |
-| Health InfoCharts | API | Gráficos/resultados/comparativos e filtros | [Frontend / Marco 04](https://github.com/PHV00/iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
+| MAX30105 e MPX5010DP | Contato óptico, sinal respiratório | RED/IR e valores respiratórios | [PITACO / arquitetura](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md) |
+| ESP32-C3 / firmware 2.4 | Sensores | G1, contato, timestamps/seq e telemetria; controle USB/BLE | [PITACO / firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/frimeware2.4) |
+| Unity | Amostras e estado do jogo | Janela ~8 s, BPM IR, SpO₂ DEMO RED/IR, HUD, resultados e integração experimental Mixer | [Unity / consolidação](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) |
+| Azure Functions | Escrita/consulta HTTP | Contratos, idempotência, consultas, validações | [Backend / Marco 04](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
+| MongoDB Atlas | Sessões e séries | Persistência de fluxo, BPM, SpO₂ DEMO e RED/IR | [Backend / API](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/PITACO3_READ_API.md) |
+| Health InfoCharts | API | Gráficos/resultados/comparativos e filtros | [Frontend / Marco 04](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
 
 ## 5. Detalhamento do processamento Unity
 
@@ -87,7 +87,7 @@ flowchart TD
 - A SpO₂ DEMO tem bloqueio de elegibilidade em release comum e opt-in restrito ao desenvolvimento.
 - A integração com DeepDDA é experimental **por regras/recompensas**. Não foi demonstrada a incorporação de PPG como novas entradas do modelo ONNX.
 
-Fonte: [consolidação técnica Unity, 22/11/2026](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
+Fonte: [consolidação técnica Unity, 22/11/2026](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
 
 ## 6. Hierarquia de requisitos IoT
 

@@ -12,12 +12,12 @@ Fontes históricas para delimitar a base: [IBlueIt/Flow](https://github.com/UDES
 
 | Frente | Base preexistente | Extensão/incremento documentado | Evidência e ressalva |
 | --- | --- | --- | --- |
-| PITACO | Dispositivo de aquisição respiratória | Coleta PPG RED/IR, controle de contato, G1 e telemetria na linha ESP32-C3 | [PITACO / arquitetura](https://github.com/PHV00/PITACO_ESP32/blob/main/docs/ARCHITECTURE.md); limites de hardware/limiares |
+| PITACO | Dispositivo de aquisição respiratória | Coleta PPG RED/IR, controle de contato, G1 e telemetria na linha ESP32-C3 | [PITACO / arquitetura](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/ARCHITECTURE.md); limites de hardware/limiares |
 | SQI (protótipos preservados) | Coleta PPG e algoritmos preliminares | Projeto modular hierárquico, implementação G1 com fail-fast, 18 testes host na linha SQI e fault injection | [Status SQI](../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/IMPLEMENTATION_STATUS.md); G2–G4 ainda pendentes |
 | Arduino MAX30102 | Portabilidade não resolvida no projeto de investigação | Estudo de sketch para Uno e decisões de armazenamento/18 bits | [Estudo Arduino](../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino/README.md); não confundir com firmware canônico ESP32-C3 |
-| Unity | Exergame 5.0 / DeepDDA | Leitura PPG, tempo/fila, BPM IR, SpO₂ DEMO, estados de validade, HUD e recompensa experimental | [Marco 03 Unity](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) |
-| Backend | Azure Functions e MongoDB do I Blue It | Contratos de quatro séries, idempotência, consultas e resumos fisiológicos | [Marco 04 backend](https://github.com/PHV00/iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
-| Frontend | Health InfoCharts React | Visualização das quatro séries, comparativos e filtros específicos | [Marco 04 frontend](https://github.com/PHV00/iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
+| Unity | Exergame 5.0 / DeepDDA | Leitura PPG, tempo/fila, BPM IR, SpO₂ DEMO, estados de validade, HUD e recompensa experimental | [Marco 03 Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md) |
+| Backend | Azure Functions e MongoDB do I Blue It | Contratos de quatro séries, idempotência, consultas e resumos fisiológicos | [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
+| Frontend | Health InfoCharts React | Visualização das quatro séries, comparativos e filtros específicos | [Marco 04 frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/MARCO_04_ENCERRAMENTO.md) |
 | Engenharia | Repositórios e pipelines próprios | Documentação central e correlação de evidências IoT; CI/CD mantido em cada componente | [Este portal](README.md), [Conformidade](CONFORMIDADE_IOT.md) |
 
 ## 3. Contribuições que **não** são alegadas

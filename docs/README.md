@@ -4,7 +4,7 @@
 
 **Propósito:** oferecer uma entrada única para compreender, demonstrar e auditar a melhoria de monitoramento PPG/SQI integrada ao ecossistema I Blue It. Documentação de integração não substitui a documentação interna de firmware, Unity, API ou frontend.
 
-**Corte de evidências:** 23/11/2026. Estados posteriores devem ser atualizados com PR, commit, teste ou registro verificável.
+**Corte de evidências funcionais:** 23/11/2026; consolidação documental: 03/12/2026. Estados posteriores devem ser atualizados com PR, commit, teste ou registro verificável.
 
 ## Trilhas de leitura
 
@@ -27,18 +27,19 @@
 - [OBSERVABILIDADE.md](OBSERVABILIDADE.md) — exemplos de mensagens da serial, JSON da Unity, log da API e documentos gravados no MongoDB.
 - [LIMITACOES.md](LIMITACOES.md) — riscos técnicos, incertezas e limites clínicos.
 - [CONFORMIDADE_IOT.md](CONFORMIDADE_IOT.md) — requisito → solução → evidência → pendência.
+- [RFC v1.6 vigente](rfc/RFC_v1.6_revisao_implementacao.md) — mesclada em 03/12/2026.
 - [RFC preservada](rfc/RFC_v1.5_original.md) — proposta antiga completa, intencionalmente não reescrita.
 
 ## Onde continuar nos outros repositórios
 
 | Área | Fonte de verdade técnica |
 | --- | --- |
-| Firmware PITACO (código, pinagem, thresholds, USB/BLE, G1) | [PITACO_ESP32 / docs](https://github.com/PHV00/PITACO_ESP32/tree/main/docs) — acesso condicionado à visibilidade do repo |
+| Firmware PITACO (código, pinagem, thresholds, USB/BLE, G1) | [PITACO_ESP32 / docs](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/docs) — repositório público |
 | [Arquivo experimental de SQI e suas versões](../sqi-test-before-implementatiosn/README.md) | [spo2-wrist-sensor / docs](../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs) |
 | Arduino Uno MAX30102 (estudo arquivado) | [spo2-wrist-sensor-arduino](../sqi-test-before-implementatiosn/spo2-wrist-sensor-arduino) |
-| Unity, HUD, Mixer/DeepDDA e testes | [Unity / docs](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/tree/main/docs) |
-| Azure Functions/API | [Backend / docs](https://github.com/PHV00/iblueit-server-side/tree/main/docs) |
-| React e gráficos | [Frontend / docs](https://github.com/PHV00/iblueit-health-Infocharts/tree/main/docs) |
+| Unity, HUD, Mixer/DeepDDA e testes | [Unity / docs](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/tree/main/docs) |
+| Azure Functions/API | [Backend / docs](https://github.com/PHV00/PITACO3.0-iblueit-server-side/tree/main/docs) |
+| React e gráficos | [Frontend / docs](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/tree/main/docs) |
 | Pesquisas e código originários | [UDESC-LARVA](https://github.com/UDESC-LARVA) |
 
 ## Regras de manutenção — uma fonte de verdade por assunto
