@@ -75,7 +75,10 @@ Executar conforme as versões de Node e as instruções atuais das respectivas *
 
 ## 5. Evidência de ponta a ponta
 
-A evidência publicada no [Marco 04 backend](https://github.com/PHV00/iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) identifica uma sessão de engenharia gravada por Unity/Azure/Atlas com HTTP 201 e séries completas. Uma nova reprodução robusta deve anexar:
+O responsável confirmou o funcionamento da demonstração ponta a ponta. O Marco 04 registra uma sessão de engenharia com resposta HTTP 201 e quatro séries conferidas no Atlas. Para localizar e interpretar os registros de uma etapa, consulte o módulo de observabilidade. [Marco 04 do backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md) · [Observabilidade](OBSERVABILIDADE.md)
+
+Ao documentar uma captura da demonstração, registre os dados disponíveis.
+
 - identificação de sensor, placa e firmware realmente gravado;
 - hash/branch Unity, backend e frontend;
 - período e condições da sessão;
