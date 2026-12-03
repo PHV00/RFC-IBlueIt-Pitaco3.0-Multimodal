@@ -2,7 +2,7 @@
 
 [Portal](../README.md) · [Evidências](EVIDENCIAS.md) · [Limitações](LIMITACOES.md)
 
-**Base normativa:** [The Portfolio Playbook — linha IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) e [Direcionamentos gerais](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-GERAL.md). **Avaliação provisória técnica**, não parecer oficial da banca. Evidências funcionais históricas: 23/11/2026. Atualização documental e verificação de visibilidade: 02/12/2026 (candidata PR #31).
+**Base normativa:** [The Portfolio Playbook — linha IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) e [Direcionamentos gerais](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-GERAL.md). **Avaliação provisória técnica**, não parecer oficial da banca. Evidências funcionais históricas: 23/11/2026. Atualização documental: 03/12/2026 (RFC v1.6 mesclada pelo PR #31; visibilidade pública confirmada).
 
 Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = existente, mas requisito completo ou comprovação não fechados; **Pendente** = sem evidência suficiente nesta auditoria.
 
@@ -10,16 +10,16 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 
 | Exigência | Evidência e encaminhamento | Estado |
 | --- | --- | --- |
-| Requisitos + arquitetura IoT fundamentados | [Arquitetura em camadas](ARQUITETURA.md) e [RFC v1.6 candidata](rfc/RFC_v1.6_revisao_implementacao.md), capítulos 2 e 5; proposta e atendimento separados | **Evidenciado documentalmente; aprovação pendente** |
+| Requisitos + arquitetura IoT fundamentados | [Arquitetura em camadas](ARQUITETURA.md) e [RFC v1.6 vigente](rfc/RFC_v1.6_revisao_implementacao.md), capítulos 2 e 5; proposta e atendimento separados | **Evidenciado documentalmente** |
 | Implementação aderente ao problema | PITACO/Unity/API/frontend, com [contribuições](CONTRIBUICOES.md); verificar variantes físicas e requisito a requisito | **Parcial** |
-| Código-fonte + artefatos especificados em repositório público | Cinco repositórios atuais verificados como públicos em 02/12: [central](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal), [firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE), [Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow), [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side), [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts); persistência Unity ainda em branch PR #14 | **Evidenciado quanto à visibilidade** |
+| Código-fonte + artefatos especificados em repositório público | Cinco repositórios atuais verificados como públicos em 02/12: [central](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal), [firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE), [Unity](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow), [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side), [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts); persistência experimental Unity na PR #14, fechada sem merge | **Evidenciado quanto à visibilidade** |
 | Internet na solução IoT | [Unity → Azure Functions → Atlas → React](INTEGRACOES.md), via HTTPS | **Evidenciado no fluxo registrado** |
 | Interação web/mobile | [Health InfoCharts / Resultados](EXECUCAO.md) e Comparativos | **Evidenciado** |
-| Aplicação web pública estável | URL Azure e [Action de deploy](EVIDENCIAS.md); autor relata aplicação acessível, sem teste independente de uptime | **Parcial na comprovação de estabilidade** |
+| Aplicação web pública estável | URL Azure e [Action de deploy](EVIDENCIAS.md); publicação e funcionamento confirmados pelo responsável em 03/12/2026, sem aferição independente de uptime | **Evidenciado — publicação confirmada** |
 | Wiki ou equivalente | Portal README + [índice navegável](README.md) com documentação versionada; validar aceitação do formato com avaliador | **Implementado como equivalente; aceite a confirmar** |
 | CI/CD da aplicação | Execuções mais recentes em main verificadas em 02/12: [backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/actions/runs/45447762066) e [frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/actions/runs/45438443904), ambas de 24/11/2026 com build/deploy concluídos com sucesso. O frontend inclui testes não interativos. | **Evidenciado** |
 | Análise estática e segurança | [Firmware — quality gate de 24/11](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/actions/runs/45481618762), com Cppcheck/Clang-Tidy, testes host e builds concluídos com sucesso; [escopo firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/STATIC_ANALYSIS.md). Checks `SonarCloud Code Analysis` concluídos com sucesso nos commits main `9dad5d1116d7730e9229754c2d64df2b2d7935b7` ([backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/commit/9dad5d1116d7730e9229754c2d64df2b2d7935b7/checks)) e `9f489ce5353b3bf510944417d788957ae8d701a3` ([frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/commit/9f489ce5353b3bf510944417d788957ae8d701a3/checks)). Ver [escopo backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md) e [escopo frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/SONAR_SCOPE_PORTFOLIO.md). Não foi comprovada análise equivalente da Unity, auditoria de todas as dependências ou ausência de vulnerabilidades. | **Evidenciado nos escopos analisados; cobertura integral não demonstrada** |
-| Monitoramento ou observabilidade + telemetria do dispositivo | Logs PITACO/G1, fila Unity, HTTP Azure existem; falta roteiro de correlação e evidência de consulta/retensão | **Parcial** |
+| Monitoramento ou observabilidade + telemetria do dispositivo | Logs PITACO/G1 e Unity `[PPG-DIAG]` (`G1_PASS`, `G1_REJECT`) existentes na main; logs Azure e guia [OBSERVABILIDADE.md](OBSERVABILIDADE.md) com exemplos por camada e correlação. A PR #14 não é requisito para a instrumentação. | **Atendido — observabilidade existente e documentada** |
 
 **Atenção:** o Playbook não exige, para esta linha, um percentual fixo de cobertura de teste. Não dispensar testes das rotinas críticas.
 
@@ -52,11 +52,11 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 
 O desenvolvimento da melhoria foi declarado encerrado pelo responsável. Os itens abaixo são comprovações e complementações documentais, não novo cronograma de desenvolvimento.
 
-1. RFC v1.6: dez capítulos revisados na candidata PR #31; 19 capturas selecionadas, autorizadas e incorporadas; conferência visual e revisão humana ainda pendentes.
+1. RFC v1.6: dez capítulos e 19 capturas incorporados à main pelo PR #31 em 03/12/2026; conferência visual recomendada.
 2. Análise estática: checks bem-sucedidos do firmware, backend e frontend confirmados em 02/12 e vinculados na matriz. Respeitar o escopo dos analisadores; análise equivalente da Unity e cobertura integral de segurança não comprovadas.
-3. Observabilidade: documentar exemplos reais por camada e a correlação efetivamente disponível, sem repetir o relatório de teste.
-4. Demonstração: capturas autorizadas e fotografias da montagem incorporadas à RFC; identificar a variante física e o binário do ensaio quando pertinente; não presumir estabilidade contínua da hospedagem ou aceite institucional.
+3. Observabilidade: concluída no escopo da entrega; logs e guia por camada documentados. Exemplos ilustrativos não constituem uma captura única real.
+4. Demonstração: capturas autorizadas e fotografias da montagem incorporadas à RFC; identificar a variante física e o binário do ensaio quando pertinente; publicação web confirmada pelo responsável, sem aferição independente de uptime.
 
-A visibilidade pública dos cinco repositórios atuais foi confirmada; o aceite formal da documentação como Wiki equivalente e a aprovação acadêmica não foram verificados. Não se declara conformidade integral ou validação clínica.
+A visibilidade pública dos cinco repositórios atuais foi confirmada. Evidências extensionistas existem segundo o responsável e ficam em acesso restrito devido a informações sensíveis; o aceite formal da documentação como Wiki equivalente e a aprovação acadêmica não foram verificados. Não se declara conformidade integral ou validação clínica.
 
 [Voltar ao README principal](../README.md)

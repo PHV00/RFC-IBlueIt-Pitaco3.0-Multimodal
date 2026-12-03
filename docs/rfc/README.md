@@ -5,10 +5,10 @@
 Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro preliminar de auditoria, sem alterar retroativamente a especificação original.
 
 - [RFC original preservada — v1.5](RFC_v1.5_original.md): linha de base histórica, de 28/06/2026, preservada integralmente.
-- [RFC v1.6 — candidata integral em revisão](RFC_v1.6_revisao_implementacao.md): cópia integral da v1.5 com ajustes pontuais por capítulo. Mantém o título, a temática e a estrutura acadêmica.
+- [RFC v1.6 — revisão integral vigente](RFC_v1.6_revisao_implementacao.md): cópia integral da v1.5 com ajustes pontuais por capítulo. Mantém o título, a temática e a estrutura acadêmica.
 - [Auditoria preliminar da implementação](AUDITORIA_RFC_v1.5_v1.6.md): registro separado de 01/12/2026, utilizado como subsídio para comparar proposta e código; não substitui a RFC.
 
-## Estado da revisão v1.6
+## Estado da revisão v1.6 — mesclada em 03/12/2026
 
 | Parte | Situação |
 |---|---|
@@ -26,8 +26,8 @@ Esta pasta mantém a proposta acadêmica, sua revisão controlada e o registro p
 
 Os 24 diagramas permanecem disponíveis: 22 blocos Mermaid nos capítulos 2 a 5 e 7 e dois [SVGs com fontes Mermaid](diagramas/README.md) no capítulo 6. O capítulo 5 utiliza a sintaxe de fluxogramas e DER em Mermaid; a exibição no GitHub requer conferência visual.
 
-A candidata permanece no [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31), em rascunho. As alterações documentais não redefinem a temática, não apagam metas originais não atingidas e não comprovam validação clínica. Os dez capítulos foram revisados documentalmente. Todos os quatro lotes de evidências visuais publicados (19 de 19 imagens). A candidata aguarda conferência visual dos diagramas e capturas, eventual evidência institucional da demanda e revisão humana. A linha IoT é adotada na documentação; confirmar o registro administrativo.
+A revisão v1.6 foi mesclada na main pelo [PR #31](https://github.com/PHV00/RFC-IBlueIt-Pitaco3.0-Multimodal/pull/31) em 03/12/2026. A v1.5 permanece preservada. Os dez capítulos e as 19 capturas foram incorporados; a conferência visual dos diagramas é recomendada. A evidência institucional existe conforme confirmação do responsável e permanece restrita por conter informações sensíveis. A linha IoT é adotada na documentação; o registro administrativo não foi verificado.
 
-A documentação consolidada da main continua sendo a referência operacional até a conclusão da revisão e aprovação do PR.
+A RFC v1.6 e a documentação consolidada da main são as referências atuais.
 
 [Contribuições](../CONTRIBUICOES.md) · [Evidências](../EVIDENCIAS.md) · [Limitações](../LIMITACOES.md)
