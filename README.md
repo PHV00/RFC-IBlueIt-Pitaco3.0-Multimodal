@@ -101,3 +101,7 @@ O I Blue It e seus componentes preexistentes são fruto das pesquisas e implemen
 [Índice de documentação](docs/README.md) · [Playbook IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) · [RFC preservada](docs/rfc/RFC_v1.5_original.md)
 
 Evidências extensionistas existem conforme confirmação do responsável e permanecem restritas aos avaliadores autorizados por conter informações sensíveis. O funcionamento da aplicação publicada foi confirmado pelo responsável.
+
+## Licenciamento
+
+[MIT](LICENSE) aplica-se apenas às contribuições autorais licenciáveis desta extensão. Direitos, avisos e licenças de código, bibliotecas, imagens e materiais herdados permanecem preservados. A ausência de licença explícita do projeto original não autoriza sua redistribuição.
