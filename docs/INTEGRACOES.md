@@ -26,14 +26,14 @@ sequenceDiagram
     W->>W: Graficos e comparativos
 ```
 
-Este desenho representa o caminho de integração; não implica que toda execução da Unity já esteja consolidada na branch principal. Conferir [PR Unity #14](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/pull/14) ao reproduzir.
+Este desenho representa o caminho de integração; não implica que toda execução da Unity já esteja consolidada na branch principal. A PR #14 está fechada sem merge; a observabilidade na main independe dela. Conferir [PR Unity #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14) ao reproduzir.
 
 ## 2. Interface sensor → firmware
 
 - **Linha canônica PITACO 2.4:** ESP32-C3, MPX5010DP e MAX30105 nos canais RED/IR, com driver SparkFun local e verificações da FIFO.
 - O firmware é responsável por leitura do sensor, sinalização de contato, decisão G1, continuidade e envio de telemetria.
 - **G1 PASS não significa SpO₂ válida** e não substitui os gates de pulsatilidade/morfologia/coerência ainda estudados.
-- Parâmetros reais, pinagem, comandos e protocolo: [PITACO / docs/firmware](https://github.com/PHV00/PITACO_ESP32/tree/main/docs/firmware) e [USB/BLE](https://github.com/PHV00/PITACO_ESP32/blob/main/docs/bridge/BLE_USB.md).
+- Parâmetros reais, pinagem, comandos e protocolo: [PITACO / docs/firmware](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/tree/main/docs/firmware) e [USB/BLE](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/bridge/BLE_USB.md).
 
 ## 3. Interface firmware → Unity
 
@@ -49,14 +49,14 @@ A Unity:
 5. calcula BPM pelo IR e SpO₂ RED/IR **DEMO**, registrando rejeições;
 6. diferencia medidas elegíveis, medição atual e valores retidos exclusivamente para o HUD.
 
-**Referência de comportamento:** [consolidação Unity Marco 03](https://github.com/PHV00/iblueit-psychophysiological-flow-pitaco2.4-port/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
+**Referência de comportamento:** [consolidação Unity Marco 03](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/docs/marcos/CONSOLIDACAO_PITACO24_UNITY_PPG_DEEPDDA_HUD_2026-11-22.md).
 
 ## 4. Interface Unity → API Azure
 
 A persistência PITACO 3.0 registrada na API inclui quatro grupos de série: **fluxo respiratório**, **BPM**, **SpO₂ DEMO** e **PPG RAW RED/IR**.
 
 O backend documenta:
-- envio de sessão por **SendPlataformOverview**; contratos em [PITACO3_BACKEND_TESTING.md](https://github.com/PHV00/iblueit-server-side/blob/main/docs/PITACO3_BACKEND_TESTING.md);
+- envio de sessão por **SendPlataformOverview**; contratos em [PITACO3_BACKEND_TESTING.md](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/PITACO3_BACKEND_TESTING.md);
 - suporte a identificador de execução (clientRunId) e reenvio idempotente;
 - respostas de criação/reenvio/conflito **HTTP 201 / 200 / 409**, conforme o contrato;
 - persistência em documentos do histórico de plataforma e de dados de dispositivo.
@@ -73,7 +73,7 @@ Consultas principais documentadas:
 
 O frontend preserva a SPA React e amplia **Resultados** e **Comparativos**, com filtros de fase/nível/qualidade/data, séries de fluxo/BPM/SpO₂ DEMO/RED-IR, cache e decimação de desenho para séries densas.
 
-Fontes: [API de leitura](https://github.com/PHV00/iblueit-server-side/blob/main/docs/PITACO3_READ_API.md) e [regras do frontend](https://github.com/PHV00/iblueit-health-Infocharts/blob/main/docs/PITACO3_FRONTEND_REFERENCES.md).
+Fontes: [API de leitura](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/PITACO3_READ_API.md) e [regras do frontend](https://github.com/PHV00/PITACO3.0-iblueit-health-Infocharts/blob/main/docs/PITACO3_FRONTEND_REFERENCES.md).
 
 ## 6. Regras de confiabilidade e falhas
 
@@ -93,7 +93,7 @@ Fontes: [API de leitura](https://github.com/PHV00/iblueit-server-side/blob/main/
 
 O Marco 04 do backend registra **uma execução de engenharia** com HTTP 201 e documento persistido contendo 3.487 amostras de fluxo, 366 registros BPM, 366 SpO₂ DEMO e 4.374 pares RED/IR. Isso comprova aquela operação de escrita e leitura identificada, **não** calibração fisiológica, cobertura geral do sistema nem automação E2E do navegador.
 
-Fonte: [Marco 04 backend](https://github.com/PHV00/iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
+Fonte: [Marco 04 backend](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/docs/MARCO_04_ENCERRAMENTO.md).
 
 ## 8. Checklist para alterações futuras dos contratos
 

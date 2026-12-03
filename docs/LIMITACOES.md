@@ -19,7 +19,7 @@
 | DeepDDA | Integração indireta e opt-in experimental para DEMO; modelo ONNX legado | Não alegar novo treino da IA nem segurança baseada na oximetria |
 | API/segurança | Escopo por GameToken não equivale a permissão granular por paciente | Não afirmar isolamento completo entre usuários/pacientes |
 | Leitura da nuvem | Séries completas podem custar tempo; frontend decima para desenho | Não anunciar desempenho escalável sem medições controladas |
-| Publicidade do código | Firmware canônico aparecia privado em 23/11/2026 | Avaliação externa pode não conseguir auditar o componente |
+| Publicidade do código | Todos os cinco repositórios atuais públicos em 03/12/2026 | Visibilidade resolvida; manter dados sensíveis restritos |
 | Observabilidade | O Marco 03 documenta sinal e fila da Unity em 22/11. O Marco 04 documenta uma gravação em 23/11. | Cada relatório descreve a sua execução. A consulta ao histórico da Azure depende da configuração e do acesso ao ambiente. [Guia de observabilidade](OBSERVABILIDADE.md) |
 
 ## 2. Segurança e pesquisa
@@ -36,12 +36,12 @@
 1. Identificar hardware, variante, firmware gravado e branches usados no ensaio E2E.
 2. Garantir que DEMO permaneça inelegível para decisões clínicas fora de ambientes controlados.
 3. Revisar autorização fina por paciente e exposição de dados.
-4. Resolver acesso público apropriado ao código necessário para auditoria IoT.
+4. Acesso público ao código — resolvido em 03/12/2026.
 
 **P1 — Engenharia e qualidade**
 1. Vincular as capturas disponíveis às versões usadas na demonstração concluída do PITACO até o dashboard.
-2. Implantar análise estática/segurança e associar aos pipelines.
-3. Reconciliar a RFC com o código e atualizar matriz de requisitos.
+2. Análise estática associada aos pipelines — concluída nos escopos documentados.
+3. RFC v1.6 revisada e mesclada em 03/12/2026.
 
 **P2 — Pesquisa**
 1. Evoluir G2–G4 e verificar condições de pulsatilidade, morfologia e coerência.
