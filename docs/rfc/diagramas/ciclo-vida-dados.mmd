@@ -1,0 +1,23 @@
+graph TD
+    F["PITACO — pressão, RED/IR, contato e G1"]
+    U["Unity — processamento e HUD"]
+    L[("JSON local / pendências — PR 14")]
+    A["Azure Functions — validação e escrita"]
+    D[("MongoDB Atlas — overview e quatro séries")]
+    Q["API de consulta e resumos"]
+    W["Health InfoCharts — gráficos e cache"]
+    T["Usuário autorizado"]
+    X["Logs técnicos"]
+    B["Backups / exportações quando existentes — política a verificar"]
+    F -->|USB / JSONL| U
+    U -->|Registro local na PR 14| L
+    U -->|HTTPS / JSON — PR 14| A
+    A -->|Persistência| D
+    Q -->|Consulta por escopo| D
+    Q -->|HTTPS / JSON| W
+    T -->|Consulta| W
+    F -.-> X
+    U -.-> X
+    A -.-> X
+    D -.-> B
+    W -.-> B
