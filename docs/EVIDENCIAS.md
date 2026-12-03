@@ -1,6 +1,6 @@
 # Evidências e rastreabilidade de engenharia
 
-[Portal](../README.md) · [Execução](EXECUCAO.md) · [Conformidade IoT](CONFORMIDADE_IOT.md)
+[Portal](../README.md) · [Execução](EXECUCAO.md) · [Observabilidade](OBSERVABILIDADE.md) · [Conformidade IoT](CONFORMIDADE_IOT.md)
 
 **Corte do inventário: 23/11/2026.** Não confundir documento de fechamento, teste local relatado, pipeline automatizado e execução física completa. Os links referenciam fontes publicadas por seus repositórios; PITACO_ESP32 pode exigir permissão.
 
@@ -57,11 +57,11 @@ As referências são um **índice**, não um atestado de estado atual do merge. 
 - [ ] Link de issue, PR, Action ou documento versionado.
 - [ ] Distinção entre teste sintético, bancada, E2E de engenharia e validação clínica.
 
-## 5. Evidências a acrescentar nas próximas etapas
+## 5. Acompanhamento das evidências
 
 - [ ] Saída de análise estática e segurança por componente com versão da ferramenta e pipeline.
-- [ ] Evidência de observabilidade: logs PITACO, Unity e Azure correlacionados por sessão/evento.
-- [ ] Teste físico reproduzível identificando firmware gravado, Unity e cloud.
+- [x] Monitoramento da aplicação e da telemetria do PITACO. Os registros dos Marcos 03 e 04 estão na seção 2. O guia mostra quais campos procurar em cada camada. [Observabilidade](OBSERVABILIDADE.md)
+- [ ] Identificação da montagem e das versões de firmware e Unity nos registros da demonstração ponta a ponta concluída.
 - [ ] Capturas anonimizadas da demonstração web hospedada.
 - [ ] Verificação formal de acesso público ao código do firmware essencial.
 - [ ] Matriz requisito da RFC → commit → teste → status, após revisão da RFC.

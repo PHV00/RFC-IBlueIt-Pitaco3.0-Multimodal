@@ -19,7 +19,7 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 | Wiki ou equivalente | Portal README + [índice navegável](README.md) com documentação versionada; validar aceitação do formato com avaliador | **Implementado como equivalente; aceite a confirmar** |
 | CI/CD da aplicação | [Backend](https://github.com/PHV00/iblueit-server-side/actions/runs/45204560332) e [Frontend](https://github.com/PHV00/iblueit-health-Infocharts/actions/runs/45227836897) com deploy aprovado | **Evidenciado** |
 | Análise estática e segurança | Necessário pipeline com analisador C/C++, Unity C#, JS/backend/frontend e resultados; não apenas compilar | **Pendente** |
-| Monitoramento ou observabilidade + telemetria do dispositivo | Logs PITACO/G1, fila Unity, HTTP Azure existem; falta roteiro de correlação e evidência de consulta/retensão | **Parcial** |
+| Monitoramento ou observabilidade da aplicação e da telemetria do dispositivo | Em 22/11, a Unity registrou decisões G1 recebidas do PITACO e um atraso da fila serial. Em 23/11, a API registrou uma nova gravação, conferida no Atlas. [Evidências](EVIDENCIAS.md) · [Guia de leitura dos logs](OBSERVABILIDADE.md) | **Evidenciado nos ensaios documentados** (revisão de 30/11/2026) |
 
 **Atenção:** o Playbook não exige, para esta linha, um percentual fixo de cobertura de teste. Não dispensar testes das rotinas críticas.
 
@@ -53,7 +53,6 @@ Legenda: **Evidenciado** = há código/teste/registro associado; **Parcial** = e
 1. **Documentação (esta etapa):** centralizar, criar diagramas e fonte de verdade; revisar vínculos/versões e habilitar navegação equivalente à Wiki.
 2. **Análise estática e segurança:** criar/verificar pipelines e registrar qualidade por repo.
 3. **RFC:** revisar promessa vs implementação, atualizar requisitos e modelos sem apagar a versão histórica.
-4. **Observabilidade:** correlacionar logs PITACO, Unity e Azure por sessão, documentar exemplos e cobertura real.
 
 **Pendência transversal que não deve esperar a RFC:** disponibilização adequada de código do firmware para auditabilidade pública, caso necessária e autorizada, e registro da variante física demonstrada.
 
