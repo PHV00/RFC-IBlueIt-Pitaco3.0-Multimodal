@@ -1,0 +1,3 @@
+# Ambiente local de desenvolvimento e configuração privada
+/dev-environment/.local/
+/dev-environment/docker/.env

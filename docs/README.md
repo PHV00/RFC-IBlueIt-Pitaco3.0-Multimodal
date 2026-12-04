@@ -25,7 +25,7 @@
 - [ROTEIRO_TESTE_AVALIADOR.md](ROTEIRO_TESTE_AVALIADOR.md) — verificação rápida dos dados PITACO 3.0 no Health InfoCharts, sem hardware local.
 - [EXECUCAO.md](EXECUCAO.md) — como obter a demonstração e reproduzir verificações existentes.
 - [EVIDENCIAS.md](EVIDENCIAS.md) — rastreabilidade para Actions, marcos e testes.
-- [Evidências audiovisuais](evidencias/videos/README.md) — catálogo de nove registros de bancada, protótipo, monitoramento, jogo e dashboard (04/11 a 02/12/2026); publicação dos MP4 pendente.
+- [Evidências audiovisuais](evidencias/videos/README.md) — catálogo de demonstrações e mídias versionadas (15 MP4 em Git LFS e 2 GIFs).
 - [OBSERVABILIDADE.md](OBSERVABILIDADE.md) — exemplos de mensagens da serial, JSON da Unity, log da API e documentos gravados no MongoDB.
 - [Limites da entrega](../README.md#6-limites-da-entrega-e-próximos-passos) — riscos técnicos e limites clínicos.
 - [CONFORMIDADE_IOT.md](CONFORMIDADE_IOT.md) — requisito → solução → evidência → pendência.
