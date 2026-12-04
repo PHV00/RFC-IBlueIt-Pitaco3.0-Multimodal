@@ -68,7 +68,7 @@ As referências são um **índice**. A PR Unity #14 está fechada sem merge; os 
 
 ## 6. Evidências audiovisuais
 
-O [inventário de vídeos de demonstração](evidencias/videos/README.md) reúne nove registros entre 04/11 e 02/12/2026, organizados por identificador e data. A publicação dos arquivos MP4 permanece pendente.
+O [catálogo de evidências audiovisuais](evidencias/videos/README.md) reúne 15 MP4 versionados via Git LFS e 2 GIFs. O inventário histórico de nove registros é preservado separadamente; a associação a cada gravação não foi inferida apenas pelo nome. A reprodução, autorização de imagem/voz e ausência de dados sensíveis nas novas gravações devem ser verificadas pelo responsável.
 
 | Área | Registros | Conteúdo |
 | --- | --- | --- |
