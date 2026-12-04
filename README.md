@@ -4,10 +4,15 @@
 
 > **Inventário de 23/11/2026, consolidado documentalmente em 03/12/2026.** Este é o portal técnico das melhorias no ecossistema I Blue It. As medições de SpO₂ descritas são **DEMO/experimentais, sem calibração clínica**. O sistema não é apresentado como oxímetro médico nem como mecanismo validado de decisão clínica.
 
+## Roteiro de teste para o avaliador
+
+**Professor:** [Acessar roteiro de teste do Health InfoCharts](docs/ROTEIRO_TESTE_AVALIADOR.md) — consulte os dados previamente captados pelo PITACO 3.0 diretamente no navegador, sem instalar o jogo ou conectar o dispositivo. A conta de demonstração é fornecida reservadamente pelo responsável.
+
 ## Navegação
 
 | Comece por | O que encontrará |
 | --- | --- |
+| [Roteiro de teste para o avaliador](docs/ROTEIRO_TESTE_AVALIADOR.md) | Acesso ao perfil fictício, seleção de execução PITACO 3.0 e verificação dos gráficos |
 | [Índice técnico](docs/README.md) | Mapa da documentação e fontes de verdade |
 | [Arquitetura IoT ponta a ponta](docs/ARQUITETURA.md) | Camadas, diagramas, componentes e decisões |
 | [Integração e fluxo dos dados](docs/INTEGRACOES.md) | Sensores → Unity → Azure → MongoDB → React |
@@ -16,7 +21,7 @@
 | [Evidências de engenharia](docs/EVIDENCIAS.md) | Testes, PRs, Actions e demonstrações |
 | [Evidências audiovisuais](docs/evidencias/videos/README.md) | Catálogo de demonstrações do PITACO 3.0 e I Blue It; MP4 pendentes de publicação |
 | [Observabilidade do PITACO e da aplicação](docs/OBSERVABILIDADE.md) | Como interpretar o sinal, a fila da Unity e a gravação na nuvem |
-| [Limitações e riscos](docs/LIMITACOES.md) | Restrições de hardware, SQI e segurança |
+| [Limitações e riscos](#6-limites-da-entrega-e-próximos-passos) | Restrições de hardware, SQI e segurança |
 | [Conformidade IoT](docs/CONFORMIDADE_IOT.md) | Requisitos do Playbook e lacunas |
 | [RFC v1.6 vigente](docs/rfc/RFC_v1.6_revisao_implementacao.md) | Revisão mesclada na main em 03/12/2026 |
 | [RFC original preservada](docs/rfc/RFC_v1.5_original.md) | Proposta acadêmica e histórico |
@@ -89,7 +94,9 @@ O acesso público ao host não implica acesso anônimo aos dados de pacientes. A
 - O responsável confirmou o funcionamento da demonstração ponta a ponta. Ao citar uma captura, identifique a montagem e as versões usadas naquela execução.
 - O [módulo de observabilidade](docs/OBSERVABILIDADE.md) mostra como seguir uma amostra da serial do PITACO até o MongoDB pelos logs e pelo JSON da etapa. A análise estática e de segurança tem acompanhamento próprio na [matriz IoT](docs/CONFORMIDADE_IOT.md).
 
-Leia as [limitações](docs/LIMITACOES.md) e a [matriz IoT](docs/CONFORMIDADE_IOT.md) antes de interpretar os resultados.
+Leia as [limitações](#6-limites-da-entrega-e-próximos-passos) e a [matriz IoT](docs/CONFORMIDADE_IOT.md) antes de interpretar os resultados.
+
+A taxa de publicação de BPM não comprova acurácia fisiológica; limiares, montagem e acoplamento óptico permanecem experimentais. O escopo de GameToken não comprova autorização granular por paciente, e a redução de pontos para visualização não comprova escalabilidade. Preserve credenciais, tokens e dados pessoais fora de evidências públicas.
 
 ## 7. Desenvolvimento, autoria e fundamentação
 

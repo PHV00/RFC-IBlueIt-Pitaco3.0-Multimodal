@@ -79,4 +79,4 @@ O [inventário de vídeos de demonstração](evidencias/videos/README.md) reúne
 
 Os registros são demonstrações funcionais e não substituem os logs de observabilidade, os testes de engenharia ou a validação clínica.
 
-[Ver riscos correspondentes →](LIMITACOES.md)
+[Ver riscos correspondentes →](../README.md#6-limites-da-entrega-e-próximos-passos)
