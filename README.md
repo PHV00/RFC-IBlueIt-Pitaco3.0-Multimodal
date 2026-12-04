@@ -4,10 +4,15 @@
 
 > **Inventário de 23/11/2026, consolidado documentalmente em 03/12/2026.** Este é o portal técnico das melhorias no ecossistema I Blue It. As medições de SpO₂ descritas são **DEMO/experimentais, sem calibração clínica**. O sistema não é apresentado como oxímetro médico nem como mecanismo validado de decisão clínica.
 
+## Roteiro de teste para o avaliador
+
+**Professor:** [Acessar roteiro de teste do Health InfoCharts](docs/ROTEIRO_TESTE_AVALIADOR.md) — consulte os dados previamente captados pelo PITACO 3.0 diretamente no navegador, sem instalar o jogo ou conectar o dispositivo. A conta de demonstração é fornecida reservadamente pelo responsável.
+
 ## Navegação
 
 | Comece por | O que encontrará |
 | --- | --- |
+| [Roteiro de teste para o avaliador](docs/ROTEIRO_TESTE_AVALIADOR.md) | Acesso ao perfil fictício, seleção de execução PITACO 3.0 e verificação dos gráficos |
 | [Índice técnico](docs/README.md) | Mapa da documentação e fontes de verdade |
 | [Arquitetura IoT ponta a ponta](docs/ARQUITETURA.md) | Camadas, diagramas, componentes e decisões |
 | [Integração e fluxo dos dados](docs/INTEGRACOES.md) | Sensores → Unity → Azure → MongoDB → React |
