@@ -10,6 +10,7 @@
 
 | Perfil / objetivo | Ordem sugerida |
 | --- | --- |
+| Avaliador — verificação prática web | [Roteiro de teste para o avaliador](ROTEIRO_TESTE_AVALIADOR.md) |
 | Avaliador IoT | [Portal](../README.md) → [Arquitetura](ARQUITETURA.md) → [Conformidade](CONFORMIDADE_IOT.md) → [Observabilidade](OBSERVABILIDADE.md) → [Evidências](EVIDENCIAS.md) |
 | Desenvolvedor de integração | [Arquitetura](ARQUITETURA.md) → [Contratos](INTEGRACOES.md) → [Execução](EXECUCAO.md) → repositório especializado |
 | Avaliador de contribuição/autoria | [Contribuições](CONTRIBUICOES.md) → [Evidências](EVIDENCIAS.md) → PRs/commits originais |
@@ -21,6 +22,7 @@
 - [ARQUITETURA.md](ARQUITETURA.md) — C4/contexto, camadas IoT, variantes e limites de responsabilidade.
 - [INTEGRACOES.md](INTEGRACOES.md) — interfaces, fluxo da telemetria, armazenamento e tratamento de falhas.
 - [CONTRIBUICOES.md](CONTRIBUICOES.md) — herança do LARVA, melhorias, autoria e maturidade.
+- [ROTEIRO_TESTE_AVALIADOR.md](ROTEIRO_TESTE_AVALIADOR.md) — verificação rápida dos dados PITACO 3.0 no Health InfoCharts, sem hardware local.
 - [EXECUCAO.md](EXECUCAO.md) — como obter a demonstração e reproduzir verificações existentes.
 - [EVIDENCIAS.md](EVIDENCIAS.md) — rastreabilidade para Actions, marcos e testes.
 - [Evidências audiovisuais](evidencias/videos/README.md) — catálogo de nove registros de bancada, protótipo, monitoramento, jogo e dashboard (04/11 a 02/12/2026); publicação dos MP4 pendente.
