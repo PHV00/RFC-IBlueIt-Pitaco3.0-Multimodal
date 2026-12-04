@@ -1,6 +1,6 @@
 # Executar, demonstrar e verificar o sistema
 
-[Portal](../README.md) · [Integrações](INTEGRACOES.md) · [Limitações](LIMITACOES.md)
+[Portal](../README.md) · [Integrações](INTEGRACOES.md) · [Limitações](../README.md#6-limites-da-entrega-e-próximos-passos)
 
 **Nota:** há um **frontend em Azure** documentado e aprovado em CI/CD. O jogo Unity e o PITACO dependem da estação e do hardware local; não são representados como jogo executado dentro do navegador. A visualização de dados de pacientes pode exigir uma conta/autorização.
 

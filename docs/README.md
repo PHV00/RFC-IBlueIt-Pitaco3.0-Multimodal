@@ -15,7 +15,7 @@
 | Desenvolvedor de integração | [Arquitetura](ARQUITETURA.md) → [Contratos](INTEGRACOES.md) → [Execução](EXECUCAO.md) → repositório especializado |
 | Avaliador de contribuição/autoria | [Contribuições](CONTRIBUICOES.md) → [Evidências](EVIDENCIAS.md) → PRs/commits originais |
 | Pesquisador SQI | [Projeto SQI](../sqi-test-before-implementatiosn/spo2-wrist-sensor/ReadME.md) → [Status G1](../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/IMPLEMENTATION_STATUS.md) → [Gates futuros](../sqi-test-before-implementatiosn/spo2-wrist-sensor/docs/sqi/PENDING_GATES_G2_G4.md) |
-| Usuário da demonstração | [Execução](EXECUCAO.md) → [Evidências audiovisuais](evidencias/videos/README.md) → [Limitações](LIMITACOES.md) |
+| Usuário da demonstração | [Execução](EXECUCAO.md) → [Evidências audiovisuais](evidencias/videos/README.md) → [Limitações](../README.md#6-limites-da-entrega-e-próximos-passos) |
 
 ## Documentos centrais
 
@@ -27,7 +27,7 @@
 - [EVIDENCIAS.md](EVIDENCIAS.md) — rastreabilidade para Actions, marcos e testes.
 - [Evidências audiovisuais](evidencias/videos/README.md) — catálogo de nove registros de bancada, protótipo, monitoramento, jogo e dashboard (04/11 a 02/12/2026); publicação dos MP4 pendente.
 - [OBSERVABILIDADE.md](OBSERVABILIDADE.md) — exemplos de mensagens da serial, JSON da Unity, log da API e documentos gravados no MongoDB.
-- [LIMITACOES.md](LIMITACOES.md) — riscos técnicos, incertezas e limites clínicos.
+- [Limites da entrega](../README.md#6-limites-da-entrega-e-próximos-passos) — riscos técnicos e limites clínicos.
 - [CONFORMIDADE_IOT.md](CONFORMIDADE_IOT.md) — requisito → solução → evidência → pendência.
 - [RFC v1.6 vigente](rfc/RFC_v1.6_revisao_implementacao.md) — mesclada em 03/12/2026.
 - [RFC preservada](rfc/RFC_v1.5_original.md) — proposta antiga completa, intencionalmente não reescrita.

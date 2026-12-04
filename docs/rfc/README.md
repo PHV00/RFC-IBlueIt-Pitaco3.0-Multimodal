@@ -30,4 +30,4 @@ A revisão v1.6 foi mesclada na main pelo [PR #31](https://github.com/PHV00/RFC-
 
 A RFC v1.6 e a documentação consolidada da main são as referências atuais.
 
-[Contribuições](../CONTRIBUICOES.md) · [Evidências](../EVIDENCIAS.md) · [Limitações](../LIMITACOES.md)
+[Contribuições](../CONTRIBUICOES.md) · [Evidências](../EVIDENCIAS.md) · [Limitações](../../README.md#6-limites-da-entrega-e-próximos-passos)

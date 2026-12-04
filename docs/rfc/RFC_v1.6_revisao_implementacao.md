@@ -71,7 +71,7 @@ Entretanto, a tese de Dias (2024) apresenta o uso da oxigenação no I Blue It 5
 
 Com base nessa estrutura, a melhoria proposta neste RFC se divide em três partes: integrar o módulo de oximetria ao PITACO; estudar a utilização desses dados no Flow Psicofisiológico/DeepDDA; e ajustar os dashboards para o novo parâmetro. A tese de Dias (2024) fornece uma prova de conceito com dados sintéticos, mas não valida o sensor, o pipeline ou a política clínica atuais. A proposta não busca alterar a mecânica principal do jogo; busca desenvolver uma camada de monitoramento com potencial para apoiar segurança e decisão profissional, benefício que ainda precisa ser testado.[2]
 
-Na implementação desenvolvida, o PITACO foi ampliado para adquirir os sinais fotopletismográficos (PPG) nos canais vermelho (RED) e infravermelho (IR), juntamente com a captura respiratória existente. A qualificação inicial do sinal é realizada no firmware pelo Gate 01 do Signal Quality Index (SQI), enquanto a Unity processa os dados, estima BPM e oxigenação demonstrativa, apresenta o estado do monitoramento e disponibiliza informações ao Mixer em caráter experimental. A API e o Health InfoCharts foram ampliados para persistir e consultar as séries respiratórias e ópticas por execução do jogo, com a integração de envio em ambiente de desenvolvimento e uma execução de engenharia registrada no Marco 04. A arquitetura multimodal 123-SGR e o Flow Psicofisiológico constituem o contexto do sistema preexistente, não uma mudança da temática desta proposta. A detecção de problemas de integridade do sinal não equivale à detecção validada de anomalias fisiológicas; a calibração da oxigenação e a avaliação de intervenções clínicas permanecem necessárias. Ver [arquitetura](../ARQUITETURA.md) e [limitações](../LIMITACOES.md).
+Na implementação desenvolvida, o PITACO foi ampliado para adquirir os sinais fotopletismográficos (PPG) nos canais vermelho (RED) e infravermelho (IR), juntamente com a captura respiratória existente. A qualificação inicial do sinal é realizada no firmware pelo Gate 01 do Signal Quality Index (SQI), enquanto a Unity processa os dados, estima BPM e oxigenação demonstrativa, apresenta o estado do monitoramento e disponibiliza informações ao Mixer em caráter experimental. A API e o Health InfoCharts foram ampliados para persistir e consultar as séries respiratórias e ópticas por execução do jogo, com a integração de envio em ambiente de desenvolvimento e uma execução de engenharia registrada no Marco 04. A arquitetura multimodal 123-SGR e o Flow Psicofisiológico constituem o contexto do sistema preexistente, não uma mudança da temática desta proposta. A detecção de problemas de integridade do sinal não equivale à detecção validada de anomalias fisiológicas; a calibração da oxigenação e a avaliação de intervenções clínicas permanecem necessárias. Ver [arquitetura](../ARQUITETURA.md) e [limitações](../../README.md#6-limites-da-entrega-e-próximos-passos).
 
 ---
 
@@ -606,7 +606,7 @@ Aqui constam alguns pontos que esta proposta não realizará, apenas ilustrados 
 
 **Delimitação da versão atual:** a extensão não constitui um oxímetro clinicamente validado. A calibração fisiológica, os alertas personalizados, a política de pausa/interrupção/retomada por risco e a evolução das observações e rastreabilidade integral do DeepDDA permanecem objetivos da proposta, condicionados à validação e não declarados fora do escopo apenas por estarem incompletos. As referências educativas do dashboard não são limites terapêuticos individualizados.
 
-**Referências técnicas:** [Arquitetura](../ARQUITETURA.md), [Integrações](../INTEGRACOES.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../LIMITACOES.md).
+**Referências técnicas:** [Arquitetura](../ARQUITETURA.md), [Integrações](../INTEGRACOES.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../../README.md#6-limites-da-entrega-e-próximos-passos).
 
 ---
 
@@ -3010,7 +3010,7 @@ As dependências de autorização, confidencialidade e eliminação que afetam d
 
 **Rastreabilidade:** RF13, RF16, RF21–24, RF26, RF35–39, RNF03, RNF06–07, RNF12–15, RNF22–25, RN09–10, RN13–15, RN18, RN20–23; diagramas D04, D05, D07, D08 e D09; arquitetura e contratos do capítulo 5. As medidas não demonstradas não são declaradas concluídas.
 
-**Referências:** [LGPD e normas do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/normas.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../LIMITACOES.md).
+**Referências:** [LGPD e normas do Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/documentation/normas.md), [Evidências](../EVIDENCIAS.md) e [Limitações](../../README.md#6-limites-da-entrega-e-próximos-passos).
 
 ---
 
@@ -3138,7 +3138,7 @@ Os indicadores e relatórios permanecem no capítulo 1 e nos documentos de evid�
 - **Desenvolvimento:** encerrado.
 - **Documentação:** RFC e documentação técnica do projeto.
 - **Versionamento:** firmware, Unity Marco 03, backend e frontend possuem entregas consolidadas documentadas; PR Unity #14 permanece draft. Não se presume merge, release formal ou aceite institucional.
-- **Limitações da entrega e continuidade eventual da pesquisa:** calibração de oxigenação, avaliação ampliada do SQI, validação clínica de alertas/pausas, evolução e rastreabilidade do DeepDDA e condições de integração segura dos novos dados. São metas não atingidas ou condições de uso futuro, registradas nos capítulos 1–6 e em [Limitações](../LIMITACOES.md), não tarefas de um cronograma de desenvolvimento reaberto. Refatorações exclusivamente legadas permanecem fora do escopo.
+- **Limitações da entrega e continuidade eventual da pesquisa:** calibração de oxigenação, avaliação ampliada do SQI, validação clínica de alertas/pausas, evolução e rastreabilidade do DeepDDA e condições de integração segura dos novos dados. São metas não atingidas ou condições de uso futuro, registradas nos capítulos 1–6 e em [Limitações](../../README.md#6-limites-da-entrega-e-próximos-passos), não tarefas de um cronograma de desenvolvimento reaberto. Refatorações exclusivamente legadas permanecem fora do escopo.
 
 
 ---
@@ -3279,7 +3279,7 @@ Ensaios de bancada e testes de contrato não equivalem à calibração fisiológ
 
 ## Apêndice D — Integração e arquitetura
 
-- [Arquitetura](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [execução](../EXECUCAO.md) e [limitações](../LIMITACOES.md).
+- [Arquitetura](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [execução](../EXECUCAO.md) e [limitações](../../README.md#6-limites-da-entrega-e-próximos-passos).
 - [Integração Unity — gravação das séries](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14).
 - [Contratos e modelos de dados — capítulo 5](#5-arquitetura-do-sistema).
 

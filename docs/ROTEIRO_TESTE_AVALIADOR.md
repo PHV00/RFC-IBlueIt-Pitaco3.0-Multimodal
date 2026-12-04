@@ -65,6 +65,6 @@ As lacunas em séries não devem ser interpretadas como valor zero ou interpolad
 
 O roteiro é considerado realizado quando o avaliador consegue autenticar-se no perfil de demonstração, consultar uma execução PITACO 3.0 com dados e visualizar os sinais e seus controles. O resultado depende de acesso autorizado, disponibilidade da aplicação e existência de registros. Caso não haja execução no período, limpe as datas; caso a consulta falhe, registre a mensagem e contate o responsável.
 
-Para uma análise técnica complementar, consulte [Execução e demonstração](EXECUCAO.md), [Evidências](EVIDENCIAS.md), [Observabilidade](OBSERVABILIDADE.md) e [Limitações](LIMITACOES.md). O ensaio físico do dispositivo requer a montagem e a estação local e pode ser demonstrado presencialmente no Demo Day.
+Para uma análise técnica complementar, consulte [Execução e demonstração](EXECUCAO.md), [Evidências](EVIDENCIAS.md), [Observabilidade](OBSERVABILIDADE.md) e [Limitações](../README.md#6-limites-da-entrega-e-próximos-passos). O ensaio físico do dispositivo requer a montagem e a estação local e pode ser demonstrado presencialmente no Demo Day.
 
 **Privacidade e segurança:** este roteiro é exclusivamente de leitura de dados de demonstração. SpO₂ DEMO não deve ser utilizada para diagnóstico, prescrição ou decisão clínica.

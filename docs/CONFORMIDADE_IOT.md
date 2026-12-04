@@ -1,6 +1,6 @@
 # Conformidade com o Playbook — categoria IoT
 
-[Portal](../README.md) · [Evidências](EVIDENCIAS.md) · [Limitações](LIMITACOES.md)
+[Portal](../README.md) · [Evidências](EVIDENCIAS.md) · [Limitações](../README.md#6-limites-da-entrega-e-próximos-passos)
 
 **Base normativa:** [The Portfolio Playbook — linha IoT](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-iot.md) e [Direcionamentos gerais](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook/blob/main/directions/portfolio-directions-GERAL.md). **Avaliação provisória técnica**, não parecer oficial da banca. Evidências funcionais históricas: 23/11/2026. Atualização documental: 03/12/2026 (RFC v1.6 mesclada pelo PR #31; visibilidade pública confirmada).
 

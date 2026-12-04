@@ -191,7 +191,7 @@ Wiki é um conjunto de páginas interligadas para leitura e manutenção da docu
 ## Referências e trilha de auditoria
 
 - [RFC original v1.5 — preservada](RFC_v1.5_original.md).
-- [Arquitetura consolidada do portfólio](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [evidências](../EVIDENCIAS.md), [conformidade](../CONFORMIDADE_IOT.md), [limitações](../LIMITACOES.md).
+- [Arquitetura consolidada do portfólio](../ARQUITETURA.md), [integrações](../INTEGRACOES.md), [evidências](../EVIDENCIAS.md), [conformidade](../CONFORMIDADE_IOT.md), [limitações](../../README.md#6-limites-da-entrega-e-próximos-passos).
 - [Firmware / sketch](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/frimeware2.4/frimeware2.4.ino), [G1](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/frimeware2.4/sqi/gate_01_integrity.ino), [análise estática](https://github.com/PHV00/PITACO-V3.0-FRIMEWARE/blob/main/docs/STATIC_ANALYSIS.md).
 - [Unity / processamento](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Core/Oximetry/PpgProcessingCoordinator.cs), [agente DeepDDA](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/blob/main/Assets/_Game/Scripts/Core/Agents/DeepDDAAgent.cs), [PR #14](https://github.com/PHV00/PITACO3.0-iblueit-psychophysiological-flow/pull/14).
 - [API / contrato](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/Pitaco3Contract.js), [persistência](https://github.com/PHV00/PITACO3.0-iblueit-server-side/blob/main/shared/FlowDataDevice.js).
